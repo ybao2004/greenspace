@@ -68,3 +68,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Theo yêu cầu của sinh viên, Codex tạo 7 sơ đồ draw.io cho các mục 3.1, 3.2, 3.3, 3.4 và 3.6. Đối chiếu nội dung với đề cương, mã nguồn và bảng chức năng F01–F18, A01–A18.
 - Đã xuất PNG bằng draw.io Desktop, kiểm tra từng ảnh và đối chiếu dữ liệu nhúng với bản vẽ. Bản gộp và bản riêng lưu ở `Web/Bao_cao/So_do_Chuong_3`.
 - Hình 3.7 mô tả bố cục ở 1280 px và 320 px. Mã đơn dùng minh họa. Khi viết Chương 4 cần bổ sung ảnh chụp thực tế trên dữ liệu thử.
+
+### 25/12/2026 · Ảnh giao diện Chương 4
+
+- Theo đề cương, Codex chụp 15 ảnh chính cho Hình 4.1–4.8, 13 ảnh bổ sung và 6 ảnh ở hai chiều rộng 320, 768 px. Lưu ảnh và chú thích tại `Web/Bao_cao/Anh_Chuong_4`. Khung chính rộng 1280 px. Ảnh gốc có thể hẹp hơn do thanh cuộn.
+- Bản thử chạy từ mã GreenSpace trên máy với kho JSON tách riêng. Đơn GS-EE47229CB7CE gồm 2 Sen đá và 1 Trầu bà. Sau khi đổi giá Trầu bà lên 70.000 đ và nhập tồn thủ công 7 chậu, đơn vẫn lưu giá cũ 65.000 đ. Doanh thu chuyển từ 0 đ sang 155.000 đ khi đánh dấu đã giao.
+- Đã đăng xuất, dừng máy chủ thử, dọn dữ liệu thử và kiểm tra tệp dữ liệu chính không đổi. Thông tin người nhận là giả. Ảnh do Codex chụp, sinh viên tự bổ sung nhận xét khi viết báo cáo.
