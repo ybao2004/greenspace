@@ -49,3 +49,10 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex triển khai React, Bootstrap, Express, lưu đơn, quản trị, đăng nhập và bảo mật. Tạo [ảnh minh họa bằng ImageGen](hinh-anh.md). Dùng JSON trên máy khi chưa cấu hình Atlas.
 - Trợ lý đã chạy lệnh dựng, kiểm thử tự động và thử trên trình duyệt với dữ liệu riêng. Đã sửa logo xuống dòng ở 320 px và ảnh bìa gây tràn ngang ở cỡ máy tính bảng. Đơn và tài khoản thử được tạo trên bản tách biệt.
 - Sinh viên chưa xác nhận kết quả bản mới. Các mục sinh viên tự làm ở trên được giữ nguyên. Khi viết báo cáo, phân biệt những quan sát của sinh viên với kiểm tra của trợ lý.
+
+### 25/12/2026 · Kiểm tra lại toàn bộ bản chạy trên máy
+
+- Theo yêu cầu của sinh viên, Codex đối chiếu 18 chức năng khách và 18 chức năng quản trị với [bảng kiểm](kiem-thu.md). Thử giao diện ở 320, 768 và 1280 px, thao tác bàn phím và hai cửa sổ cùng lúc.
+- Phát hiện lỗi giao diện không xóa được cây, danh mục dù kiểm thử API đạt. Sửa cách tạo yêu cầu, kiểm tra trường hợp cho phép và bị chặn. Sửa bộ lọc giá, giỏ, phiên, bố cục và cách nạp dữ liệu mẫu. Commit mã nguồn `aad567a`.
+- Dựng thành công. Cả JSON và MongoDB cục bộ đều đạt 13/13 nhóm tự động. Thử lỗi đọc, lỗi ghi, giỏ có thay đổi giá và cây hết hàng. Dữ liệu và tài khoản thử được tách riêng. Đã dừng MongoDB thử, bản chính chạy JSON ở cổng 3180.
+- Nhật ký trình duyệt và hai kết quả tự động lưu trong thư mục Minh_chung của Web. Sinh viên chưa tự xác nhận lượt kiểm tra này. Chưa dùng Atlas, chưa triển khai trực tuyến.
