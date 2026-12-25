@@ -85,3 +85,8 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 
 - Theo yêu cầu, Codex lưu bản 56 trang tại `Web/Bao_cao/Tieu_luan_GreenSpace_Ban_chinh_sua.docx`. Đã bỏ nội dung về công cụ AI, Phụ lục C, đầu trang và chân trang. Giữ bản gốc và nhật ký thực hành riêng.
 - Đã kiểm tra 36 đề mục trong mục lục, 41 hình, 10 bảng có đánh số và 47 dòng kiểm thử. Giữ nguyên kết quả sinh viên tự chọn Bàn học ở bản đầu. Không thay đổi mã hoặc dữ liệu website.
+
+### 25/12/2026 · Rà soát trích dẫn trong báo cáo
+
+- Đã lưu bản mới tại `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_chinh.docx`. Codex chỉnh lời cảm ơn, phương pháp, phần lý thuyết, Bảng 1.1 và danh mục tham khảo theo yêu cầu của sinh viên. Các trích dẫn dùng 11 nguồn kỹ thuật công khai.
+- Kiểm tra 56 trang trong Word, đối chiếu số mục, liên kết, 41 hình và 47 trường hợp kiểm thử. Giữ các bản trước riêng, không sửa mã website.
