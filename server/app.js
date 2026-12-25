@@ -106,6 +106,31 @@ async function newOrder(db, b) {
   return { id: order.id, total }
 }
 
+// Chỉ trả mã tra cứu cho người gửi một lần. Kho dữ liệu giữ bản băm.
+const digest = (code) => crypto.createHash('sha256').update(code).digest('hex')
+
+async function newContact(db, body) {
+  const name = field(body.name, 'họ và tên', 80)
+  const email = field(body.email, 'email', 254)
+  const message = field(body.message, 'nội dung liên hệ', 2000)
+  check(!/[\r\n]/.test(name), 'Kiểm tra lại họ và tên.')
+  check(/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email), 'Nhập đúng địa chỉ email.')
+  const code = crypto.randomBytes(16).toString('hex').toUpperCase()
+  const contact = {
+    id: 'LH-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+    name,
+    email,
+    message,
+    created: new Date().toISOString(),
+    codeHash: digest(code),
+    reply: '',
+    replied: null,
+    resolved: null,
+  }
+  await db.put('contacts', contact, true)
+  return { code }
+}
+
 function createApp(db, options = {}) {
   const app = express()
   app.disable('x-powered-by')
@@ -144,12 +169,63 @@ function createApp(db, options = {}) {
     write((b) => newOrder(db, b), 201),
   )
 
-  app.get('/api/admin/data', async (req, res) => {
-    const [products, categories, orders] = await Promise.all(
-      ['products', 'categories', 'orders'].map((k) => db.all(k)),
-    )
-    res.json({ products, categories, orders: orders.reverse() })
+  const senders = new Map()
+  app.post(
+    '/api/contacts',
+    (req, res, next) => {
+      const now = Date.now()
+      for (const [ip, v] of senders) if (v.until <= now) senders.delete(ip)
+      const limit = senders.get(req.ip) || { count: 0, until: now + 60000 }
+      senders.set(req.ip, limit)
+      if (++limit.count > 10)
+        return res
+          .status(429)
+          .json({ error: 'Bạn đã gửi nhiều yêu cầu. Hãy thử lại sau một phút.' })
+      next()
+    },
+    write((body) => newContact(db, body), 201),
+  )
+
+  // Không đặt mã riêng trong URL hoặc trả lại tên và email của khách.
+  app.post('/api/contacts/lookup', async (req, res) => {
+    const code = field(req.body?.code, 'mã tra cứu', 64).replace(/[\s-]/g, '').toUpperCase()
+    check(/^[A-F0-9]{32}$/.test(code), 'Mã tra cứu cần đủ 32 ký tự.')
+    const hash = digest(code)
+    const row = (await db.all('contacts')).find((c) => c.codeHash === hash)
+    check(row, 'Không tìm thấy liên hệ. Hãy kiểm tra lại mã.', 404)
+    const { message, created, reply, replied, resolved } = row
+    res.json({ message, created, reply, replied, resolved })
   })
+
+  app.get('/api/admin/data', async (req, res) => {
+    const [products, categories, orders, contacts] = await Promise.all(
+      ['products', 'categories', 'orders', 'contacts'].map((k) => db.all(k)),
+    )
+    res.json({
+      products,
+      categories,
+      orders: orders.reverse(),
+      contacts: contacts.reverse().map(({ codeHash, ...item }) => item),
+    })
+  })
+  app.patch(
+    '/api/admin/contacts/:id',
+    write(async (body, id) => {
+      const contact = lookup(await db.all('contacts'), id)
+      const now = new Date().toISOString()
+      if (body.reply !== undefined) {
+        check(!contact.resolved, 'Liên hệ đã xử lý. Hãy mở lại trước khi trả lời.', 409)
+        contact.reply = field(body.reply, 'phản hồi', 2000)
+        contact.replied = now
+        contact.resolved = now
+      } else {
+        check(typeof body.resolved === 'boolean', 'Chọn trạng thái liên hệ.')
+        contact.resolved = body.resolved ? contact.resolved || now : null
+      }
+      await db.put('contacts', contact)
+      return { id: contact.id, resolved: contact.resolved }
+    }),
+  )
   for (const key of ['categories', 'products']) {
     const base = '/api/admin/' + key
     const save = async (b, id) => {

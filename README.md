@@ -22,13 +22,23 @@ Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng v�
 - Thêm hai Sen đá và một Trầu bà. Theo giá ban đầu, tổng là 155.000 đ. Dùng thông tin giả, nhập số di động Việt Nam 10 chữ số và địa chỉ mẫu. Ghi lại mã đơn.
 - Vào Quản trị → Đơn hàng → Xem đơn. Xác nhận, chuyển sang đang giao, rồi đã giao. Chỉ đơn đã giao được cộng vào thống kê theo tháng giao tại Việt Nam. Có thể hủy đơn đang chờ.
 - Số tồn cập nhật thủ công ở Sản phẩm → Sửa. Bản này kiểm tra số còn khi đặt và xác nhận, chưa giữ hàng tự động cho các đơn đồng thời. Dùng nút Làm mới khi có đơn mới từ cửa sổ khác.
-- Hình, giá, thông tin chăm sóc và địa chỉ cửa hàng là dữ liệu minh họa. Không có giao hàng hoặc thu tiền thật.
+- Cửa hàng dùng bộ ảnh và danh sách cây của dự án. Không hiển thị địa chỉ hay email cửa hàng chưa được xác nhận. Website ghi nhận đơn COD, không tự điều phối giao hàng hoặc thu tiền.
+
+## Gửi và xử lý liên hệ
+
+1. Mở [Liên hệ](http://127.0.0.1:3180/#/lien-he). Nhập họ tên, email và câu hỏi. Có thể bắt đầu từ trang chi tiết cây hoặc trang nhận đơn để điền trước tên cây hay mã đơn.
+2. Sau khi gửi, sao chép mã riêng. Mã gần nhất được giữ trong tab hiện tại. Ai có mã có thể đọc nội dung và câu trả lời. Xóa mã khỏi tab nếu dùng máy chung. Không chia sẻ mã trên mạng.
+3. Đăng nhập [Quản trị → Liên hệ](http://127.0.0.1:3180/#/quan-tri/lien-he). Dùng Làm mới nếu đang mở trang ở cửa sổ khác. Tìm theo tên, email, mã quản trị hoặc nội dung. Gửi phản hồi để chuyển sang Đã xử lý. Có thể đánh dấu riêng, mở lại và cập nhật phản hồi. Trang chỉ giữ câu trả lời mới nhất.
+4. Khách mở [Tra cứu phản hồi](http://127.0.0.1:3180/#/tra-cuu) và dùng mã riêng. Phản hồi xuất hiện trên website. Không tự gửi email. Mã LH trong hộp thư quản trị không dùng để tra cứu.
+
+Máy chủ nhận POST /api/contacts, cho tra cứu bằng POST /api/contacts/lookup, trả hộp thư qua GET /api/admin/data và cập nhật qua PATCH /api/admin/contacts/:id. Mã tra cứu được tạo ngẫu nhiên, chỉ lưu bản băm ở máy chủ. Kho JSON cũ được mở nguyên trạng và thêm contacts khi ghi dữ liệu. Không đưa kho dữ liệu riêng lên Git.
 
 ## Dữ liệu và mã nguồn
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `src/main.jsx`, `src/catalog.jsx`, `src/cart.jsx` | React, điều hướng, tìm và lọc, chi tiết, giỏ và đơn hàng. |
+| `src/contact.jsx` | Biểu mẫu, tra cứu phản hồi và hộp thư quản trị. |
 | `src/admin.jsx`, `src/stats.jsx`, `src/summary.mjs` | Quản trị và thống kê. |
 | `src/api.mjs`, `src/common.jsx`, `src/style.css` | Gửi yêu cầu API, thành phần dùng chung, Bootstrap, Flexbox, Grid và bố cục màn hình nhỏ. |
 | `server/index.js`, `server/app.js` | Máy chủ Express, tính giá, kiểm tra dữ liệu và xử lý đơn. |

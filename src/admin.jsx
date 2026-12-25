@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { Brand, Photo, money, normal, places, api, statuses, ErrorBox } from './common'
+import { Inbox } from './contact'
+import { Brand, Icon, Photo, money, normal, places, api, statuses, ErrorBox } from './common'
 import { Stats } from './stats'
 
 const tabs = {
@@ -7,7 +8,17 @@ const tabs = {
   cay: 'Sản phẩm',
   'danh-muc': 'Danh mục',
   'don-hang': 'Đơn hàng',
+  'lien-he': 'Liên hệ',
   'thong-ke': 'Thống kê',
+}
+
+const icons = {
+  'tong-quan': 'grid',
+  cay: 'leaf',
+  'danh-muc': 'list',
+  'don-hang': 'bag',
+  'lien-he': 'mail',
+  'thong-ke': 'chart',
 }
 
 function Login({ session, enter, busy }) {
@@ -21,13 +32,11 @@ function Login({ session, enter, busy }) {
   }
   return (
     <form className="panel login" onSubmit={login}>
+      <span className="seal">
+        <Icon name="lock" size={24} />
+      </span>
       <h1>{session.setup ? 'Tạo quản trị viên' : 'Đăng nhập quản trị'}</h1>
-      {session.setup && (
-        <p>
-          Lần đầu chạy trên máy này, hãy đặt mật khẩu riêng cho tài khoản admin. Dùng ít nhất 12 ký
-          tự.
-        </p>
-      )}
+      {session.setup && <p>Đặt mật khẩu cho tài khoản admin. Mật khẩu cần ít nhất 12 ký tự.</p>}
       <label>
         Tên đăng nhập
         <input
@@ -102,6 +111,7 @@ function Categories({ data, write, busy }) {
           </button>
         )}
       </form>
+      {!data.categories.length && <p className="empty">Chưa có danh mục nào.</p>}
       {data.categories.map((c) => (
         <div className="record" key={c.id}>
           <strong>{c.name}</strong>
@@ -320,7 +330,9 @@ function Products({ data, write, busy }) {
             {!p.visible ? ' (ẩn)' : ''}
           </strong>
           <span>{money(p.price)}</span>
-          <span>Tồn {p.stock}</span>
+          <span className={p.stock <= 3 ? 'danger' : ''}>
+            {p.stock ? p.stock + ' chậu' : 'Hết hàng'}
+          </span>
           <div className="actions">
             <button
               onClick={() => {
@@ -364,8 +376,8 @@ function Orders({ data, write, busy }) {
         </button>
         <section className="panel">
           <div className="spread">
-            <h3>{o.id}</h3>
-            <strong>{o.status}</strong>
+            <h2>{o.id}</h2>
+            <strong className="state done">{o.status}</strong>
           </div>
           <p>
             {o.name} · {o.phone}
@@ -427,13 +439,15 @@ function Orders({ data, write, busy }) {
           <option key={s}>{s}</option>
         ))}
       </select>
-      {!rows.length && <p className="empty">Chưa có đơn hàng.</p>}
+      {!rows.length && (
+        <p className="empty">{filter ? 'Không có đơn ở trạng thái này.' : 'Chưa có đơn hàng.'}</p>
+      )}
       {rows.map((r) => (
-        <div className="record" key={r.id}>
+        <div className="record order-row" key={r.id}>
           <strong>{r.id}</strong>
           <span>{new Date(r.created).toLocaleDateString('vi-VN')}</span>
           <span>{money(r.total)}</span>
-          <span>{r.status}</span>
+          <span className={r.status === statuses[0] ? 'state' : 'state done'}>{r.status}</span>
           <button
             className="textlink"
             onClick={() => {
@@ -481,6 +495,7 @@ export default function Admin({ tab }) {
     }
   }
   useEffect(() => {
+    document.title = tabs[tab] + ' | Quản trị GreenSpace'
     run(refresh)
   }, [tab])
   useEffect(() => {
@@ -507,13 +522,16 @@ export default function Admin({ tab }) {
       say('Đã lưu thay đổi.')
     })
   }
-  const Section = { cay: Products, 'danh-muc': Categories, 'don-hang': Orders }[tab] || Stats
+  const Section =
+    { cay: Products, 'danh-muc': Categories, 'don-hang': Orders, 'lien-he': Inbox }[tab] || Stats
   return (
     <main className="wrap admin">
-      <div className="spread">
+      <div className="spread admin-top">
         <Brand />
         <div className="actions">
-          <a href="#/">Cửa hàng</a>
+          <a href="#/" className="store-link">
+            <Icon name="bag" size={18} /> Cửa hàng
+          </a>
           {session?.admin && (
             <button
               disabled={busy}
@@ -548,27 +566,33 @@ export default function Admin({ tab }) {
         />
       )}
       {session?.admin && data && (
-        <>
-          <nav className="chips" aria-label="Quản trị cửa hàng">
+        <div className="workspace">
+          <nav className="admin-nav" aria-label="Quản trị cửa hàng">
             {Object.entries(tabs).map(([key, name]) => (
               <a
                 href={'#/quan-tri/' + key}
                 key={key}
                 aria-current={tab === key ? 'page' : undefined}
               >
+                <Icon name={icons[key]} size={19} />
                 {name}
+                {key === 'lien-he' && data.contacts.some((c) => !c.resolved) && (
+                  <b>{data.contacts.filter((c) => !c.resolved).length}</b>
+                )}
               </a>
             ))}
           </nav>
-          <div className="spread">
-            <h1>{tabs[tab]}</h1>
-            <button className="textlink" disabled={busy} onClick={() => run(refresh)}>
-              Làm mới
-            </button>
+          <div className="workspace-body">
+            <div className="spread">
+              <h1>{tabs[tab]}</h1>
+              <button className="textlink" disabled={busy} onClick={() => run(refresh)}>
+                <Icon name="reload" size={16} /> Làm mới
+              </button>
+            </div>
+            <div role="status">{busy ? 'Đang tải…' : notice}</div>
+            <Section key={tab} data={data} write={write} busy={busy} tab={tab} />
           </div>
-          <div role="status">{busy ? 'Đang tải…' : notice}</div>
-          <Section key={tab} data={data} write={write} busy={busy} tab={tab} />
-        </>
+        </div>
       )}
     </main>
   )

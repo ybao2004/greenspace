@@ -88,6 +88,7 @@ test('S01 · khách không có quyền quản trị', async () => {
     [cats + 1, 'PUT'],
     [cats + 1, 'DELETE'],
     [orders + 'demo', 'PATCH'],
+    ['admin/contacts/1', 'PATCH'],
   ])
     await request(route, method, {}, 401)
 })
@@ -140,6 +141,37 @@ test('B06 · lỗi ghi không trả chi tiết nội bộ và không lưu đơn'
     db.put = put
   }
 })
+let contactCode
+const inquiry = { name: 'An', email: 'an@example.org', message: 'Cây nào hợp bàn học?' }
+test('LH01 · kiểm tra liên hệ, không cho khách xem danh sách', async () => {
+  for (const data of [
+    { name: ' ' },
+    { email: 'a@b' },
+    { message: ' ' },
+    { message: 'a'.repeat(2001) },
+  ])
+    await request('contacts', 'POST', { ...inquiry, ...data }, 400)
+  assert.equal((await db.all('contacts')).length, 0)
+  await request('contacts', 'GET', null, 404)
+})
+test('LH02 · chỉ trả mã riêng, lưu bền và giới hạn thông tin khi tra cứu', async () => {
+  const result = await request('contacts', 'POST', { ...inquiry, resolved: true, reply: 'x' }, 201)
+  assert.deepEqual(Object.keys(result), ['code'])
+  contactCode = result.code
+  assert.match(contactCode, /^[0-9A-F]{32}$/)
+  const reopened = await openStore(dir, uri, dbName)
+  const [saved] = await reopened.all('contacts')
+  await reopened.client?.close()
+  assert.ok(!JSON.stringify(saved).includes(contactCode))
+  assert.equal(saved.resolved, null)
+  assert.equal(saved.reply, '')
+  const data = await request('contacts/lookup', 'POST', { code: contactCode.toLowerCase() })
+  assert.equal(data.message, inquiry.message)
+  assert.equal(data.email, undefined)
+  assert.equal(data.name, undefined)
+  await request('contacts/lookup', 'POST', { code: saved.id }, 400)
+  await request('contacts/lookup', 'POST', { code: '0'.repeat(32) }, 404)
+})
 test('A01 · thiết lập một lần, lưu mật khẩu băm và thay phiên', async () => {
   const old = cookie
   await request('login', 'POST', { ...account, setup: true })
@@ -152,6 +184,27 @@ test('A01 · thiết lập một lần, lưu mật khẩu băm và thay phiên',
   const data = await snapshot()
   assert.equal(data.admins, undefined)
   assert.equal(data.orders[0].id, receipt.id)
+})
+test('LH03 · quản trị đọc, trả lời, mở lại và đánh dấu đã xử lý', async () => {
+  const [item] = (await snapshot()).contacts
+  assert.equal(item.email, inquiry.email)
+  assert.equal(item.codeHash, undefined)
+  const path = 'admin/contacts/' + item.id
+  const reply = 'Bạn có thể chọn Trầu bà.'
+  await request(path, 'PATCH', { reply }, 403, '')
+  await request(path, 'PATCH', { reply: ' ' }, 400)
+  await request(path, 'PATCH', { resolved: 'x' }, 400)
+  await request(path, 'PATCH', { reply })
+  await request(path, 'PATCH', { reply }, 409)
+  const lookup = () => request('contacts/lookup', 'POST', { code: contactCode })
+  assert.equal((await lookup()).reply, reply)
+  assert.ok((await lookup()).resolved)
+  await request(path, 'PATCH', { resolved: false })
+  assert.equal((await lookup()).resolved, null)
+  await request(path, 'PATCH', { resolved: true })
+  assert.ok((await lookup()).resolved)
+  assert.equal((await lookup()).reply, reply)
+  await request('admin/contacts/unknown', 'PATCH', { resolved: true }, 404)
 })
 test('S03 · thiếu hoặc sai CSRF', async () => {
   await request(products + 1, 'DELETE', {}, 403, '')
@@ -263,5 +316,47 @@ test('A07, A09 · mở lại kho trống sau khi xóa hết cây và danh mục'
     assert.ok((await reopened.all('orders')).length)
   } finally {
     await reopened.client?.close()
+  }
+})
+
+test('LH04 · mở kho JSON cũ, thêm liên hệ mà vẫn giữ dữ liệu đã có', async () => {
+  const legacy = await fs.mkdtemp(path.join(path.resolve('.local'), 'legacy-'))
+  const file = path.join(legacy, 'store.json')
+  const old = { admins: [{ id: 1 }], orders: [{ id: 'GS-1' }], categories: [], products: [] }
+  try {
+    await fs.writeFile(file, JSON.stringify(old))
+    const opened = await openStore(legacy)
+    assert.deepEqual(await opened.all('contacts'), [])
+    assert.deepEqual(JSON.parse(await fs.readFile(file, 'utf8')), old)
+    await opened.put('contacts', { id: 'LH-1' }, true)
+    assert.deepEqual(JSON.parse(await fs.readFile(file, 'utf8')), {
+      ...old,
+      contacts: [{ id: 'LH-1' }],
+    })
+  } finally {
+    await fs.unlink(file)
+    await fs.rmdir(legacy)
+  }
+})
+test('LH05 · lỗi lưu và giới hạn gửi không tạo liên hệ mới', async () => {
+  const store = {
+    ...db,
+    async put() {
+      throw Error('internal path')
+    },
+  }
+  const trial = createApp(store, { dbName }).listen(0, '127.0.0.1')
+  await once(trial, 'listening')
+  const target = 'http://127.0.0.1:' + trial.address().port + '/api/contacts'
+  const count = (await db.all('contacts')).length
+  try {
+    for (let i = 0; i < 11; i++) {
+      const res = await fetch(target, requestOptions('POST', i === 0 ? inquiry : {}))
+      assert.equal(res.status, i === 0 ? 500 : i === 10 ? 429 : 400)
+      assert.ok(!(await res.text()).includes('internal path'))
+    }
+    assert.equal((await db.all('contacts')).length, count)
+  } finally {
+    trial.close()
   }
 })

@@ -12,7 +12,7 @@ function initial() {
     ...p,
     categoryId: categories.find((c) => c.name === category).id,
   }))
-  return { categories, products, orders: [], admins: [] }
+  return { categories, products, orders: [], contacts: [], admins: [] }
 }
 
 // Mỗi lần ghi chỉ thay đổi một bản ghi. Xếp hàng thao tác ghi trên một máy chủ.
@@ -43,6 +43,8 @@ async function openStore(directory, uri, name) {
     await fs.mkdir(directory, { recursive: true })
     try {
       local = JSON.parse(await fs.readFile(file, 'utf8'))
+      // Kho cũ chưa có hộp thư. Chỉ ghi lại khi người dùng thay đổi dữ liệu.
+      local.contacts ??= []
     } catch (e) {
       if (e.code !== 'ENOENT') throw e
       await save(initial())

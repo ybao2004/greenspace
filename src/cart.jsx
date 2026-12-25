@@ -61,7 +61,11 @@ export function Cart({ products, cart, change, complete, refresh }) {
   if (!rows.length)
     return (
       <section className="empty">
+        <span className="seal">
+          <Icon name="bag" size={28} />
+        </span>
         <h1>Giỏ hàng trống</h1>
+        <p>Chọn cây để xem số lượng và tổng tiền tại đây.</p>
         <a className="primary" href="#/san-pham">
           Chọn cây
         </a>
@@ -69,14 +73,17 @@ export function Cart({ products, cart, change, complete, refresh }) {
     )
   return (
     <>
-      <h1>Giỏ hàng</h1>
+      <div className="catalog-title">
+        <h1>Giỏ hàng</h1>
+        <span>{rows.reduce((n, line) => n + line.qty, 0)} chậu</span>
+      </div>
       <div className="checkout">
         <section>
           {rows.map(({ p, id, qty }) => (
             <div key={id} className="lineitem">
               {p && <Photo p={p} />}
               <div className="flex-grow-1">
-                <h3>{p ? <a href={'#/cay/' + id}>{p.name}</a> : 'Cây đã ngừng bán'}</h3>
+                <h2>{p ? <a href={'#/cay/' + id}>{p.name}</a> : 'Cây đã ngừng bán'}</h2>
                 {p && <small>{money(p.price)} / chậu</small>}
                 {p && qty > p.stock && (
                   <p className="text-danger">
@@ -166,8 +173,9 @@ export function Cart({ products, cart, change, complete, refresh }) {
             Ghi chú (tùy chọn)
             <input name="note" className="form-control" maxLength="500" />
           </label>
-          <p>Thanh toán khi nhận hàng (COD)</p>
-          <p className="small">Đơn thử nghiệm. Vui lòng dùng thông tin giả.</p>
+          <p className="payment">
+            <Icon name="bag" size={18} /> Thanh toán khi nhận hàng (COD)
+          </p>
           {invalid ? (
             <ErrorBox error="Giảm số lượng hoặc xóa cây không còn bán trước khi đặt hàng." />
           ) : (
@@ -188,15 +196,23 @@ export function Cart({ products, cart, change, complete, refresh }) {
 export function Success({ order }) {
   return (
     <section className="empty">
-      <Icon name="tick" size={46} />
+      <span className="seal">
+        <Icon name="tick" size={28} />
+      </span>
       <h1>Đã nhận đơn hàng</h1>
       <p>
         Mã đơn <strong>{order.id}</strong>
       </p>
       <p>Thanh toán khi nhận hàng · {money(order.total)}</p>
-      <a className="primary" href="#/">
-        Về trang chủ
-      </a>
+      <p>Đơn đang chờ xác nhận. Hãy lưu mã để liên hệ khi cần.</p>
+      <div className="actions justify-content-center">
+        <a className="primary" href="#/">
+          Về trang chủ
+        </a>
+        <a className="textlink" href="#/lien-he/don">
+          Hỏi về đơn hàng
+        </a>
+      </div>
     </section>
   )
 }

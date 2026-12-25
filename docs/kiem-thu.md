@@ -6,6 +6,20 @@ Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật 
 
 **Ngày 25/12/2026** — Codex đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
+## Bổ sung liên hệ ngày 25/12/2026
+
+Đã chạy 18/18 nhóm với JSON. Lần thử MongoDB 13/13 phía trên thuộc phiên bản trước khi thêm liên hệ.
+
+| Mã | Nội dung đã thử | Kết quả |
+|---|---|---|
+| LH01 | Tên trống, email sai, nội dung trống hoặc quá dài, truy cập danh sách khi chưa đăng nhập. | Yêu cầu bị từ chối. Không có liên hệ phát sinh. |
+| LH02 | Lưu liên hệ, mở lại kho, kiểm tra mã sai và mã hợp lệ. | Tra cứu đúng nội dung, không trả họ tên, email hoặc mã băm. |
+| LH03 | Quản trị tìm theo nội dung không dấu, lọc, đánh dấu, mở lại và gửi câu trả lời. Thử ghi khi thiếu CSRF. | Trạng thái và câu trả lời vẫn đúng sau khi tải lại. Khách xem được sau khi quản trị viên đăng xuất. Thiếu CSRF bị từ chối. |
+| LH04 | Mở tệp JSON cũ chưa có contacts. | Không ghi đè khi đọc. Sau khi thêm liên hệ vẫn giữ các nhóm dữ liệu cũ. |
+| LH05 | Mô phỏng lỗi ghi và gửi quá 10 yêu cầu trong một phút từ một địa chỉ. | Không báo thành công khi lưu lỗi. Trả mã 429 khi vượt giới hạn. |
+
+Đã kiểm tra Chrome ở 320, 390, 600, 721, 768, 941, 980, 1101 và 1280 px. Không tràn ngang trên 20 màn hình và trạng thái đã đo. Xem Web/Bao_cao/Anh_GreenSpace_Lien_he/Danh_muc_anh.html.
+
 ## Dữ liệu để đối chiếu
 
 - Dùng dữ liệu mẫu riêng. Giữ giá Sen đá 45.000 đ, Trầu bà 65.000 đ và Lưỡi hổ mini 75.000 đ trước khi thử. Khôi phục dữ liệu giữa các nhóm thử nếu đã sửa giá hoặc tồn kho.
@@ -33,7 +47,7 @@ Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật 
 | F15 | 7 | Thử tên trống, điện thoại sai, thiếu địa chỉ và giỏ rỗng. Báo lỗi đúng vị trí, giữ các trường hợp lệ. | Biểu mẫu báo tại 3 ô sai, đưa con trỏ vào ô đầu, giữ thông tin đã nhập. Giỏ trống không có nút gửi. |
 | F16 | 9 | Đặt đơn hợp lệ nhận mã trùng bản ghi. Khi máy chủ báo lỗi, giỏ còn nguyên và trang cho phép thử lại. | Giả lập lỗi lưu đơn. Giỏ và thông tin còn nguyên. Gửi lại tạo đúng một đơn GS-AC693A7713BF, khớp quản trị. |
 | F17 | 3 | Từ menu mở trang giới thiệu GreenSpace rồi quay lại danh sách cây. | Mở được từ menu 320 px. |
-| F18 | 3 | Mở trang liên hệ, đọc được thông tin cửa hàng mẫu và địa chỉ trên điện thoại. | Đã xem địa chỉ và email mẫu ở 320 px. |
+| F18 | 3 | Mở biểu mẫu, nhập họ tên, email, nội dung. Thử email sai, gửi hợp lệ, lưu mã và tra cứu. | Đã chặn dữ liệu sai, lưu đúng một liên hệ và tra cứu được bằng mã riêng. |
 
 ## Quản trị viên
 

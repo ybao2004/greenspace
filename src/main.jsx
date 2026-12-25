@@ -6,6 +6,7 @@ import './style.css'
 import { Brand, Icon, api, ErrorBox } from './common'
 import { Home, Detail, Catalog, Suggest } from './catalog'
 import { Cart, Success } from './cart'
+import { Contact } from './contact'
 import Admin from './admin'
 
 const pages = {
@@ -18,6 +19,7 @@ const pages = {
 const titles = {
   ...pages,
   tim: 'Tìm cây',
+  'tra-cuu': 'Tra cứu phản hồi',
   'huong-dan': 'Hướng dẫn đặt hàng',
   'gio-hang': 'Giỏ hàng',
   cay: 'Chi tiết cây',
@@ -29,7 +31,8 @@ const descriptions = {
   'san-pham': 'Xem giá cây theo chậu, tìm theo tên và lọc theo danh mục hoặc khoảng giá.',
   'vi-tri': 'Gợi ý cây còn hàng cho bàn học, cạnh cửa sổ hoặc ban công.',
   'gioi-thieu': 'Tìm hiểu cách GreenSpace giới thiệu cây mini và hướng dẫn chăm sóc từng loại.',
-  'lien-he': 'Xem địa chỉ và giờ mở cửa của GreenSpace tại Buôn Ma Thuột, Đắk Lắk.',
+  'lien-he': 'Gửi câu hỏi về chọn cây, chăm sóc hoặc đơn hàng cho GreenSpace.',
+  'tra-cuu': 'Dùng mã liên hệ riêng để xem trả lời từ GreenSpace.',
   'huong-dan': 'Các bước chọn cây, kiểm tra giỏ hàng và đặt hàng thanh toán khi nhận.',
 }
 
@@ -45,11 +48,6 @@ function save(key, data) {
     localStorage.setItem(key, JSON.stringify(data))
   } catch {}
 }
-const shop = {
-  city: 'Buôn Ma Thuột, Đắk Lắk',
-  hours: '8:00 – 18:00 hằng ngày',
-}
-
 function Footer() {
   return (
     <footer className="site-footer">
@@ -69,69 +67,101 @@ function Footer() {
             <h2>Mua hàng</h2>
             <a href="#/huong-dan">Hướng dẫn đặt hàng</a>
             <a href="#/gio-hang">Giỏ hàng</a>
-            <a href="#/lien-he">Liên hệ</a>
+            <span>Thanh toán khi nhận hàng</span>
           </nav>
-          <div className="footer-store">
-            <h2>Cửa hàng</h2>
-            <address>
-              <span><Icon name="pin" size={17} />{shop.city}</span>
-              <span><Icon name="clock" size={17} />{shop.hours}</span>
-            </address>
-          </div>
+          <nav className="footer-store" aria-label="Chăm sóc khách hàng">
+            <h2>Hỗ trợ</h2>
+            <a href="#/lien-he">
+              <Icon name="mail" size={17} /> Gửi liên hệ
+            </a>
+            <a href="#/tra-cuu">
+              <Icon name="search" size={17} /> Tra cứu phản hồi
+            </a>
+          </nav>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} GreenSpace</span>
-          <a href="#/quan-tri"><Icon name="lock" size={15} />Quản trị</a>
+          <a href="#/quan-tri">
+            <Icon name="lock" size={15} />
+            Quản trị
+          </a>
         </div>
       </div>
     </footer>
   )
 }
 
-function Info({ contact }) {
+function About() {
   return (
-    <section className="info">
-      <h1>{contact ? 'Liên hệ' : 'Về GreenSpace'}</h1>
-      {contact ? (
-        <>
-          <address>
-            <p>12 Đường Cây Xanh, {shop.city}</p>
-            <p>Giờ mở cửa · {shop.hours}</p>
-            <p>Email · hello@greenspace.example</p>
-          </address>
-          <p className="small">Địa chỉ và email chỉ dùng để minh họa.</p>
-        </>
-      ) : (
-        <>
-          <p>
-            GreenSpace giới thiệu cây cảnh mini cho bàn học, cửa sổ và ban công.
-            Bạn có thể chọn theo vị trí đặt chậu, loại cây hoặc khoảng giá.
-          </p>
-          <p>
-            Mỗi cây có hướng dẫn về ánh sáng, cách tưới và nhiệt độ.
-            Hãy xem các thông tin này trước khi chọn cây cho góc của bạn.
-          </p>
-        </>
-      )}
-      <a className="primary" href="#/san-pham">
-        Xem cây cảnh <Icon name="arrow" />
-      </a>
+    <section className="story">
+      <div>
+        <span className="eyebrow">
+          <Icon name="leaf" /> Cây cảnh mini
+        </span>
+        <h1>Về GreenSpace</h1>
+        <p>
+          GreenSpace bán cây cảnh mini theo chậu. Bạn có thể bắt đầu từ vị trí đặt cây, rồi chọn
+          loại phù hợp với ánh sáng và thời gian chăm sóc.
+        </p>
+        <p>
+          Mỗi trang sản phẩm có giá, số chậu còn bán, cách tưới và nhiệt độ phù hợp. Nếu chưa biết
+          chọn cây nào, hãy mô tả góc đặt cây khi gửi câu hỏi.
+        </p>
+        <div className="actions">
+          <a className="primary" href="#/vi-tri">
+            Chọn cây theo vị trí <Icon name="arrow" />
+          </a>
+          <a className="textlink" href="#/lien-he">
+            Hỏi cửa hàng
+          </a>
+        </div>
+      </div>
+      <img src="/images/hero.jpg" alt="Trầu bà, lưỡi hổ và sen đá đặt trên bàn" />
     </section>
   )
 }
 
 function Guide() {
+  const steps = [
+    ['Chọn cây', 'Xem cách chăm sóc và số chậu còn bán, chọn số lượng rồi thêm vào giỏ.'],
+    [
+      'Kiểm tra giỏ hàng',
+      'Đổi số lượng hoặc bỏ cây không cần mua. Kiểm tra tổng tiền trước khi đặt.',
+    ],
+    [
+      'Nhập thông tin nhận hàng',
+      'Điền họ tên, số điện thoại và địa chỉ giao hàng. Nhấn Đặt hàng để gửi đơn cho cửa hàng.',
+    ],
+    [
+      'Lưu mã đơn',
+      'Khi thấy thông báo đã nhận đơn, lưu mã để liên hệ khi cần. Đơn chờ cửa hàng xác nhận. Bạn thanh toán khi nhận hàng (COD).',
+    ],
+  ]
   return (
-    <section className="info">
-      <h1>Hướng dẫn đặt hàng</h1>
-      <ol>
-        <li>Chọn cây, xem hướng dẫn chăm sóc và thêm số chậu muốn mua vào giỏ.</li>
-        <li>Mở giỏ hàng để kiểm tra số lượng, đơn giá và tổng tiền.</li>
-        <li>Nhập họ tên, số điện thoại và địa chỉ nhận hàng, sau đó chọn Đặt hàng.</li>
-        <li>Lưu mã đơn để đối chiếu. Hình thức thanh toán là trả tiền khi nhận hàng (COD).</li>
+    <section className="support">
+      <aside>
+        <span className="eyebrow">
+          <Icon name="bag" /> Mua hàng
+        </span>
+        <h1>Hướng dẫn đặt hàng</h1>
+        <p>Bạn có thể đặt hàng mà không cần tạo tài khoản.</p>
+        <div className="actions">
+          <a className="primary" href="#/gio-hang">
+            Xem giỏ hàng
+          </a>
+          <a className="textlink" href="#/lien-he">
+            Liên hệ cửa hàng
+          </a>
+        </div>
+      </aside>
+      <ol className="panel steps">
+        {steps.map(([title, note]) => (
+          <li key={title}>
+            <h2>{title}</h2>
+            <p>{note}</p>
+          </li>
+        ))}
       </ol>
-      <p className="small">Đơn trên bản thử không phát sinh giao hàng hay thu tiền. Vui lòng dùng thông tin giả.</p>
-      <a className="primary" href="#/gio-hang">Xem giỏ hàng <Icon name="bag" /></a>
     </section>
   )
 }
@@ -139,6 +169,11 @@ function Guide() {
 function App() {
   const [hash, route] = useState(location.hash)
   const [page = '', id] = hash.slice(2).split('/')
+  const activePage = ['tim', 'cay'].includes(page)
+    ? 'san-pham'
+    : page === 'tra-cuu'
+      ? 'lien-he'
+      : page
   const [menu, toggle] = useState(false)
   const menuButton = useRef(null)
   const nav = useRef(null)
@@ -184,7 +219,11 @@ function App() {
       : descriptions[page] || title + ' · GreenSpace'
   }, [page, id, data])
   useEffect(() => {
-    if (page === 'quan-tri') return
+    if (
+      ['quan-tri', 'tra-cuu', 'huong-dan', 'gioi-thieu'].includes(page) ||
+      (page === 'lien-he' && !Number(id))
+    )
+      return
     let current = true
     fail('')
     Promise.all([api('products'), api('categories')])
@@ -229,7 +268,18 @@ function App() {
   if (page === 'quan-tri') return <Admin tab={id || 'tong-quan'} />
   function content() {
     if (page === 'thanh-cong' && order) return <Success order={order} />
-    if (['gioi-thieu', 'lien-he'].includes(page)) return <Info contact={page === 'lien-he'} />
+    if (page === 'gioi-thieu') return <About />
+    if (page === 'lien-he' && Number(id) && !data && !error)
+      return <p role="status">Đang tải cây…</p>
+    if (page === 'lien-he' || page === 'tra-cuu')
+      return (
+        <Contact
+          key={hash + (data && Number(id) ? '-ready' : '')}
+          lookup={page === 'tra-cuu'}
+          plant={data?.products.find((p) => p.id === Number(id))}
+          order={id === 'don' ? order : null}
+        />
+      )
     if (page === 'huong-dan') return <Guide />
     if (error) return <ErrorBox error={error} retry={() => location.reload()} />
     if (!data) return <p role="status">Đang tải cây…</p>
@@ -240,8 +290,7 @@ function App() {
       case 'vi-tri':
         return (
           <>
-            <h1>Gợi ý cho bạn</h1>
-            <Suggest {...props} />
+            <Suggest {...props} standalone />
           </>
         )
       case 'san-pham':
@@ -286,7 +335,7 @@ function App() {
             <a
               key={path}
               href={'#/' + path}
-              aria-current={(['tim', 'cay'].includes(page) ? 'san-pham' : page) === path ? 'page' : undefined}
+              aria-current={activePage === path ? 'page' : undefined}
               onClick={() => toggle(false)}
             >
               {title}

@@ -18,6 +18,7 @@ export function Grid({ rows, add, Heading = 'h3' }) {
               {!p.stock && <span>Hết hàng</span>}
             </div>
             <Heading className="plant-title">{p.name}</Heading>
+            <small className="place-hint">{p.position}</small>
             <span>
               <strong>{money(p.price)}</strong>
               <small> / chậu</small>
@@ -43,12 +44,15 @@ export function Home({ products, categories, add }) {
     <>
       <section className="hero">
         <div>
+          <span className="eyebrow">
+            <Icon name="leaf" size={18} /> Cây cho góc nhỏ
+          </span>
           <h1>
             Cây cảnh mini
             <br />
             <em>để bàn</em>
           </h1>
-          <p>Chọn cây theo vị trí đặt và mức giá.</p>
+          <p>Tìm cây cho bàn học, cạnh cửa sổ hoặc ban công.</p>
           <a className="primary" href="#/san-pham">
             Xem tất cả cây <Icon name="arrow" size={19} />
           </a>
@@ -76,14 +80,14 @@ export function Home({ products, categories, add }) {
     </>
   )
 }
-export function Suggest({ products, add }) {
+export function Suggest({ products, add, standalone }) {
   const [place, setPlace] = useState('')
   const rows = products.filter((p) => p.position === place && p.stock)
   return (
-    <section>
+    <section className={standalone ? 'locations' : ''}>
       <div className="suggest">
         <div>
-          <h2>Chọn cây theo vị trí</h2>
+          {standalone ? <h1>Chọn cây theo vị trí</h1> : <h2>Chọn cây theo vị trí</h2>}
           <label htmlFor="place">Bạn muốn đặt cây ở đâu?</label>
         </div>
         <select
@@ -98,11 +102,30 @@ export function Suggest({ products, add }) {
           ))}
         </select>
       </div>
+      {standalone && !place && (
+        <div className="locations-list">
+          {places.map((v) => {
+            const options = products.filter((p) => p.position === v && p.stock)
+            return (
+              <button key={v} disabled={!options.length} onClick={() => setPlace(v)}>
+                {options.length > 0 && <Photo p={options[0]} />}
+                <span className="spread">
+                  <strong>{v}</strong>
+                  <Icon name="arrow" />
+                </span>
+                <small>
+                  {options.length ? options.length + ' loại cây còn hàng' : 'Tạm hết hàng'}
+                </small>
+              </button>
+            )
+          })}
+        </div>
+      )}
       {place && (
         <div aria-live="polite">
           {rows.length > 0 && (
             <p className="leadline">
-              Gợi ý: {rows[0].name} — {money(rows[0].price)} / chậu.
+              {rows.length} lựa chọn cho {place.toLowerCase()}. Gợi ý đầu tiên là {rows[0].name}.
             </p>
           )}
           <Grid rows={rows} add={add} />
@@ -225,12 +248,32 @@ export function Catalog({ products, categories, add, id, focus }) {
             <option value="name">Tên A–Z</option>
           </select>
         </label>
-        <button className="reset-filters" disabled={!(q || cat || low || high || order)} onClick={reset}>
+        <button
+          className="reset-filters"
+          disabled={!(q || cat || low || high || order)}
+          onClick={reset}
+        >
           Xóa bộ lọc
         </button>
       </div>
-      {priceError && <p role="alert" id="price-error" className="danger">{priceError}</p>}
-      {!priceError && <Grid rows={rows} add={add} Heading="h2" />}
+      {priceError && (
+        <p role="alert" id="price-error" className="danger">
+          {priceError}
+        </p>
+      )}
+      {!priceError &&
+        (rows.length ? (
+          <Grid rows={rows} add={add} Heading="h2" />
+        ) : (
+          <section className="empty">
+            <Icon name="search" size={32} />
+            <h2>Không có cây phù hợp</h2>
+            <p>Thử tên khác hoặc điều chỉnh khoảng giá.</p>
+            <button className="primary" onClick={reset}>
+              Xem tất cả cây
+            </button>
+          </section>
+        ))}
     </>
   )
 }
@@ -289,9 +332,14 @@ export function Detail({ id, products, add, categories }) {
           <h1>{p.name}</h1>
           <p className="detail-price">{money(p.price)} / chậu</p>
           <p>{p.description}</p>
-          <p>
-            Vị trí gợi ý — {p.position} · {p.stock ? 'Còn ' + p.stock + ' chậu' : 'Hết hàng'}
-          </p>
+          <div className="actions availability">
+            <span>
+              <Icon name="pin" size={18} /> {p.position}
+            </span>
+            <span className={p.stock ? 'state done' : 'state'}>
+              {p.stock ? 'Còn ' + p.stock + ' chậu' : 'Hết hàng'}
+            </span>
+          </div>
           {p.stock > 0 && (
             <div className="actions">
               <Quantity qty={qty} change={change} max={p.stock} name={p.name} />
@@ -300,6 +348,9 @@ export function Detail({ id, products, add, categories }) {
               </button>
             </div>
           )}
+          <a className="textlink ask" href={'#/lien-he/' + p.id}>
+            <Icon name="mail" size={18} /> Hỏi về cây này
+          </a>
           <hr />
           <h2>Cách chăm sóc</h2>
           {[

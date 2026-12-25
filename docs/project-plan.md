@@ -14,6 +14,7 @@
 | 25/12 · Đối chiếu bố cục | Đã xem ba mẫu và đề xuất giữ ba phần nghiên cứu độc lập trước Chương 1. Bản Word 56 trang chưa thay đổi. |
 | 25/12 · Chữ tiếng Việt và giao diện | Đã sửa dấu ở tiêu đề bằng phông Be Vietnam Pro có sẵn trong dự án. Kiểm tra 10 chiều rộng trình duyệt. Đã nhúng lại đủ ảnh vào `Web/Bao_cao/Tieu_luan_GreenSpace_Giao_dien_moi.docx`, giữ bố cục hiện tại. |
 | 25/12 · Chân trang và yêu cầu học phần | Đã thêm hướng dẫn đặt hàng, kiểm tra liên kết, nhúng lại ảnh vào `Web/Bao_cao/Tieu_luan_GreenSpace_Cua_hang.docx`. Xem [đối chiếu bốn bài giảng](doi-chieu-bai-giang.md). |
+| 25/12 · Cửa hàng và hộp thư | Giữ ảnh cây, bỏ thông tin cửa hàng giả, chỉnh giao diện khách và quản trị. Mở rộng F18 và thêm hộp thư quản trị với phản hồi tra cứu bằng mã riêng. Đã thử LH01–LH05, tổng 18/18 nhóm trên JSON. Đã lưu 40 ảnh. Cần đồng bộ sơ đồ, phụ lục và báo cáo ở buổi viết bài. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.

@@ -24,8 +24,8 @@ GreenSpace đã có luồng đặt hàng chạy trên máy. Để đáp ứng to
 | Chương 3, tr. 64 | Chạy được lệnh build trên máy. | Chưa có GitHub Actions tự kiểm tra build. Bài thực hành yêu cầu hosting tĩnh, dịch vụ API, biến môi trường và liên kết demo. |
 | Chương 1, tr. 28, HTML5, tr. 36, CSS3, tr. 48–49 | [Nhật ký](nhat-ky.md) ghi yêu cầu, hỗ trợ và kết quả kiểm chứng. | Phần sinh viên tự sửa, tự đánh giá và rút kinh nghiệm cần phản ánh đúng việc đã làm. |
 
-## Có nên thêm chức năng?
+## Phần mở rộng đã thực hiện
 
-- Trang Liên hệ hiện hiển thị địa chỉ, giờ mở cửa và email minh họa. Chương 1 tr. 2 nêu tình huống gửi liên hệ. HTML5 tr. 13 minh họa biểu mẫu. Nếu mở rộng trên máy, có thể cho khách nhập email và nội dung, sau đó lưu để quản trị viên đọc. Bài tổng hợp tr. 70 không liệt kê chức năng này.
+- Đã áp dụng tình huống gửi liên hệ ở Chương 1 tr. 2 và biểu mẫu HTML5 tr. 13. [Khách gửi câu hỏi, quản trị viên đọc và trả lời, khách tra cứu bằng mã riêng](../src/contact.jsx). Xem các ca LH01–LH05. Bài tổng hợp tr. 70 không yêu cầu gửi email tự động.
 - Đăng nhập quản trị, quản lý cây, danh mục, cập nhật trạng thái đơn và thống kê doanh thu đã vượt mức chức năng tối thiểu của bài tổng hợp. Chưa cần thêm thanh toán trực tuyến, tài khoản khách hàng hay trò chuyện để đáp ứng danh sách ở tr. 70.
-- [36 chức năng](kiem-thu.md) là phạm vi đã thống nhất cho GreenSpace. Kết quả kiểm thử trên máy không thể dùng để kết luận đạt toàn bộ tiêu chí học phần.
+- [36 chức năng ban đầu và phần liên hệ mở rộng](kiem-thu.md) là phạm vi đã thống nhất cho GreenSpace. Kết quả kiểm thử trên máy không thể dùng để kết luận đạt toàn bộ tiêu chí học phần.

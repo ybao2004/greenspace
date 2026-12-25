@@ -13,6 +13,11 @@ export const normal = (s) =>
 
 export { api } from './api.mjs'
 const paths = {
+  mail: 'M3 5h18v14H3ZM3 6l9 7 9-7',
+  list: 'M5 3h14v18H5ZM9 8h6M9 12h6M9 16h4',
+  grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
+  chart: 'M4 20h17M5 16V9M12 16V3M19 16v-5',
+  reload: 'M20 9a8.5 8.5 0 1 0 .2 6M20 4v5h-5',
   pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
   clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
   lock: 'M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3M12 15v2',

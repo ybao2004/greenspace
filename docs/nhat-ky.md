@@ -107,3 +107,10 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Sinh viên đề nghị thay dòng “Website thực hành · Dữ liệu mẫu” và kiểm tra website còn thiếu gì theo bốn bài giảng.
 - Codex sắp xếp lại chân trang, thêm hướng dẫn đặt hàng, sửa thứ bậc tiêu đề và mô tả trang. Vẫn giữ lưu ý về giao dịch mô phỏng trong phần đặt hàng. Kiểm tra 12 chiều rộng, 8 liên kết bằng Enter và chạy lại 13/13 nhóm kiểm thử JSON.
 - Đã chụp lại 34 ảnh với kho thử riêng, đơn GS-38DEB556BFC8. Bản Word 56 trang đã nhúng lại ảnh và giữ 7 sơ đồ. Kho chính không đổi. Xem [đối chiếu](doi-chieu-bai-giang.md). Chưa đưa lên mạng hoặc thêm biểu mẫu liên hệ.
+
+### 25/12/2026 · Hoàn thiện giao diện và chức năng liên hệ
+
+- Sinh viên yêu cầu giữ bộ ảnh cây cũ, bỏ thông tin giả và làm chức năng thật cho khách hàng, quản trị viên.
+- Codex điều chỉnh giao diện, gỡ địa chỉ, email và giờ mở cửa chưa xác nhận. Thêm biểu mẫu gửi, mã riêng để đọc phản hồi, hộp thư quản trị, tìm kiếm, lọc, trả lời, đánh dấu và mở lại. Không thêm thư viện chạy ứng dụng. Giữ nguyên quy tắc cập nhật tồn thủ công, thanh toán COD và một tài khoản quản trị.
+- Kiểm thử JSON đạt 18/18 nhóm. Trên Chrome đã thử lỗi nhập liệu, điền tên cây hoặc mã đơn, tra cứu mã sai, gửi liên hệ thành công, xử lý, mở lại, trả lời rồi đối chiếu kết quả sau đăng xuất. Kiểm tra 20 màn hình và trạng thái ở 9 độ rộng. Đã đặt, xử lý và giao đơn GS-DE0C219D47AA trên kho thử riêng, tổng 155.000 đ.
+- Đã khởi động lại máy chủ cục bộ cổng 3180. Xác nhận tệp dữ liệu chính giữ nguyên. Lưu 40 ảnh trong Web/Bao_cao/Anh_GreenSpace_Lien_he. Chưa thử lại MongoDB cho chức năng mới, chưa đưa lên mạng và chưa sửa bản Word hay sơ đồ.
