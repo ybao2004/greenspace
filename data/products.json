@@ -7,7 +7,13 @@
     "origin": "Đà Lạt",
     "category": "Cây mọng nước",
     "position": "Ban công",
-    "description": "Lá mọng xếp thành hình hoa thị."
+    "description": "Lá mọng xếp thành hình hoa thị.",
+    "image": "/images/1.jpg",
+    "light": "Nắng nhẹ buổi sáng",
+    "water": "Tưới đẫm khi đất khô hoàn toàn",
+    "temperature": "18–30 °C",
+    "stock": 12,
+    "visible": true
   },
   {
     "id": 2,
@@ -17,7 +23,13 @@
     "origin": "Đắk Lắk",
     "category": "Cây lá",
     "position": "Bàn học",
-    "description": "Lá xanh hình tim, thân có thể rủ xuống."
+    "description": "Lá xanh hình tim, thân có thể rủ xuống.",
+    "image": "/images/2.jpg",
+    "light": "Sáng gián tiếp, tránh nắng trưa",
+    "water": "Tưới khi lớp đất mặt khô khoảng 2 cm",
+    "temperature": "18–30 °C",
+    "stock": 8,
+    "visible": true
   },
   {
     "id": 3,
@@ -27,7 +39,13 @@
     "origin": "Đắk Lắk",
     "category": "Cây lá",
     "position": "Cạnh cửa sổ",
-    "description": "Lá mọc thẳng, viền vàng."
+    "description": "Lá mọc thẳng, viền vàng.",
+    "image": "/images/3.jpg",
+    "light": "Sáng tán xạ, chịu được bóng râm",
+    "water": "Đợi đất khô hẳn giữa hai lần tưới",
+    "temperature": "18–32 °C",
+    "stock": 3,
+    "visible": true
   },
   {
     "id": 4,
@@ -37,7 +55,13 @@
     "origin": "Đà Lạt",
     "category": "Xương rồng",
     "position": "Ban công",
-    "description": "Thân dẹt hình bầu dục."
+    "description": "Thân dẹt hình bầu dục.",
+    "image": "/images/4.jpg",
+    "light": "Nhiều nắng, tập cho cây quen dần",
+    "water": "Tưới khi đất khô, không để đọng nước",
+    "temperature": "18–32 °C",
+    "stock": 7,
+    "visible": true
   },
   {
     "id": 5,
@@ -47,7 +71,13 @@
     "origin": "Đà Lạt",
     "category": "Cây lá",
     "position": "Bàn học",
-    "description": "Lá nhỏ có gân nổi màu hồng."
+    "description": "Lá nhỏ có gân nổi màu hồng.",
+    "image": "/images/5.jpg",
+    "light": "Ánh sáng dịu, tránh nắng trực tiếp",
+    "water": "Giữ đất hơi ẩm, không để chậu ngập nước",
+    "temperature": "20–27 °C",
+    "stock": 5,
+    "visible": true
   },
   {
     "id": 6,
@@ -57,7 +87,13 @@
     "origin": "Đồng Nai",
     "category": "Cây lá",
     "position": "Bàn học",
-    "description": "Lá dày, bóng và mọc đối xứng."
+    "description": "Lá dày, bóng và mọc đối xứng.",
+    "image": "/images/6.jpg",
+    "light": "Sáng gián tiếp",
+    "water": "Chỉ tưới khi đất đã khô",
+    "temperature": "18–30 °C",
+    "stock": 2,
+    "visible": true
   },
   {
     "id": 7,
@@ -67,7 +103,13 @@
     "origin": "Đà Lạt",
     "category": "Cây mọng nước",
     "position": "Cạnh cửa sổ",
-    "description": "Lá tròn, thân phân nhánh."
+    "description": "Lá tròn, thân phân nhánh.",
+    "image": "/images/7.jpg",
+    "light": "Nắng sáng, nơi thoáng gió",
+    "water": "Đợi đất ráo hoàn toàn rồi tưới",
+    "temperature": "18–29 °C",
+    "stock": 9,
+    "visible": true
   },
   {
     "id": 8,
@@ -77,7 +119,13 @@
     "origin": "Đồng Nai",
     "category": "Xương rồng",
     "position": "Ban công",
-    "description": "Thân tròn có các đường gân dọc."
+    "description": "Thân tròn có các đường gân dọc.",
+    "image": "/images/8.jpg",
+    "light": "Nắng trực tiếp sau khi cây đã quen",
+    "water": "Tưới thưa, để đất khô giữa hai lần tưới",
+    "temperature": "18–32 °C",
+    "stock": 11,
+    "visible": true
   },
   {
     "id": 9,
@@ -87,7 +135,13 @@
     "origin": "Đắk Lắk",
     "category": "Cây lá",
     "position": "Cạnh cửa sổ",
-    "description": "Lá dài có sọc trắng."
+    "description": "Lá dài có sọc trắng.",
+    "image": "/images/9.jpg",
+    "light": "Ánh sáng tán xạ gần cửa sổ",
+    "water": "Tưới khi mặt đất bắt đầu khô",
+    "temperature": "18–28 °C",
+    "stock": 6,
+    "visible": true
   },
   {
     "id": 10,
@@ -97,6 +151,12 @@
     "origin": "Đà Lạt",
     "category": "Cây lá",
     "position": "Bàn học",
-    "description": "Lá bầu dục có vân xanh đậm."
+    "description": "Lá bầu dục có vân xanh đậm.",
+    "image": "/images/10.jpg",
+    "light": "Ánh sáng gián tiếp, tránh gió nóng",
+    "water": "Giữ ẩm nhẹ và để chậu thoát nước",
+    "temperature": "20–28 °C",
+    "stock": 5,
+    "visible": true
   }
 ]

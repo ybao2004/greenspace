@@ -4,7 +4,10 @@
   "private": true,
   "description": "Website thực hành giới thiệu và bán cây cảnh mini",
   "scripts": {
-    "test": "node docs/kiem-tra.js"
+    "build": "vite build",
+    "start": "node server/index.js",
+    "dev": "npm run build && npm start",
+    "test": "node docs/kiem-tra.js && node --test tests/*.test.js"
   },
   "dependencies": {
     "argon2": "^0.44.0",

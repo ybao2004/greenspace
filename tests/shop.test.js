@@ -1,0 +1,231 @@
+const { test, before, after } = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs/promises')
+const path = require('node:path')
+const { once } = require('node:events')
+const { randomBytes } = require('node:crypto')
+const { createApp } = require('../server/app')
+const { openStore } = require('../server/store')
+const { summarize, monthOf } = require('../src/summary.mjs')
+
+let server,
+  db,
+  dir,
+  url,
+  cookie = '',
+  csrf = '',
+  receipt
+const account = { username: 'admin', password: randomBytes(18).toString('hex') }
+const order = {
+  name: 'Khách thử',
+  phone: '0900000000',
+  address: 'Địa chỉ mẫu',
+  items: [
+    { id: 1, qty: 2 },
+    { id: 2, qty: 1 },
+  ],
+}
+before(async () => {
+  const base = path.resolve('.local')
+  await fs.mkdir(base, { recursive: true })
+  dir = await fs.mkdtemp(path.join(base, 'test-'))
+  db = await openStore(dir)
+  server = createApp(db).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  url = 'http://127.0.0.1:' + server.address().port + '/api/'
+})
+after(async () => {
+  server?.close()
+  if (
+    dir &&
+    path.dirname(dir) === path.resolve('.local') &&
+    path.basename(dir).startsWith('test-')
+  ) {
+    await fs.unlink(path.join(dir, 'store.json'))
+    await fs.rmdir(dir)
+  }
+})
+
+async function request(route, method = 'GET', body, expected = 200, token = csrf) {
+  const res = await fetch(url + route, {
+    method,
+    headers: {
+      'content-type': 'application/json',
+      'X-GreenSpace': '1',
+      cookie,
+      'X-CSRF-Token': token,
+    },
+    body: body && JSON.stringify(body),
+  })
+  const data = await res.json()
+  assert.equal(res.status, expected, method + ' ' + route + ' ' + (data.error || ''))
+  const header = res.headers.get('set-cookie')
+  if (header) cookie = header.split(';')[0]
+  if (data.csrf) csrf = data.csrf
+  return data
+}
+const snapshot = () => request('admin/data')
+const products = 'admin/products/'
+const orders = 'admin/orders/'
+const cats = 'admin/categories/'
+
+test('B01–B02 · 10 cây, 3 danh mục, chi tiết và mã không tồn tại', async () => {
+  assert.equal((await request('products')).length, 10)
+  assert.equal((await request('categories')).length, 3)
+  assert.equal((await request('products/1')).price, 45000)
+  await request('products/999', 'GET', null, 404)
+})
+test('S01 · khách không có quyền quản trị', async () => {
+  assert.equal((await request('session')).setup, true)
+  await request('admin/data', 'GET', null, 401)
+  for (const [route, method] of [
+    ['admin/products', 'POST'],
+    [products + 1, 'PUT'],
+    [products + 1, 'DELETE'],
+    ['admin/categories', 'POST'],
+    [cats + 1, 'PUT'],
+    [cats + 1, 'DELETE'],
+    [orders + 'demo', 'PATCH'],
+  ])
+    await request(route, method, {}, 401)
+})
+test('B04 · từ chối dữ liệu sai và không tạo đơn', async () => {
+  for (const b of [
+    { name: ' ' },
+    { phone: '123' },
+    { address: '' },
+    { items: [] },
+    { items: [{ id: 1, qty: -1 }] },
+    { items: [{ id: 1, qty: 0.5 }] },
+    {
+      items: [
+        { id: 1, qty: 1 },
+        { id: 1, qty: 1 },
+      ],
+    },
+  ]) {
+    const res = await fetch(url + 'orders', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'X-GreenSpace': '1' },
+      body: JSON.stringify({ ...order, ...b }),
+    })
+    assert.ok([400, 409].includes(res.status))
+  }
+  await request('orders', 'POST', { ...order, items: [{ id: 1, qty: 99 }] }, 409)
+  await request('orders', 'POST', { ...order, items: [{ id: 1, qty: 1, price: 3 }] }, 409)
+  await request('orders', 'POST', { ...order, items: [{ id: 999, qty: 1 }] }, 404)
+  assert.equal((await db.all('orders')).length, 0)
+})
+test('B03–B05 · tổng do máy chủ tính và đơn vẫn còn khi mở lại dữ liệu', async () => {
+  receipt = await request('orders', 'POST', { ...order, total: 1000 }, 201)
+  assert.equal(receipt.total, 155000)
+  const reopened = await openStore(dir)
+  const [saved] = await reopened.all('orders')
+  assert.equal(saved.id, receipt.id)
+  assert.equal(saved.status, 'Chờ xác nhận')
+})
+test('B06 · lỗi ghi không trả chi tiết nội bộ và không lưu đơn', async () => {
+  const put = db.put
+  db.put = async () => {
+    throw Error('private path')
+  }
+  try {
+    const result = await request('orders', 'POST', order, 500)
+    assert.ok(!result.error.includes('private'))
+    assert.equal((await db.all('orders')).length, 1)
+  } finally {
+    db.put = put
+  }
+})
+test('A01 · thiết lập một lần, lưu mật khẩu băm và thay phiên', async () => {
+  const old = cookie
+  await request('login', 'POST', { ...account, setup: true })
+  assert.notEqual(old, cookie)
+  const [admin] = await db.all('admins')
+  assert.match(admin.hash, /^\$argon2id/)
+  assert.ok(!JSON.stringify(admin).includes(account.password))
+  assert.equal((await request('session')).admin, true)
+  await request('login', 'POST', { ...account, setup: true }, 409)
+  const data = await snapshot()
+  assert.equal(data.admins, undefined)
+  assert.equal(data.orders[0].id, receipt.id)
+})
+test('S03 · thiếu hoặc sai CSRF', async () => {
+  await request(products + 1, 'DELETE', {}, 403, '')
+  await request(cats + 1, 'PUT', { name: 'test' }, 403, 'invalid')
+  assert.equal((await snapshot()).categories[0].name, 'Cây mọng nước')
+})
+test('A04–A11 · tạo, sửa, ẩn, hiện, xóa cây và bảo vệ danh mục', async () => {
+  const cat = await request('admin/categories', 'POST', { name: 'Danh mục thử' }, 201)
+  await request(cats + cat.id, 'PUT', { name: 'Đổi tên' })
+  const original = await request('products/1')
+  const p = await request(
+    'admin/products',
+    'POST',
+    { ...original, name: 'Thử', categoryId: cat.id },
+    201,
+  )
+  await request(cats + cat.id, 'DELETE', {}, 409)
+  await request(products + p.id, 'PUT', { ...p, price: -1 }, 400)
+  await request(products + p.id, 'PUT', { ...p, stock: -1 }, 400)
+  await request(products + p.id, 'PUT', { ...p, visible: false })
+  assert.equal((await request('products')).length, 10)
+  await request('products/' + p.id, 'GET', null, 404)
+  await request('orders', 'POST', { ...order, items: [{ id: p.id, qty: 1 }] }, 409)
+  await request(products + p.id, 'PUT', { ...p, stock: 0 })
+  assert.equal((await request('products/' + p.id)).stock, 0)
+  await request('orders', 'POST', { ...order, items: [{ id: p.id, qty: 1 }] }, 409)
+  await request(products + p.id, 'DELETE', {})
+  await request(cats + cat.id, 'DELETE', {})
+  await request(products + 2, 'DELETE', {}, 409)
+})
+test('A06, A12–A15 · giá cũ, tồn kho và trạng thái đơn', async () => {
+  const p = await request('products/2')
+  await request(products + 2, 'PUT', { ...p, price: 70000 })
+  const second = await request('orders', 'POST', order, 201)
+  assert.equal(second.total, 160000)
+  const url1 = orders + receipt.id
+  await request(orders + second.id, 'PATCH', { status: 'Đã hủy' })
+  await request(url1, 'PATCH', { status: 'Đã giao hàng' }, 409)
+  await request(products + 2, 'PUT', { ...p, stock: 0 })
+  await request(url1, 'PATCH', { status: 'Đã xác nhận' }, 409)
+  await request(products + 2, 'PUT', p)
+  for (const status of ['Đã xác nhận', 'Đang giao hàng', 'Đã giao hàng'])
+    await request(url1, 'PATCH', { status })
+  await request(url1, 'PATCH', { status: 'Đã hủy' }, 409)
+  const [cancelled, done] = (await snapshot()).orders
+  assert.equal(cancelled.status, 'Đã hủy')
+  assert.equal(done.total, 155000)
+  assert.ok(done.delivered)
+})
+test('A03, A16–A18 · chỉ tính đơn đã giao, tháng Việt Nam và ngưỡng tồn', async () => {
+  await request('orders', 'POST', order, 201)
+  const data = await snapshot()
+  const s = summarize(data.products, data.orders, monthOf(new Date()))
+  assert.equal(s.revenue, 155000)
+  assert.deepEqual(
+    s.sales.map((x) => x.qty),
+    [2, 1],
+  )
+  assert.equal(monthOf('2026-12-31T18:00:00Z'), '2027-01')
+  const empty = summarize(
+    [0, 1, 3, 4].map((stock) => ({ stock })),
+    data.orders,
+    '2000-01',
+  )
+  assert.equal(empty.revenue, 0)
+  assert.deepEqual(
+    empty.low.map((p) => p.stock),
+    [1, 3],
+  )
+})
+test('A02, S02 · đăng xuất, phiên cũ hết quyền và đăng nhập lại', async () => {
+  const old = cookie
+  await request('logout', 'POST', {})
+  cookie = old
+  await request('admin/data', 'GET', null, 401)
+  await request('session')
+  await request('login', 'POST', { ...account, password: 'wrong' }, 401)
+  await request('login', 'POST', account)
+  assert.equal((await snapshot()).products.length, 10)
+})

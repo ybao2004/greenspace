@@ -1,46 +1,44 @@
 # GreenSpace
 
-Đề tài cá nhân môn Lập trình Web. Website giới thiệu và bán cây cảnh mini.
+Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách chọn cây và đặt hàng COD. Một quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn và thống kê.
 
-- Người thực hiện — điền họ tên của bạn trước khi nộp.
-- Kho GitHub — chưa tạo. Điền URL sau khi đưa mã lên GitHub.
-- Bản hiện tại — trang chủ tĩnh, ba thẻ cây và gợi ý theo vị trí. Chưa nhận đơn hàng.
-- Công nghệ đang dùng — HTML5, CSS và JavaScript. Node.js chạy bài kiểm tra JSON.
-- Giá, xuất xứ và vị trí đặt là dữ liệu minh họa. Hình cây là minh họa SVG do trợ lý tạo.
+## Chạy trên Windows
 
-## Bài 1. Mở và đọc dự án
+1. Nhấp đúp `Chay-GreenSpace.cmd` trong thư mục này. Giữ cửa sổ máy chủ khi dùng website. Nếu trang chưa tự mở, vào [cửa hàng](http://127.0.0.1:3180/).
+2. Mở [Quản trị](http://127.0.0.1:3180/#/quan-tri) ở cuối trang. Lần đầu, đặt mật khẩu riêng từ 12 ký tự cho `admin`. Lần sau dùng mật khẩu đã tạo. Đăng xuất sau khi dùng. Tài khoản này chỉ dùng cho GreenSpace.
+3. Nhấn Ctrl + C trong cửa sổ máy chủ để dừng khi chạy từ Terminal. Mở lại bằng tệp lệnh khi cần. Mở trực tiếp index.html sẽ thiếu API.
 
-1. Mở VS Code, chọn File > Open Folder, chọn thư mục có tệp index.html.
-2. Chọn Terminal > New Terminal. Trong PowerShell, chạy `Get-Location` và `Get-ChildItem`. Kiểm tra có index.html và package.json.
-3. Chạy `Start-Process .\index.html` để mở trang bằng trình duyệt mặc định. Bản đầu chưa cần cài thư viện.
-4. Bấm “Chọn vị trí”, chọn “Bàn học”. Trang phải hiện tên Trầu bà và giá 65.000 đ. Chọn lại “Chọn vị trí” thì dòng gợi ý biến mất.
-5. Chạy `npm.cmd test` trong Terminal. Kết quả mong đợi là “Dữ liệu hợp lệ: 10 cây.” Lệnh này chỉ kiểm tra data/products.json.
+Nếu dùng VS Code, mở thư mục `greenspace`, chọn Terminal → New Terminal. Máy hiện dùng Node.js 24 và đã có thư viện. Với bản sao mới, chạy `npm.cmd ci` một lần.
 
-## Mỗi tệp làm gì?
+```powershell
+npm.cmd test
+npm.cmd run dev
+```
 
-| Tệp | Vai trò |
+Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng và chạy lại lệnh này. Nếu đã dựng xong và mã không đổi, dùng `npm.cmd start`. Phiên bản trên máy chỉ lắng nghe tại 127.0.0.1.
+
+## Thử quy trình bán hàng
+
+- Thêm hai Sen đá và một Trầu bà. Theo giá ban đầu, tổng là 155.000 đ. Dùng thông tin giả, nhập số di động Việt Nam 10 chữ số và địa chỉ mẫu. Ghi lại mã đơn.
+- Vào Quản trị → Đơn hàng → Xem đơn. Xác nhận, chuyển sang đang giao, rồi đã giao. Chỉ đơn đã giao được cộng vào thống kê theo tháng giao tại Việt Nam. Có thể hủy đơn đang chờ.
+- Số tồn cập nhật thủ công ở Sản phẩm → Sửa. Bản này kiểm tra số còn khi đặt và xác nhận, chưa giữ hàng tự động cho các đơn đồng thời. Dùng nút Làm mới khi có đơn mới từ cửa sổ khác.
+- Hình, giá, thông tin chăm sóc và địa chỉ cửa hàng là dữ liệu minh họa. Không có giao hàng hoặc thu tiền thật.
+
+## Dữ liệu và mã nguồn
+
+| Đường dẫn | Nội dung |
 |---|---|
-| index.html | Nội dung và cấu trúc trang. Tìm thẻ h1 và ba thẻ article. |
-| css/style.css | Màu, kích thước, bố cục theo chiều rộng màn hình. |
-| js/main.js | Đọc lựa chọn của người xem và thay đổi dòng gợi ý. |
-| data/products.json | Danh sách 10 cây dùng cho phần tải dữ liệu ở mục 3.2. |
-| assets/images/ | Logo và hình minh họa. |
-| package.json | Khai báo tên dự án và lệnh kiểm tra dữ liệu. |
-| docs/kiem-tra.js | Kiểm tra số lượng, mã, giá và các trường dữ liệu. |
-| docs/project-plan.md | Kế hoạch từng buổi. |
-| docs/nhat-ky.md | Phần AI hỗ trợ và chỗ ghi kết quả tự kiểm tra. |
-| docs/git.md | Cách lưu phiên bản cục bộ và đưa lên GitHub. |
+| `src/main.jsx`, `src/catalog.jsx`, `src/cart.jsx` | React, điều hướng, tìm và lọc, chi tiết, giỏ và đơn hàng. |
+| `src/admin.jsx`, `src/stats.jsx`, `src/summary.mjs` | Quản trị và thống kê. |
+| `src/common.jsx`, `src/style.css` | Thành phần dùng chung, Bootstrap, Flexbox, Grid và bố cục màn hình nhỏ. |
+| `server/index.js`, `server/app.js` | Máy chủ Express, tính giá, kiểm tra dữ liệu và xử lý đơn. |
+| `server/auth.js` | Phiên đăng nhập 30 phút không hoạt động, Argon2id, kiểm tra quyền và CSRF. |
+| `server/store.js` | Đọc và ghi dữ liệu cục bộ hoặc MongoDB. |
+| `data/products.json`, `public/images` | 10 cây khởi tạo và hình minh họa. |
+| `docs/kiem-tra.js`, `tests/shop.test.js` | Kiểm tra dữ liệu và chạy API với thư mục thử độc lập. |
 
-## Bài tự làm
+Khi chưa cấu hình MongoDB, dữ liệu lưu trong `.local/store.json`, được tạo một lần từ tệp mẫu. Thay đổi tệp mẫu không sửa đơn hoặc sản phẩm đã lưu. Sao lưu thư mục này khi máy chủ đã dừng. Không chia sẻ dữ liệu hoặc đưa lên Git. Giỏ hàng lưu ở trình duyệt. Phiên đăng nhập cục bộ kết thúc khi máy chủ khởi động lại.
 
-1. Trong index.html, đổi `<h2>Danh sách cây</h2>` thành `<h2>Ba loại cây để bàn</h2>`. Giữ nguyên id của section. Nhấn Ctrl + S rồi tải lại trang bằng Ctrl + R.
-2. Mở css/style.css. Thử đổi màu `--xanh` từ `#234f3d` sang `#18416a`. Xem phần nào đổi màu rồi chọn màu bạn muốn giữ.
-3. Mở js/main.js, tìm nhánh `viTri.value === "ban"`. So sánh với `value="ban"` của option trong HTML. Dự đoán dòng nào xuất hiện trước khi thử.
-4. Trong data/products.json, thử đổi id của cây thứ hai thành 1. Lưu và chạy lại `npm.cmd test`. Khi thấy lỗi trùng mã, sửa lại thành 2, lưu và chạy lại.
-5. Ghi kết quả thật vào docs/nhat-ky.md. Chỉ lưu phiên bản khi đã sửa lại dữ liệu.
+Khi cần thử Atlas, đặt `MONGODB_URI` và `MONGODB_DB_NAME` trong `.env` ở máy cá nhân và dùng cơ sở dữ liệu mới dành riêng cho bài tập. Chạy lại máy chủ và tạo tài khoản trên dữ liệu mới. Hai nơi lưu độc lập, không tự chuyển đơn cũ. Bản Atlas chưa kiểm thử. Việc đưa lên mạng cần cấu hình HTTPS, khóa `SESSION_SECRET`, phiên MongoDB và giao diện gọi API cùng nguồn. Chưa triển khai trực tuyến.
 
-## Tự giải thích
-
-Vì sao trang có 3 cây trong khi JSON có 10 cây? Phiên bản này dùng ba thẻ article trong index.html. JavaScript mới xử lý ô chọn vị trí. Đến mục 3.2, ứng dụng sẽ dùng fetch để đọc JSON qua máy chủ web và tạo danh sách từ dữ liệu.
-
-Lúc mở trực tiếp tệp HTML, trình duyệt đọc tệp trên máy. Khi học API, trình duyệt sẽ gửi yêu cầu HTTP cho máy chủ và nhận phản hồi.
+[Phạm vi và kế hoạch](docs/project-plan.md) · [Bảng kiểm thử](docs/kiem-thu.md) · [Nhật ký AI](docs/nhat-ky.md) · [Nguồn hình minh họa](docs/hinh-anh.md)

@@ -1,0 +1,531 @@
+import React, { useState, useEffect } from 'react'
+import { Brand, Photo, money, normal, places, api, statuses, ErrorBox } from './common'
+import { Stats } from './stats'
+
+const tabs = {
+  'tong-quan': 'Tổng quan',
+  cay: 'Sản phẩm',
+  'danh-muc': 'Danh mục',
+  'don-hang': 'Đơn hàng',
+  'thong-ke': 'Thống kê',
+}
+
+function Login({ session, enter, busy }) {
+  const [error, fail] = useState('')
+  async function login(e) {
+    e.preventDefault()
+    const { username, password, confirm } = Object.fromEntries(new FormData(e.target))
+    if (session.setup && password !== confirm) return fail('Hai mật khẩu chưa khớp.')
+    fail('')
+    await enter({ username, password, setup: session.setup })
+  }
+  return (
+    <form className="panel login" onSubmit={login}>
+      <h1>{session.setup ? 'Tạo quản trị viên' : 'Đăng nhập quản trị'}</h1>
+      {session.setup && (
+        <p>
+          Lần đầu chạy trên máy này, hãy đặt mật khẩu riêng cho tài khoản admin. Dùng ít nhất 12 ký
+          tự.
+        </p>
+      )}
+      <label>
+        Tên đăng nhập
+        <input
+          className="form-control"
+          name="username"
+          autoComplete="username"
+          defaultValue="admin"
+          readOnly={session.setup}
+          required
+        />
+      </label>
+      <label>
+        Mật khẩu
+        <input
+          name="password"
+          type="password"
+          className="form-control"
+          autoComplete={session.setup ? 'new-password' : 'current-password'}
+          minLength={session.setup ? 12 : 1}
+          maxLength="128"
+          required
+        />
+      </label>
+      {session.setup && (
+        <label>
+          Nhập lại mật khẩu
+          <input
+            name="confirm"
+            type="password"
+            className="form-control"
+            autoComplete="new-password"
+            required
+          />
+        </label>
+      )}
+      {error && <ErrorBox error={error} />}
+      <button className="primary w-100" disabled={busy}>
+        {session.setup ? 'Tạo và đăng nhập' : 'Đăng nhập'}
+      </button>
+    </form>
+  )
+}
+
+function Categories({ data, write, busy }) {
+  const [edit, set] = useState(null)
+  async function submit(e) {
+    e.preventDefault()
+    const name = new FormData(e.target).get('name')
+    if (await write('categories' + (edit ? '/' + edit.id : ''), edit ? 'PUT' : 'POST', { name })) {
+      set(null)
+      e.target.reset()
+    }
+  }
+  return (
+    <>
+      <form className="actions" key={edit?.id || 0} onSubmit={submit}>
+        <input
+          className="form-control fit"
+          required
+          name="name"
+          aria-label="Tên danh mục"
+          placeholder="Tên danh mục"
+          defaultValue={edit?.name}
+          maxLength="50"
+        />
+        <button disabled={busy} className="primary">
+          {edit ? 'Lưu' : 'Thêm danh mục'}
+        </button>
+        {edit && (
+          <button type="button" onClick={() => set(null)}>
+            Hủy
+          </button>
+        )}
+      </form>
+      {data.categories.map((c) => (
+        <div className="record" key={c.id}>
+          <strong>{c.name}</strong>
+          <span>{data.products.filter((p) => p.categoryId === c.id).length} loại cây</span>
+          <div className="actions">
+            <button onClick={() => set(c)}>Sửa</button>
+            <button
+              disabled={busy}
+              className="danger"
+              onClick={async () => {
+                if (
+                  confirm('Xóa danh mục ' + c.name + '?') &&
+                  (await write('categories/' + c.id, 'DELETE'))
+                )
+                  set(null)
+              }}
+            >
+              Xóa
+            </button>
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
+const fields = {
+  name: 'Tên cây',
+  price: 'Giá (đ)',
+  stock: 'Tồn kho (chậu)',
+  origin: 'Xuất xứ',
+  image: 'Đường dẫn ảnh',
+  description: 'Mô tả',
+  light: 'Ánh sáng',
+  water: 'Tưới nước',
+  temperature: 'Nhiệt độ',
+}
+function ProductForm({ item, categories, write, close, busy }) {
+  const [image, pick] = useState(item.image || '/images/1.jpg')
+  async function submit(e) {
+    e.preventDefault()
+    const values = Object.fromEntries(new FormData(e.target))
+    for (const k of ['stock', 'price', 'categoryId']) values[k] = Number(values[k])
+    values.visible = !!values.visible
+    if (await write('products' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', values))
+      close()
+  }
+  return (
+    <form className="panel" onSubmit={submit}>
+      <h2>{item.id ? 'Sửa thông tin cây' : 'Thêm cây'}</h2>
+      <div className="formgrid">
+        {Object.entries(fields).map(([key, label]) => (
+          <label key={key}>
+            {label}
+            {key === 'image' ? (
+              <input
+                className="form-control"
+                name={key}
+                value={image}
+                onChange={(e) => pick(e.target.value)}
+                required
+              />
+            ) : (
+              <input
+                className="form-control"
+                name={key}
+                defaultValue={item[key]}
+                required
+                type={['price', 'stock'].includes(key) ? 'number' : 'text'}
+                min={key === 'price' ? 1 : 0}
+              />
+            )}
+          </label>
+        ))}
+        <label>
+          Danh mục
+          <select className="form-select" required name="categoryId" defaultValue={item.categoryId}>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Vị trí
+          <select className="form-select" name="position" defaultValue={item.position}>
+            {places.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" name="visible" defaultChecked={item.visible ?? true} /> Hiển thị
+          trong cửa hàng
+        </label>
+      </div>
+      <p>Chọn ảnh có sẵn hoặc nhập đường dẫn ảnh HTTPS.</p>
+      <div className="picker">
+        {Array.from({ length: 10 }, (_, i) => '/images/' + (i + 1) + '.jpg').map((src, i) => (
+          <button type="button" key={src} onClick={() => pick(src)} aria-pressed={image === src}>
+            <img src={src} alt={'Ảnh ' + (i + 1)} />
+          </button>
+        ))}
+      </div>
+      <div className="actions">
+        <button disabled={busy} className="primary">
+          Lưu cây
+        </button>
+        <button type="button" onClick={close}>
+          Hủy
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function Products({ data, write, busy }) {
+  const [edit, set] = useState(null)
+  const [q, search] = useState('')
+  const [cat, filter] = useState('')
+  const [visible, show] = useState('')
+  const rows = data.products.filter(
+    (p) =>
+      normal(p.name).includes(normal(q)) &&
+      (!cat || p.categoryId === +cat) &&
+      (!visible || String(p.visible) === visible),
+  )
+  if (edit)
+    return (
+      <ProductForm
+        item={edit}
+        categories={data.categories}
+        write={write}
+        busy={busy}
+        close={() => set(null)}
+      />
+    )
+  return (
+    <>
+      <div className="actions">
+        <input
+          type="search"
+          placeholder="Tìm tên cây"
+          aria-label="Tìm tên cây"
+          className="form-control fit"
+          value={q}
+          onChange={(e) => search(e.target.value)}
+        />
+        <select
+          aria-label="Danh mục"
+          className="form-select fit"
+          value={cat}
+          onChange={(e) => filter(e.target.value)}
+        >
+          <option value="">Mọi danh mục</option>
+          {data.categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Hiển thị"
+          className="form-select fit"
+          value={visible}
+          onChange={(e) => show(e.target.value)}
+        >
+          <option value="">Mọi trạng thái</option>
+          <option value="true">Đang hiện</option>
+          <option value="false">Đã ẩn</option>
+        </select>
+        <button className="primary" onClick={() => set({})}>
+          Thêm cây
+        </button>
+      </div>
+      {!rows.length && <p>Không có cây phù hợp.</p>}
+      {rows.map((p) => (
+        <div className="record" key={p.id}>
+          <Photo p={p} />
+          <strong>
+            {p.name}
+            {!p.visible ? ' (ẩn)' : ''}
+          </strong>
+          <span>{money(p.price)}</span>
+          <span>Tồn {p.stock}</span>
+          <div className="actions">
+            <button
+              onClick={() => {
+                set(p)
+                scrollTo(0, 0)
+              }}
+            >
+              Sửa
+            </button>
+            <button
+              disabled={busy}
+              onClick={() => write('products/' + p.id, 'PUT', { ...p, visible: !p.visible })}
+            >
+              {p.visible ? 'Ẩn' : 'Hiện'}
+            </button>
+            <button
+              className="danger"
+              disabled={busy}
+              onClick={() => confirm('Xóa ' + p.name + '?') && write('products/' + p.id, 'DELETE')}
+            >
+              Xóa
+            </button>
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
+function Orders({ data, write, busy }) {
+  const [filter, set] = useState('')
+  const [id, select] = useState('')
+  const rows = data.orders.filter((o) => !filter || o.status === filter)
+  const o = data.orders.find((r) => r.id === id)
+  if (o) {
+    const next = statuses[statuses.indexOf(o.status) + 1]
+    return (
+      <>
+        <button className="textlink" onClick={() => select('')}>
+          ← Danh sách đơn
+        </button>
+        <section className="panel">
+          <div className="spread">
+            <h3>{o.id}</h3>
+            <strong>{o.status}</strong>
+          </div>
+          <p>
+            {o.name} · {o.phone}
+          </p>
+          <p>{o.address}</p>
+          <p>Ghi chú — {o.note || 'Không có'}</p>
+          <small>
+            Đặt lúc {new Date(o.created).toLocaleString('vi-VN')}
+            {o.delivered && ' · Giao lúc ' + new Date(o.delivered).toLocaleString('vi-VN')}
+          </small>
+          {o.items.map((i) => (
+            <div className="record" key={i.id}>
+              <strong>{i.name}</strong>
+              <span>
+                {i.qty} × {money(i.price)}
+              </span>
+              <b>{money(i.price * i.qty)}</b>
+            </div>
+          ))}
+          <h3 className="my-3">COD · {money(o.total)}</h3>
+          <div className="actions">
+            {next && next !== statuses[4] && (
+              <button
+                className="primary"
+                disabled={busy}
+                onClick={() => write('orders/' + o.id, 'PATCH', { status: next })}
+              >
+                Chuyển sang {next}
+              </button>
+            )}
+            {o.status === statuses[0] && (
+              <button
+                className="danger"
+                disabled={busy}
+                onClick={() =>
+                  confirm('Hủy đơn ' + id + '?') &&
+                  write('orders/' + id, 'PATCH', { status: statuses[4] })
+                }
+              >
+                Hủy đơn
+              </button>
+            )}
+          </div>
+          <small>Kiểm tra và cập nhật tồn kho thủ công trong mục Sản phẩm.</small>
+        </section>
+      </>
+    )
+  }
+  return (
+    <>
+      <select
+        className="form-select fit"
+        aria-label="Trạng thái đơn"
+        value={filter}
+        onChange={(e) => set(e.target.value)}
+      >
+        <option value="">Mọi trạng thái</option>
+        {statuses.map((s) => (
+          <option key={s}>{s}</option>
+        ))}
+      </select>
+      {!rows.length && <p className="empty">Chưa có đơn hàng.</p>}
+      {rows.map((r) => (
+        <div className="record" key={r.id}>
+          <strong>{r.id}</strong>
+          <span>{new Date(r.created).toLocaleDateString('vi-VN')}</span>
+          <span>{money(r.total)}</span>
+          <span>{r.status}</span>
+          <button
+            className="textlink"
+            onClick={() => {
+              select(r.id)
+              scrollTo(0, 0)
+            }}
+          >
+            Xem đơn
+          </button>
+        </div>
+      ))}
+    </>
+  )
+}
+
+export default function Admin({ tab }) {
+  const [session, setSession] = useState(null)
+  const [data, set] = useState(null)
+  const [error, fail] = useState('')
+  const [busy, wait] = useState(false)
+  const [notice, say] = useState('')
+  async function refresh() {
+    const info = await api('session')
+    setSession(info)
+    set(info.admin ? await api('admin/data') : null)
+  }
+  async function run(fn) {
+    wait(true)
+    fail('')
+    say('')
+    try {
+      await fn()
+      return true
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) {
+        set(null)
+        await refresh().catch(() => setSession(null))
+      }
+      fail(e.message)
+      scrollTo(0, 0)
+      return false
+    } finally {
+      wait(false)
+    }
+  }
+  useEffect(() => {
+    run(refresh)
+  }, [tab])
+  useEffect(() => {
+    if (!session?.admin) return
+    const timer = setTimeout(
+      () => {
+        set(null)
+        run(refresh)
+      },
+      30 * 60 * 1000,
+    )
+    return () => clearTimeout(timer)
+  }, [session])
+  function write(path, method, body) {
+    return run(async () => {
+      await api('admin/' + path, method, body, session.csrf)
+      await refresh()
+      say('Đã lưu thay đổi.')
+    })
+  }
+  const Section = { cay: Products, 'danh-muc': Categories, 'don-hang': Orders }[tab] || Stats
+  return (
+    <main className="wrap admin">
+      <div className="spread">
+        <Brand />
+        <div className="actions">
+          <a href="#/">Cửa hàng</a>
+          {session?.admin && (
+            <button
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await api('logout', 'POST', {}, session.csrf)
+                  set(null)
+                  await refresh()
+                })
+              }
+            >
+              Đăng xuất
+            </button>
+          )}
+        </div>
+      </div>
+      {error && <ErrorBox error={error} retry={() => run(refresh)} />}
+      {session && !session.admin && (
+        <Login
+          session={session}
+          busy={busy}
+          enter={(body) =>
+            run(async () => {
+              await api('login', 'POST', body, session.csrf)
+              await refresh()
+            })
+          }
+        />
+      )}
+      {session?.admin && data && (
+        <>
+          <nav className="chips">
+            {Object.entries(tabs).map(([key, name]) => (
+              <a
+                href={'#/quan-tri/' + key}
+                key={key}
+                aria-current={tab === key ? 'page' : undefined}
+              >
+                {name}
+              </a>
+            ))}
+          </nav>
+          <div className="spread">
+            <h1>{tabs[tab]}</h1>
+            <button className="textlink" disabled={busy} onClick={() => run(refresh)}>
+              Làm mới
+            </button>
+          </div>
+          <div role="status">{busy ? 'Đang tải…' : notice}</div>
+          <Section key={tab} data={data} write={write} busy={busy} tab={tab} />
+        </>
+      )}
+    </main>
+  )
+}

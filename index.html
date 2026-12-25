@@ -1,74 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GreenSpace | Cây cảnh mini để bàn</title>
-  <meta name="description" content="Xem giá cây cảnh mini và chọn cây theo vị trí đặt trên bàn học, cạnh cửa sổ hoặc ngoài ban công.">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
-</head>
-<body>
-  <header class="khung" id="trang-chu">
-    <a class="thuong-hieu" href="#trang-chu">
-      <img src="assets/images/logo.svg" width="36" height="36" alt="">
-      GreenSpace
-    </a>
-    <nav aria-label="Điều hướng chính">
-      <a href="#danh-sach">Danh sách cây</a>
-      <a href="#chon-cay">Chọn vị trí</a>
-      <a href="#gioi-thieu">Giới thiệu</a>
-    </nav>
-  </header>
-
-  <main class="khung">
-    <section class="gioi-thieu">
-      <div>
-        <h1>Cây cảnh mini<br>để bàn</h1>
-        <p>Chọn cây theo vị trí đặt và mức giá.</p>
-        <a class="nut" href="#danh-sach">Xem danh sách <span aria-hidden="true">↓</span></a>
-      </div>
-      <img src="assets/images/bo-cay.svg" alt="Ba chậu cây mini gồm sen đá, trầu bà và lưỡi hổ">
-    </section>
-
-    <!-- Bài HTML đầu tiên dùng ba thẻ viết trực tiếp. Đến mục 3.2 sẽ đọc JSON. -->
-    <section id="danh-sach">
-      <h2>Danh sách cây</h2>
-      <div class="luoi-cay">
-        <article>
-          <img src="assets/images/sen-da.svg" alt="Sen đá có lá mọng xếp thành hình hoa thị">
-          <h3>Sen đá</h3>
-          <p>45.000 đ / chậu</p>
-        </article>
-        <article>
-          <img src="assets/images/trau-ba.svg" alt="Trầu bà lá hình tim trong chậu đất nung">
-          <h3>Trầu bà</h3>
-          <p>65.000 đ / chậu</p>
-        </article>
-        <article>
-          <img src="assets/images/luoi-ho.svg" alt="Lưỡi hổ mini có lá thẳng và viền vàng">
-          <h3>Lưỡi hổ mini</h3>
-          <p>75.000 đ / chậu</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="chon-cay" class="chon-cay">
-      <h2>Chọn cây theo vị trí</h2>
-      <label for="vi-tri">Bạn muốn đặt cây ở đâu?</label>
-      <select id="vi-tri">
-        <option value="">Chọn vị trí</option>
-        <option value="ban">Bàn học</option>
-        <option value="cua-so">Cạnh cửa sổ</option>
-        <option value="ban-cong">Ban công</option>
-      </select>
-      <p id="goi-y" aria-live="polite"></p>
-    </section>
-  </main>
-
-  <footer class="khung" id="gioi-thieu">
-    <h2>Giới thiệu</h2>
-    <p>GreenSpace là website thực hành môn Lập trình Web. Giá và thông tin sản phẩm là dữ liệu mẫu.</p>
-  </footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Tìm cây cảnh mini theo vị trí đặt, xem cách chăm sóc và đặt cây tại GreenSpace."
+    />
+    <link rel="icon" href="/leaf.svg" />
+    <title>GreenSpace | Cây cảnh mini để bàn</title>
+  </head>
+  <body>
+    <div id="root">
+      Đang tải GreenSpace… Nếu mở từ tệp, hãy chạy Chay-GreenSpace.cmd rồi vào
+      <a href="http://127.0.0.1:3180/">trang chủ</a>.
+    </div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

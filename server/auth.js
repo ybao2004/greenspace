@@ -1,0 +1,94 @@
+const crypto = require('node:crypto')
+const argon2 = require('argon2')
+const session = require('express-session')
+const MongoStore = require('connect-mongo')
+
+const token = () => crypto.randomBytes(32).toString('hex')
+
+function security(app, db, options) {
+  const { production, secret, dbName } = options
+  const sessions = db.client && MongoStore.create({ client: db.client, dbName })
+  if (production) app.set('trust proxy', 1)
+  app.use(
+    '/api',
+    (req, res, next) => {
+      res.set('Cache-Control', 'no-store')
+      // Chỉ chấp nhận thao tác ghi từ giao diện cùng nguồn.
+      if (!production && !['localhost', '127.0.0.1'].includes(req.hostname))
+        return res.sendStatus(403)
+      if (
+        req.method !== 'GET' &&
+        (!req.is('application/json') ||
+          req.get('X-GreenSpace') !== '1' ||
+          (req.get('Origin') && req.get('Origin') !== req.protocol + '://' + req.get('host')))
+      )
+        return res.status(403).json({ error: 'Nguồn yêu cầu không hợp lệ.' })
+      next()
+    },
+    session({
+      name: 'gs.sid',
+      secret: secret || token(),
+      store: sessions,
+      saveUninitialized: false,
+      resave: false,
+      rolling: true,
+      cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 30 * 60 * 1000 },
+    }),
+  )
+  const info = (req) => ({ admin: !!req.session.admin, csrf: req.session.csrf })
+  app.get('/api/session', async (req, res) => {
+    req.session.csrf ||= token()
+    res.json({ ...info(req), setup: !production && !(await db.all('admins')).length })
+  })
+  app.use(['/api/login', '/api/logout', '/api/admin'], (req, res, next) => {
+    if (req.method !== 'GET' && (!req.session.csrf || req.get('X-CSRF-Token') !== req.session.csrf))
+      return res.status(403).json({ error: 'Phiên đã hết hạn. Hãy tải lại trang.' })
+    next()
+  })
+  const attempts = new Map()
+  app.post('/api/login', async (req, res) => {
+    const now = Date.now()
+    for (const [key, v] of attempts) if (now >= v.until) attempts.delete(key)
+    const limit = attempts.get(req.ip) || { count: 0, until: now + 60000 }
+    attempts.set(req.ip, limit)
+    if (++limit.count > 6) return res.status(429).json({ error: 'Thử lại sau một phút.' })
+    const { username, password, setup } = req.body || {}
+    if (typeof password !== 'string' || password.length > 128 || username !== 'admin')
+      return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' })
+    if (setup && !production) {
+      if (password.trim().length < 12)
+        return res.status(400).json({ error: 'Mật khẩu cần ít nhất 12 ký tự.' })
+      const created = await db.write(async () => {
+        if ((await db.all('admins')).length) return false
+        await db.put(
+          'admins',
+          { id: 1, username, hash: await argon2.hash(password, { type: argon2.argon2id }) },
+          true,
+        )
+        return true
+      })
+      if (!created) return res.status(409).json({ error: 'Đã có tài khoản. Hãy tải lại trang.' })
+    }
+    const [admin] = await db.all('admins')
+    if (!admin || !(await argon2.verify(admin.hash, password)))
+      return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' })
+    attempts.delete(req.ip)
+    req.session.regenerate((err) => {
+      if (err) return res.sendStatus(500)
+      req.session.admin = true
+      req.session.csrf = token()
+      res.json(info(req))
+    })
+  })
+  app.post('/api/logout', (req, res) =>
+    req.session.destroy((err) => {
+      if (err) return res.sendStatus(500)
+      res.clearCookie('gs.sid').json({ admin: false })
+    }),
+  )
+  app.use('/api/admin', (req, res, next) => {
+    if (!req.session.admin) return res.status(401).json({ error: 'Vui lòng đăng nhập quản trị.' })
+    next()
+  })
+}
+module.exports = security

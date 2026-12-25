@@ -1,0 +1,273 @@
+import React, { useState, useEffect } from 'react'
+import { Icon, Photo, money, normal, places, api, ErrorBox } from './common'
+
+export function Grid({ rows, add }) {
+  if (!rows.length) return <p className="empty">Không có cây phù hợp.</p>
+  return (
+    <div className="plants">
+      {rows.map((p) => (
+        <article key={p.id} className="plant">
+          <a href={'#/cay/' + p.id}>
+            <div className="photo">
+              <Photo p={p} />
+              {!p.stock && <span>Hết hàng</span>}
+            </div>
+            <h3>{p.name}</h3>
+            <strong>{money(p.price)}</strong>
+            <small> / chậu</small>
+          </a>
+          <button
+            disabled={!p.stock}
+            aria-label={'Thêm ' + p.name + ' vào giỏ'}
+            title="Thêm vào giỏ"
+            onClick={() => add(p)}
+          >
+            <Icon name="plus" />
+          </button>
+        </article>
+      ))}
+    </div>
+  )
+}
+export function Home({ products, categories, add }) {
+  const [cat, setCat] = useState(0)
+  const rows = products.filter((p) => !cat || cat === p.categoryId)
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>
+            Cây cảnh mini
+            <br />
+            <em>để bàn</em>
+          </h1>
+          <p>Chọn cây theo vị trí đặt và mức giá.</p>
+          <a className="primary" href="#/san-pham">
+            Xem tất cả cây <Icon name="arrow" size={19} />
+          </a>
+        </div>
+      </section>
+      <section className="featured">
+        <div className="sectionTitle">
+          <h2>Cây nổi bật</h2>
+          <div className="chips">
+            {[{ id: 0, name: 'Tất cả' }, ...categories].map((c) => (
+              <button key={c.id} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <Grid rows={rows.slice(0, 4)} add={add} />
+        <div className="center">
+          <a className="textlink" href={'#/san-pham/' + (cat || '')}>
+            Xem tất cả ({rows.length}) <Icon name="arrow" size={18} />
+          </a>
+        </div>
+      </section>
+      <Suggest products={products} add={add} />
+    </>
+  )
+}
+export function Suggest({ products, add }) {
+  const [place, setPlace] = useState('')
+  const rows = products.filter((p) => p.position === place && p.stock)
+  return (
+    <section>
+      <div className="suggest">
+        <div>
+          <h2>Chọn cây theo vị trí</h2>
+          <label htmlFor="place">Bạn muốn đặt cây ở đâu?</label>
+        </div>
+        <select
+          id="place"
+          className="form-select"
+          value={place}
+          onChange={(e) => setPlace(e.target.value)}
+        >
+          <option value="">Chọn vị trí</option>
+          {places.map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </div>
+      {place && (
+        <div aria-live="polite">
+          {rows.length > 0 && (
+            <p className="leadline">
+              Gợi ý: {rows[0].name} — {money(rows[0].price)} / chậu.
+            </p>
+          )}
+          <Grid rows={rows} add={add} />
+        </div>
+      )}
+    </section>
+  )
+}
+export function Catalog({ products, categories, add, id, focus }) {
+  const [q, query] = useState('')
+  const [cat, category] = useState(id || '')
+  const [low, min] = useState('')
+  const [high, max] = useState('')
+  const [order, sort] = useState('')
+  const rows = products.filter(
+    (p) =>
+      normal(p.name).includes(normal(q)) &&
+      (!cat || p.categoryId === +cat) &&
+      p.price >= Number(low) &&
+      (!high || p.price <= Number(high)),
+  )
+  if (order)
+    rows.sort((a, b) =>
+      order === 'name'
+        ? a.name.localeCompare(b.name, 'vi')
+        : order === 'low'
+          ? a.price - b.price
+          : b.price - a.price,
+    )
+  function reset() {
+    query('')
+    category('')
+    min('')
+    max('')
+    sort('')
+  }
+  return (
+    <>
+      <h1>Tất cả cây cảnh</h1>
+      <div className="filters">
+        <input
+          className="form-control"
+          aria-label="Tìm cây"
+          type="search"
+          autoFocus={focus}
+          placeholder="Tìm theo tên cây"
+          value={q}
+          onChange={(e) => query(e.target.value)}
+        />
+        <select
+          className="form-select"
+          aria-label="Danh mục"
+          value={cat}
+          onChange={(e) => category(e.target.value)}
+        >
+          <option value="">Mọi danh mục</option>
+          {categories.map((c) => (
+            <option value={c.id} key={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <input
+          className="form-control"
+          type="number"
+          min="0"
+          aria-label="Giá từ"
+          placeholder="Giá từ (đ)"
+          value={low}
+          onChange={(e) => min(e.target.value)}
+        />
+        <input
+          className="form-control"
+          type="number"
+          min="0"
+          aria-label="Giá đến"
+          placeholder="Giá đến (đ)"
+          value={high}
+          onChange={(e) => max(e.target.value)}
+        />
+        <select
+          className="form-select"
+          aria-label="Sắp xếp"
+          value={order}
+          onChange={(e) => sort(e.target.value)}
+        >
+          <option value="">Mặc định</option>
+          <option value="low">Giá tăng dần</option>
+          <option value="high">Giá giảm dần</option>
+          <option value="name">Tên A–Z</option>
+        </select>
+      </div>
+      <div className="spread">
+        <p role="status">{rows.length} loại cây</p>
+        <button className="textlink" onClick={reset}>
+          Xóa bộ lọc
+        </button>
+      </div>
+      <Grid rows={rows} add={add} />
+    </>
+  )
+}
+export function Quantity({ qty, change, max, name }) {
+  return (
+    <div className="quantity">
+      <button aria-label={'Giảm ' + name} disabled={qty <= 1} onClick={() => change(qty - 1)}>
+        −
+      </button>
+      <span>{qty}</span>
+      <button aria-label={'Tăng ' + name} disabled={qty >= max} onClick={() => change(qty + 1)}>
+        +
+      </button>
+    </div>
+  )
+}
+export function Detail({ id, products, add, categories }) {
+  const [p, set] = useState(null)
+  const [error, fail] = useState('')
+  const [qty, change] = useState(1)
+  useEffect(() => {
+    api('products/' + encodeURIComponent(id))
+      .then(set)
+      .catch((e) => fail(e.message))
+  }, [id])
+  if (error) return <ErrorBox error={error} retry={() => location.reload()} />
+  if (!p) return <p>Đang tải cây…</p>
+  const related = products.filter((i) => i.id !== p.id && i.categoryId === p.categoryId)
+  return (
+    <>
+      <a className="textlink" href="#/san-pham">
+        ← Danh sách cây
+      </a>
+      <section className="detail">
+        <Photo p={p} />
+        <div>
+          <small>
+            {categories.find((c) => c.id === p.categoryId)?.name} · {p.origin}
+          </small>
+          <h1>{p.name}</h1>
+          <h3>{money(p.price)} / chậu</h3>
+          <p>{p.description}</p>
+          <p>
+            Vị trí gợi ý — {p.position} · {p.stock ? 'Còn ' + p.stock + ' chậu' : 'Hết hàng'}
+          </p>
+          {p.stock > 0 && (
+            <div className="actions">
+              <Quantity qty={qty} change={change} max={p.stock} name={p.name} />
+              <button className="primary" onClick={() => add(p, qty)}>
+                Thêm vào giỏ <Icon name="bag" />
+              </button>
+            </div>
+          )}
+          <hr />
+          <h3>Cách chăm sóc</h3>
+          {[
+            ['sun', p.light],
+            ['water', p.water],
+            ['temp', p.temperature],
+          ].map(([k, v]) => (
+            <p className="care" key={k}>
+              <Icon name={k} />
+              {v}
+            </p>
+          ))}
+        </div>
+      </section>
+      {related.length > 0 && (
+        <>
+          <h2>Cây cùng danh mục</h2>
+          <Grid rows={related.slice(0, 4)} add={add} />
+        </>
+      )}
+    </>
+  )
+}

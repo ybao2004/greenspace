@@ -1,4 +1,4 @@
-# Lưu phiên bản đầu tiên
+# Lưu phiên bản cá nhân tiếp theo
 
 Thực hành theo Chương 1, trang 14–16. Dùng Terminal trong thư mục greenspace.
 
@@ -28,10 +28,10 @@ git config --local user.email "EMAIL_GIT_CUA_BAN"
 
 ```powershell
 npm.cmd test
-git add index.html css js assets data docs README.md package.json .gitignore
+git add index.html src server public tests data docs README.md package.json package-lock.json Chay-GreenSpace.cmd .gitignore
 git status
 git diff --cached --stat
-git commit -m "Khởi tạo GreenSpace từ bản mẫu AI và kiểm tra dữ liệu 10 cây"
+git commit -m "Cập nhật kết quả tự kiểm tra quy trình đặt hàng"
 git log --oneline
 ```
 

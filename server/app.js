@@ -1,0 +1,224 @@
+const express = require('express')
+const crypto = require('node:crypto')
+const security = require('./auth')
+const path = require('node:path')
+
+function check(condition, message, status = 400) {
+  if (!condition) throw Object.assign(new Error(message), { codeHTTP: status })
+}
+function field(value, label, max = 120, optional = false) {
+  const s = typeof value === 'string' ? value.trim() : ''
+  check((s || optional) && s.length <= max, 'Kiểm tra lại ' + label + '.')
+  return s
+}
+function lookup(rows, id) {
+  const row = rows.find((r) => String(r.id) === String(id))
+  check(row, 'Không tìm thấy dữ liệu.', 404)
+  return row
+}
+const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max
+const nextId = () => crypto.randomInt(10000000, 99999999)
+
+function editProduct(b, categories) {
+  check(integer(b.price, 1, 1000000000), 'Giá không hợp lệ.')
+  check(integer(b.stock, 0, 100000), 'Số lượng tồn không hợp lệ.')
+  check(typeof b.visible === 'boolean', 'Kiểm tra trạng thái.')
+  check(['Bàn học', 'Cạnh cửa sổ', 'Ban công'].includes(b.position), 'Vị trí không hợp lệ.')
+  check(
+    categories.some((c) => c.id === b.categoryId),
+    'Danh mục không tồn tại.',
+  )
+  check(
+    typeof b.image === 'string' &&
+      (/^\/images\/[\w-]+\.(jpg|png|webp)$/i.test(b.image) ||
+        /^https:\/\/[^\s]+$/i.test(b.image)) &&
+      b.image.length < 500,
+    'Dùng ảnh có sẵn hoặc URL HTTPS.',
+  )
+  const { price, stock, visible, position, categoryId, image } = b
+  return {
+    price,
+    stock,
+    visible,
+    position,
+    categoryId,
+    image,
+    unit: 'chậu',
+    name: field(b.name, 'tên cây', 80),
+    description: field(b.description, 'mô tả', 500),
+    origin: field(b.origin, 'xuất xứ'),
+    light: field(b.light, 'ánh sáng'),
+    water: field(b.water, 'tưới nước'),
+    temperature: field(b.temperature, 'nhiệt độ'),
+  }
+}
+
+async function newOrder(db, b) {
+  const name = field(b.name, 'họ tên', 80)
+  const phone = field(b.phone, 'số điện thoại', 10)
+  const address = field(b.address, 'địa chỉ', 250)
+  const note = field(b.note, 'ghi chú', 500, true)
+  check(/^0[35789]\d{8}$/.test(phone), 'Số điện thoại di động không hợp lệ.')
+  check(Array.isArray(b.items) && b.items.length && b.items.length <= 100, 'Giỏ hàng không hợp lệ.')
+  const products = await db.all('products')
+  const seen = new Set()
+  const items = b.items.map((line) => {
+    check(
+      line && Number.isSafeInteger(line.id) && !seen.has(line.id),
+      'Mã cây không hợp lệ hoặc bị lặp.',
+    )
+    seen.add(line.id)
+    const p = lookup(products, line.id)
+    check(
+      p.visible && integer(line.qty, 1, p.stock),
+      'Kiểm tra lại số lượng hoặc tình trạng bán của ' + p.name + '.',
+      409,
+    )
+    check(
+      line.price === undefined || line.price === p.price,
+      'Giá đã thay đổi. Hãy tải lại giỏ hàng.',
+      409,
+    )
+    return { id: p.id, name: p.name, price: p.price, qty: line.qty }
+  })
+  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+  check(Number.isSafeInteger(total), 'Tổng tiền quá lớn.')
+  const order = {
+    id: 'GS-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+    name,
+    phone,
+    address,
+    note,
+    items,
+    total,
+    status: 'Chờ xác nhận',
+    created: new Date().toISOString(),
+    delivered: null,
+  }
+  await db.put('orders', order, true)
+  return { id: order.id, total }
+}
+
+function createApp(db, options = {}) {
+  const app = express()
+  app.disable('x-powered-by')
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy':
+        "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    })
+    next()
+  })
+  app.use(express.json({ limit: '40kb' }))
+  security(app, db, options)
+  const write =
+    (fn, status = 200) =>
+    async (req, res) => {
+      const data = await db.write(() => fn(req.body || {}, req.params.id))
+      res.status(status).json(data)
+    }
+  app.get('/api/categories', async (req, res) => res.json(await db.all('categories')))
+  app.get('/api/products', async (req, res) =>
+    res.json((await db.all('products')).filter((p) => p.visible)),
+  )
+  app.get('/api/products/:id', async (req, res) =>
+    res.json(
+      lookup(
+        (await db.all('products')).filter((p) => p.visible),
+        req.params.id,
+      ),
+    ),
+  )
+  app.post(
+    '/api/orders',
+    write((b) => newOrder(db, b), 201),
+  )
+
+  app.get('/api/admin/data', async (req, res) => {
+    const [products, categories, orders] = await Promise.all(
+      ['products', 'categories', 'orders'].map((k) => db.all(k)),
+    )
+    res.json({ products, categories, orders: orders.reverse() })
+  })
+  for (const key of ['categories', 'products']) {
+    const base = '/api/admin/' + key
+    const save = async (b, id) => {
+      const rows = await db.all(key)
+      const recordId = id ? lookup(rows, id).id : nextId()
+      let values
+      if (key === 'categories') {
+        const name = field(b.name, 'tên danh mục', 50)
+        check(
+          !rows.some((c) => c.id !== recordId && c.name.toLowerCase() === name.toLowerCase()),
+          'Tên danh mục đã có.',
+        )
+        values = { name }
+      } else values = editProduct(b, await db.all('categories'))
+      const record = { ...values, id: recordId }
+      await db.put(key, record, !id)
+      return record
+    }
+    app.post(base, write(save, 201))
+    app.put(base + '/:id', write(save))
+    app.delete(
+      base + '/:id',
+      write(async (_, id) => {
+        const item = lookup(await db.all(key), id)
+        if (key === 'categories')
+          check(
+            !(await db.all('products')).some((p) => p.categoryId === item.id),
+            'Danh mục vẫn còn cây.',
+            409,
+          )
+        else
+          check(
+            !(await db.all('orders')).some((o) => o.items.some((i) => i.id === item.id)),
+            'Cây đã có trong đơn. Hãy ẩn cây.',
+            409,
+          )
+        await db.remove(key, item.id)
+        return { id: item.id }
+      }),
+    )
+  }
+  app.patch(
+    '/api/admin/orders/:id',
+    write(async ({ status }, id) => {
+      const order = lookup(await db.all('orders'), id)
+      const allowed = {
+        'Chờ xác nhận': ['Đã xác nhận', 'Đã hủy'],
+        'Đã xác nhận': ['Đang giao hàng'],
+        'Đang giao hàng': ['Đã giao hàng'],
+      }
+      check(allowed[order.status]?.includes(status), 'Không thể chuyển sang trạng thái này.', 409)
+      if (status === 'Đã xác nhận') {
+        const products = await db.all('products')
+        for (const i of order.items)
+          check(lookup(products, i.id).stock >= i.qty, 'Không đủ ' + i.name + ' để xác nhận.', 409)
+      }
+      order.status = status
+      if (status === 'Đã giao hàng') order.delivered = new Date().toISOString()
+      await db.put('orders', order)
+      return order
+    }),
+  )
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Không tìm thấy API.' }))
+  app.use(express.static(path.resolve(__dirname, '../dist')))
+  app.use((err, req, res, next) => {
+    const status = err.codeHTTP || (err.type === 'entity.parse.failed' ? 400 : 500)
+    res
+      .status(status)
+      .json({
+        error: err.codeHTTP
+          ? err.message
+          : status === 400
+            ? 'Dữ liệu không hợp lệ.'
+            : 'Không thể xử lý yêu cầu. Vui lòng thử lại.',
+      })
+  })
+  return app
+}
+module.exports = { createApp }
