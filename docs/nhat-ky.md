@@ -90,3 +90,8 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 
 - Đã lưu bản mới tại `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_chinh.docx`. Codex chỉnh lời cảm ơn, phương pháp, phần lý thuyết, Bảng 1.1 và danh mục tham khảo theo yêu cầu của sinh viên. Các trích dẫn dùng 11 nguồn kỹ thuật công khai.
 - Kiểm tra 56 trang trong Word, đối chiếu số mục, liên kết, 41 hình và 47 trường hợp kiểm thử. Giữ các bản trước riêng, không sửa mã website.
+
+### 25/12/2026 · Đối chiếu bố cục ba bài mẫu
+
+- Đã lưu bản sao tài liệu của học phần khác trong Web/Tai_lieu/Bao_cao_mau. Codex đối chiếu trang bìa, lời cảm ơn, phần mở đầu và các mục lớn.
+- Đề xuất đưa lý do chọn đề tài và mục tiêu vào Đặt vấn đề. Tách Cơ sở lý luận và Nội dung và phương pháp nghiên cứu theo yêu cầu của sinh viên. Chưa sửa báo cáo Word hay mã website.
