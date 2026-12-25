@@ -56,3 +56,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Phát hiện lỗi giao diện không xóa được cây, danh mục dù kiểm thử API đạt. Sửa cách tạo yêu cầu, kiểm tra trường hợp cho phép và bị chặn. Sửa bộ lọc giá, giỏ, phiên, bố cục và cách nạp dữ liệu mẫu. Commit mã nguồn `aad567a`.
 - Dựng thành công. Cả JSON và MongoDB cục bộ đều đạt 13/13 nhóm tự động. Thử lỗi đọc, lỗi ghi, giỏ có thay đổi giá và cây hết hàng. Dữ liệu và tài khoản thử được tách riêng. Đã dừng MongoDB thử, bản chính chạy JSON ở cổng 3180.
 - Nhật ký trình duyệt và hai kết quả tự động lưu trong thư mục Minh_chung của Web. Sinh viên chưa tự xác nhận lượt kiểm tra này. Chưa dùng Atlas, chưa triển khai trực tuyến.
+
+### 25/12/2026 · Lập đề cương tiểu luận cá nhân
+
+- Sinh viên yêu cầu đọc lại hai báo cáo mẫu và bốn bài giảng, lập đề cương dựa trên các chức năng đã hoàn thiện.
+- Codex tham khảo cách trình bày sơ đồ và đánh giá của nhóm 10, cách đặc tả yêu cầu và kiểm thử của SportHub. Đã đối chiếu với mã nguồn, bảng kiểm và nhật ký, lập đề cương Word tại `Web/Bao_cao/De_cuong_GreenSpace.docx`.
+- Đề cương đề xuất bốn chương. Các sơ đồ và ảnh chụp là nội dung cần bổ sung khi viết bài. Chỉ ghi phần sinh viên tự thực hiện khi có kết quả do sinh viên xác nhận.

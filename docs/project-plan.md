@@ -7,7 +7,8 @@
 | 25/12 · Xây dựng | Đã có mã khách hàng, API, đăng nhập, quản trị, thống kê và các commit cục bộ. Chạy `npm.cmd run dev` trong thư mục greenspace. |
 | 25/12 · Kiểm thử | Đã rà soát F01–F18 và A01–A18 qua trình duyệt và API. Đạt 13/13 nhóm tự động với JSON và 13/13 với MongoDB cục bộ. Xem [bảng kiểm](kiem-thu.md). |
 | 25/12 · Sửa và thử lại | Đã sửa lỗi xóa cây và danh mục, cập nhật giỏ khi thay đổi giá, báo lỗi tại ô nhập, phiên quản trị và bố cục. Đã thử kho trống, hết hàng, lỗi lưu và tính doanh thu 155.000 đ. Bản chính dùng JSON. |
-| 26/12 · Báo cáo | Tổng hợp yêu cầu, sơ đồ, cấu trúc dữ liệu, ảnh và kết quả thử trong Web/Bao_cao. Sinh viên tự kiểm tra, bổ sung họ tên, phần giải thích và nhận xét. |
+| 25/12 · Đề cương | Đã lập đề cương 4 chương trong `Web/Bao_cao/De_cuong_GreenSpace.docx` theo hai bài mẫu, bốn bài giảng và các chức năng đã kiểm tra. |
+| 26/12 · Báo cáo | Viết bản thảo, vẽ sơ đồ và bổ sung ảnh minh chứng trong Web/Bao_cao. Sinh viên tự kiểm tra, bổ sung họ tên, phần giải thích và nhận xét. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.
