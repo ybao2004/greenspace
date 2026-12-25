@@ -7,7 +7,12 @@ export function Grid({ rows, add }) {
     <div className="plants">
       {rows.map((p) => (
         <article key={p.id} className="plant">
-          <a href={'#/cay/' + p.id}>
+          <a
+            href={'#/cay/' + p.id}
+            aria-label={
+              p.name + ' · ' + money(p.price) + ' / chậu' + (p.stock ? '' : ' · Hết hàng')
+            }
+          >
             <div className="photo">
               <Photo p={p} />
               {!p.stock && <span>Hết hàng</span>}
@@ -110,13 +115,20 @@ export function Catalog({ products, categories, add, id, focus }) {
   const [low, min] = useState('')
   const [high, max] = useState('')
   const [order, sort] = useState('')
-  const rows = products.filter(
-    (p) =>
-      normal(p.name).includes(normal(q)) &&
-      (!cat || p.categoryId === +cat) &&
-      p.price >= Number(low) &&
-      (!high || p.price <= Number(high)),
-  )
+  const priceError = [low, high].some((v) => v && (!Number.isSafeInteger(+v) || +v < 0))
+    ? 'Giá phải là số nguyên từ 0 đồng.'
+    : low && high && +low > +high
+      ? 'Giá từ phải nhỏ hơn hoặc bằng giá đến.'
+      : ''
+  const rows = priceError
+    ? []
+    : products.filter(
+        (p) =>
+          normal(p.name).includes(normal(q)) &&
+          (!cat || p.categoryId === +cat) &&
+          p.price >= Number(low) &&
+          (!high || p.price <= Number(high)),
+      )
   if (order)
     rows.sort((a, b) =>
       order === 'name'
@@ -163,6 +175,8 @@ export function Catalog({ products, categories, add, id, focus }) {
           type="number"
           min="0"
           aria-label="Giá từ"
+          aria-invalid={!!priceError}
+          aria-describedby={priceError ? 'price-error' : undefined}
           placeholder="Giá từ (đ)"
           value={low}
           onChange={(e) => min(e.target.value)}
@@ -172,6 +186,8 @@ export function Catalog({ products, categories, add, id, focus }) {
           type="number"
           min="0"
           aria-label="Giá đến"
+          aria-invalid={!!priceError}
+          aria-describedby={priceError ? 'price-error' : undefined}
           placeholder="Giá đến (đ)"
           value={high}
           onChange={(e) => max(e.target.value)}
@@ -189,23 +205,37 @@ export function Catalog({ products, categories, add, id, focus }) {
         </select>
       </div>
       <div className="spread">
-        <p role="status">{rows.length} loại cây</p>
+        {priceError ? (
+          <p role="alert" id="price-error" className="danger">
+            {priceError}
+          </p>
+        ) : (
+          <p role="status">{rows.length} loại cây</p>
+        )}
         <button className="textlink" onClick={reset}>
           Xóa bộ lọc
         </button>
       </div>
-      <Grid rows={rows} add={add} />
+      {!priceError && <Grid rows={rows} add={add} />}
     </>
   )
 }
-export function Quantity({ qty, change, max, name }) {
+export function Quantity({ qty, change, max, name, disabled }) {
   return (
     <div className="quantity">
-      <button aria-label={'Giảm ' + name} disabled={qty <= 1} onClick={() => change(qty - 1)}>
+      <button
+        aria-label={'Giảm ' + name}
+        disabled={disabled || qty <= 1}
+        onClick={() => change(qty - 1)}
+      >
         −
       </button>
       <span>{qty}</span>
-      <button aria-label={'Tăng ' + name} disabled={qty >= max} onClick={() => change(qty + 1)}>
+      <button
+        aria-label={'Tăng ' + name}
+        disabled={disabled || qty >= max}
+        onClick={() => change(qty + 1)}
+      >
         +
       </button>
     </div>
@@ -220,7 +250,15 @@ export function Detail({ id, products, add, categories }) {
       .then(set)
       .catch((e) => fail(e.message))
   }, [id])
-  if (error) return <ErrorBox error={error} retry={() => location.reload()} />
+  if (error)
+    return (
+      <>
+        <ErrorBox error={error} retry={() => location.reload()} />
+        <a className="textlink" href="#/san-pham">
+          ← Danh sách cây
+        </a>
+      </>
+    )
   if (!p) return <p>Đang tải cây…</p>
   const related = products.filter((i) => i.id !== p.id && i.categoryId === p.categoryId)
   return (

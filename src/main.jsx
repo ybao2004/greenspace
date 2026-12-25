@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './style.css'
@@ -68,10 +68,26 @@ function App() {
   const [hash, route] = useState(location.hash)
   const [page = '', id] = hash.slice(2).split('/')
   const [menu, toggle] = useState(false)
+  const menuButton = useRef(null)
+  const nav = useRef(null)
+  const main = useRef(null)
+  useEffect(() => {
+    if (menu) nav.current?.querySelector('a')?.focus()
+  }, [menu])
   const [data, setData] = useState(null)
   const [error, fail] = useState('')
   const [toast, say] = useState(null)
-  const [cart, setCart] = useState(() => read('gs-cart', []))
+  const [cart, setCart] = useState(() => {
+    const rows = read('gs-cart', [])
+    if (!Array.isArray(rows)) return []
+    return rows.filter(
+      (row, index) =>
+        Number.isSafeInteger(row?.id) &&
+        Number.isSafeInteger(row.qty) &&
+        row.qty > 0 &&
+        rows.findIndex((item) => item?.id === row.id) === index,
+    )
+  })
   const [order, setOrder] = useState(() => read('gs-receipt', null))
   const count = cart.reduce((n, item) => n + item.qty, 0)
   useEffect(() => {
@@ -80,6 +96,9 @@ function App() {
       toggle(false)
       say(null)
       window.scrollTo(0, 0)
+      requestAnimationFrame(() => {
+        if (location.hash !== '#/tim') main.current?.focus({ preventScroll: true })
+      })
     }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
@@ -154,16 +173,38 @@ function App() {
       case 'cay':
         return <Detail {...props} key={id} />
       case 'gio-hang':
-        return <Cart {...props} cart={cart} change={change} complete={complete} />
+        return (
+          <Cart
+            {...props}
+            refresh={async () => {
+              const products = await api('products')
+              setData((old) => ({ ...old, products }))
+            }}
+            cart={cart}
+            change={change}
+            complete={complete}
+          />
+        )
       default:
         return <a href="#/">Không tìm thấy trang. Quay lại trang chủ</a>
     }
   }
   return (
     <>
-      <header className="wrap top">
+      <header
+        className="wrap top"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && menu) {
+            toggle(false)
+            menuButton.current?.focus()
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) toggle(false)
+        }}
+      >
         <Brand />
-        <nav className={menu ? 'opened' : ''} aria-label="Điều hướng chính">
+        <nav id="site-nav" ref={nav} className={menu ? 'opened' : ''} aria-label="Điều hướng chính">
           {Object.entries(pages).map(([path, title]) => (
             <a
               key={path}
@@ -186,6 +227,8 @@ function App() {
           </a>
           <button
             className="mobile"
+            ref={menuButton}
+            aria-controls="site-nav"
             aria-expanded={menu}
             aria-label="Menu"
             onClick={() => toggle(!menu)}
@@ -194,7 +237,9 @@ function App() {
           </button>
         </div>
       </header>
-      <main className={'wrap ' + (page ? 'inner' : '')}>{content()}</main>
+      <main tabIndex={-1} ref={main} className={'wrap ' + (page ? 'inner' : '')}>
+        {content()}
+      </main>
       <footer>
         <div className="wrap spread">
           <Brand />

@@ -17,7 +17,13 @@ function lookup(rows, id) {
   return row
 }
 const integer = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max
-const nextId = () => crypto.randomInt(10000000, 99999999)
+function nextId(rows) {
+  let id
+  do {
+    id = crypto.randomInt(10000000, 99999999)
+  } while (rows.some((row) => row.id === id))
+  return id
+}
 
 function editProduct(b, categories) {
   check(integer(b.price, 1, 1000000000), 'Giá không hợp lệ.')
@@ -30,8 +36,9 @@ function editProduct(b, categories) {
   )
   check(
     typeof b.image === 'string' &&
-      (/^\/images\/[\w-]+\.(jpg|png|webp)$/i.test(b.image) ||
-        /^https:\/\/[^\s]+$/i.test(b.image)) &&
+      ((/^\/images\/[\w-]+\.(jpg|png|webp)$/i.test(b.image) &&
+        require('node:fs').existsSync(path.join(__dirname, '../public', b.image))) ||
+        (/^https:\/\/[^\s]+$/i.test(b.image) && URL.canParse(b.image))) &&
       b.image.length < 500,
     'Dùng ảnh có sẵn hoặc URL HTTPS.',
   )
@@ -147,7 +154,7 @@ function createApp(db, options = {}) {
     const base = '/api/admin/' + key
     const save = async (b, id) => {
       const rows = await db.all(key)
-      const recordId = id ? lookup(rows, id).id : nextId()
+      const recordId = id ? lookup(rows, id).id : nextId(rows)
       let values
       if (key === 'categories') {
         const name = field(b.name, 'tên danh mục', 50)
@@ -193,7 +200,11 @@ function createApp(db, options = {}) {
         'Đã xác nhận': ['Đang giao hàng'],
         'Đang giao hàng': ['Đã giao hàng'],
       }
-      check(allowed[order.status]?.includes(status), 'Không thể chuyển sang trạng thái này.', 409)
+      check(
+        typeof status === 'string' && allowed[order.status]?.includes(status),
+        'Không thể chuyển sang trạng thái này.',
+        409,
+      )
       if (status === 'Đã xác nhận') {
         const products = await db.all('products')
         for (const i of order.items)
@@ -209,15 +220,13 @@ function createApp(db, options = {}) {
   app.use(express.static(path.resolve(__dirname, '../dist')))
   app.use((err, req, res, next) => {
     const status = err.codeHTTP || (err.type === 'entity.parse.failed' ? 400 : 500)
-    res
-      .status(status)
-      .json({
-        error: err.codeHTTP
-          ? err.message
-          : status === 400
-            ? 'Dữ liệu không hợp lệ.'
-            : 'Không thể xử lý yêu cầu. Vui lòng thử lại.',
-      })
+    res.status(status).json({
+      error: err.codeHTTP
+        ? err.message
+        : status === 400
+          ? 'Dữ liệu không hợp lệ.'
+          : 'Không thể xử lý yêu cầu. Vui lòng thử lại.',
+    })
   })
   return app
 }

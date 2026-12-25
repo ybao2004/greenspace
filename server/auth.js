@@ -6,7 +6,7 @@ const MongoStore = require('connect-mongo')
 const token = () => crypto.randomBytes(32).toString('hex')
 
 function security(app, db, options) {
-  const { production, secret, dbName } = options
+  const { production, secret, dbName, idleMs = 30 * 60 * 1000 } = options
   const sessions = db.client && MongoStore.create({ client: db.client, dbName })
   if (production) app.set('trust proxy', 1)
   app.use(
@@ -26,7 +26,7 @@ function security(app, db, options) {
       next()
     },
     session({
-      name: 'gs.sid',
+      name: options.cookieName || 'gs.sid',
       secret: secret || token(),
       store: sessions,
       saveUninitialized: false,
@@ -35,7 +35,16 @@ function security(app, db, options) {
       cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 30 * 60 * 1000 },
     }),
   )
-  const info = (req) => ({ admin: !!req.session.admin, csrf: req.session.csrf })
+  // Chỉ các thao tác quản trị mới gia hạn quyền. Việc mở cửa hàng không kéo dài phiên.
+  app.use('/api', (req, res, next) => {
+    if (req.session.admin && !(req.session.adminUntil > Date.now())) {
+      delete req.session.admin
+      delete req.session.adminUntil
+      req.session.csrf = token()
+    }
+    next()
+  })
+  const info = (req) => ({ admin: !!req.session.admin, csrf: req.session.csrf, idleMs })
   app.get('/api/session', async (req, res) => {
     req.session.csrf ||= token()
     res.json({ ...info(req), setup: !production && !(await db.all('admins')).length })
@@ -76,6 +85,7 @@ function security(app, db, options) {
     req.session.regenerate((err) => {
       if (err) return res.sendStatus(500)
       req.session.admin = true
+      req.session.adminUntil = Date.now() + idleMs
       req.session.csrf = token()
       res.json(info(req))
     })
@@ -83,11 +93,12 @@ function security(app, db, options) {
   app.post('/api/logout', (req, res) =>
     req.session.destroy((err) => {
       if (err) return res.sendStatus(500)
-      res.clearCookie('gs.sid').json({ admin: false })
+      res.clearCookie(options.cookieName || 'gs.sid').json({ admin: false })
     }),
   )
   app.use('/api/admin', (req, res, next) => {
     if (!req.session.admin) return res.status(401).json({ error: 'Vui lòng đăng nhập quản trị.' })
+    req.session.adminUntil = Date.now() + idleMs
     next()
   })
 }

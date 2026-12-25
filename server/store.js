@@ -29,13 +29,14 @@ async function openStore(directory, uri, name) {
     client = new MongoClient(uri, { serverSelectionTimeoutMS: 9000 })
     await client.connect()
     db = client.db(name)
+    // Không nạp lại cây mẫu khi quản trị đã chủ động xóa hết dữ liệu.
+    const existing = await db
+      .listCollections({ name: { $in: ['categories', 'products'] } }, { nameOnly: true })
+      .toArray()
     const data = initial()
     for (const key of Object.keys(data))
       await db.collection(key).createIndex({ id: 1 }, { unique: true })
-    if (
-      !(await db.collection('categories').countDocuments()) &&
-      !(await db.collection('products').countDocuments())
-    ) {
+    if (!existing.length) {
       for (const key of ['categories', 'products']) await db.collection(key).insertMany(data[key])
     }
   } else {

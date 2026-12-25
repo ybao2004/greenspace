@@ -334,7 +334,7 @@ footer a {
   gap: 12px;
 }
 .spread {
-  margin: 18px 0;
+  margin-block: 18px;
 }
 .spread > * {
   margin: 0;
@@ -694,7 +694,7 @@ footer a {
     font-size: 17px;
   }
   .plant small {
-    display: none;
+    font-size: 12px;
   }
   .plant button {
     background: white;
@@ -819,5 +819,85 @@ footer a {
   }
   .hero {
     background-position: 53% center;
+  }
+}
+.field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #9e321d;
+}
+[aria-invalid='true'] {
+  border-color: #b94426;
+}
+.form-control:focus-visible,
+.form-select:focus-visible,
+input[type='checkbox']:focus-visible {
+  outline: 3px solid #975024;
+  outline-offset: 2px;
+}
+main[tabindex='-1']:focus {
+  outline: none;
+}
+.plant > a {
+  display: block;
+  border-radius: 16px;
+}
+.admin .record .actions button,
+.admin .record button.textlink {
+  min-height: 36px;
+}
+.admin .record .actions button {
+  padding-inline: 5px;
+}
+.login .primary {
+  margin-top: 12px;
+}
+.admin .formgrid label {
+  min-width: 0;
+}
+.admin .panel input[type='checkbox'] {
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
+  vertical-align: text-bottom;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+@media (max-width: 720px) {
+  .filters .form-select,
+  .filters .form-control {
+    padding-left: 9px;
+    font-size: 14px;
+  }
+  .filters .form-select {
+    padding-right: 25px;
+    background-position: right 6px center;
+  }
+  .plant button {
+    width: 38px;
+    height: 38px;
+  }
+  .admin .record {
+    column-gap: 14px;
+  }
+  .admin .record strong {
+    flex-basis: 50%;
+  }
+  .lineitem .quantity > * {
+    width: 38px;
+    line-height: 38px;
+  }
+  .tools a,
+  .tools button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .tools a:not(.basket),
+  .tools button {
+    justify-content: center;
+    min-width: 32px;
   }
 }

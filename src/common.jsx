@@ -11,18 +11,7 @@ export const normal = (s) =>
     .replaceAll('đ', 'd')
     .trim()
 
-export async function api(url, method = 'GET', body, csrf = '') {
-  const res = await fetch('/api/' + url, {
-    method,
-    headers: { 'Content-Type': 'application/json', 'X-GreenSpace': '1', 'X-CSRF-Token': csrf },
-    body: body && JSON.stringify(body),
-  }).catch(() => {
-    throw Error('Không kết nối được với máy chủ. Hãy thử lại.')
-  })
-  const data = await res.json().catch(() => ({ error: 'Máy chủ chưa sẵn sàng.' }))
-  if (!res.ok) throw Object.assign(Error(data.error), { status: res.status })
-  return data
-}
+export { api } from './api.mjs'
 const paths = {
   search: 'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
   bag: 'M4 8h16l1 13H3L4 8ZM8 10V6a4 4 0 0 1 8 0v4',
@@ -59,7 +48,7 @@ export function Photo({ p }) {
       src={p.image}
       alt={p.name}
       onError={(e) => {
-        e.currentTarget.src = '/leaf.svg'
+        if (e.currentTarget.getAttribute('src') !== '/leaf.svg') e.currentTarget.src = '/leaf.svg'
       }}
     />
   )

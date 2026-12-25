@@ -107,7 +107,14 @@ function Categories({ data, write, busy }) {
           <strong>{c.name}</strong>
           <span>{data.products.filter((p) => p.categoryId === c.id).length} loại cây</span>
           <div className="actions">
-            <button onClick={() => set(c)}>Sửa</button>
+            <button
+              onClick={() => {
+                set(c)
+                scrollTo(0, 0)
+              }}
+            >
+              Sửa
+            </button>
             <button
               disabled={busy}
               className="danger"
@@ -169,6 +176,8 @@ function ProductForm({ item, categories, write, close, busy }) {
                 className="form-control"
                 name={key}
                 defaultValue={item[key]}
+                maxLength={key === 'description' ? 500 : key === 'name' ? 80 : 120}
+                max={key === 'price' ? 1000000000 : key === 'stock' ? 100000 : undefined}
                 required
                 type={['price', 'stock'].includes(key) ? 'number' : 'text'}
                 min={key === 'price' ? 1 : 0}
@@ -224,6 +233,11 @@ function Products({ data, write, busy }) {
   const [q, search] = useState('')
   const [cat, filter] = useState('')
   const [visible, show] = useState('')
+  const resetFilters = () => {
+    search('')
+    filter('')
+    show('')
+  }
   const rows = data.products.filter(
     (p) =>
       normal(p.name).includes(normal(q)) &&
@@ -274,10 +288,29 @@ function Products({ data, write, busy }) {
           <option value="true">Đang hiện</option>
           <option value="false">Đã ẩn</option>
         </select>
-        <button className="primary" onClick={() => set({})}>
+        {(q || cat || visible) && (
+          <button className="textlink" onClick={resetFilters}>
+            Xóa bộ lọc
+          </button>
+        )}
+        <button
+          className="primary"
+          disabled={!data.categories.length}
+          onClick={() => {
+            resetFilters()
+            set({})
+          }}
+        >
           Thêm cây
         </button>
       </div>
+      {!data.categories.length && (
+        <p>
+          <a className="textlink" href="#/quan-tri/danh-muc">
+            Tạo danh mục trước khi thêm cây
+          </a>
+        </p>
+      )}
       {!rows.length && <p>Không có cây phù hợp.</p>}
       {rows.map((p) => (
         <div className="record" key={p.id}>
@@ -417,6 +450,7 @@ function Orders({ data, write, busy }) {
 }
 
 export default function Admin({ tab }) {
+  if (!Object.hasOwn(tabs, tab)) tab = 'tong-quan'
   const [session, setSession] = useState(null)
   const [data, set] = useState(null)
   const [error, fail] = useState('')
@@ -451,14 +485,20 @@ export default function Admin({ tab }) {
   }, [tab])
   useEffect(() => {
     if (!session?.admin) return
-    const timer = setTimeout(
-      () => {
-        set(null)
-        run(refresh)
-      },
-      30 * 60 * 1000,
-    )
-    return () => clearTimeout(timer)
+    function hidePrivateData() {
+      set(null)
+      setSession(null)
+      run(refresh)
+    }
+    function syncLogout(e) {
+      if (e.key === 'gs-logout') hidePrivateData()
+    }
+    const timer = setTimeout(hidePrivateData, session.idleMs + 1000)
+    window.addEventListener('storage', syncLogout)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('storage', syncLogout)
+    }
   }, [session])
   function write(path, method, body) {
     return run(async () => {
@@ -480,6 +520,9 @@ export default function Admin({ tab }) {
               onClick={() =>
                 run(async () => {
                   await api('logout', 'POST', {}, session.csrf)
+                  try {
+                    localStorage.setItem('gs-logout', String(Date.now()))
+                  } catch {}
                   set(null)
                   await refresh()
                 })
@@ -490,7 +533,8 @@ export default function Admin({ tab }) {
           )}
         </div>
       </div>
-      {error && <ErrorBox error={error} retry={() => run(refresh)} />}
+      {!session && busy && <p role="status">Đang kiểm tra phiên…</p>}
+      {error && <ErrorBox error={error} retry={!session ? () => run(refresh) : undefined} />}
       {session && !session.admin && (
         <Login
           session={session}
@@ -505,7 +549,7 @@ export default function Admin({ tab }) {
       )}
       {session?.admin && data && (
         <>
-          <nav className="chips">
+          <nav className="chips" aria-label="Quản trị cửa hàng">
             {Object.entries(tabs).map(([key, name]) => (
               <a
                 href={'#/quan-tri/' + key}

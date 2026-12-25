@@ -8,6 +8,10 @@ const { createApp } = require('../server/app')
 const { openStore } = require('../server/store')
 const { summarize, monthOf } = require('../src/summary.mjs')
 
+const { requestOptions } = require('../src/api.mjs')
+const mongo = process.env.GS_TEST_MONGO === '1'
+const uri = mongo ? 'mongodb://127.0.0.1:27193' : undefined
+const dbName = 'greenspace_test_' + randomBytes(8).toString('hex')
 let server,
   db,
   dir,
@@ -29,8 +33,8 @@ before(async () => {
   const base = path.resolve('.local')
   await fs.mkdir(base, { recursive: true })
   dir = await fs.mkdtemp(path.join(base, 'test-'))
-  db = await openStore(dir)
-  server = createApp(db).listen(0, '127.0.0.1')
+  db = await openStore(dir, uri, dbName)
+  server = createApp(db, { dbName }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   url = 'http://127.0.0.1:' + server.address().port + '/api/'
 })
@@ -41,22 +45,20 @@ after(async () => {
     path.dirname(dir) === path.resolve('.local') &&
     path.basename(dir).startsWith('test-')
   ) {
-    await fs.unlink(path.join(dir, 'store.json'))
+    if (mongo) {
+      if (db?.client) {
+        await db.client.db(dbName).dropDatabase()
+        await db.client.close()
+      }
+    } else await fs.unlink(path.join(dir, 'store.json'))
     await fs.rmdir(dir)
   }
 })
 
 async function request(route, method = 'GET', body, expected = 200, token = csrf) {
-  const res = await fetch(url + route, {
-    method,
-    headers: {
-      'content-type': 'application/json',
-      'X-GreenSpace': '1',
-      cookie,
-      'X-CSRF-Token': token,
-    },
-    body: body && JSON.stringify(body),
-  })
+  const options = requestOptions(method, body, token)
+  options.headers.cookie = cookie
+  const res = await fetch(url + route, options)
   const data = await res.json()
   assert.equal(res.status, expected, method + ' ' + route + ' ' + (data.error || ''))
   const header = res.headers.get('set-cookie')
@@ -119,8 +121,9 @@ test('B04 · từ chối dữ liệu sai và không tạo đơn', async () => {
 test('B03–B05 · tổng do máy chủ tính và đơn vẫn còn khi mở lại dữ liệu', async () => {
   receipt = await request('orders', 'POST', { ...order, total: 1000 }, 201)
   assert.equal(receipt.total, 155000)
-  const reopened = await openStore(dir)
+  const reopened = await openStore(dir, uri, dbName)
   const [saved] = await reopened.all('orders')
+  await reopened.client?.close()
   assert.equal(saved.id, receipt.id)
   assert.equal(saved.status, 'Chờ xác nhận')
 })
@@ -165,7 +168,7 @@ test('A04–A11 · tạo, sửa, ẩn, hiện, xóa cây và bảo vệ danh m�
     { ...original, name: 'Thử', categoryId: cat.id },
     201,
   )
-  await request(cats + cat.id, 'DELETE', {}, 409)
+  await request(cats + cat.id, 'DELETE', undefined, 409)
   await request(products + p.id, 'PUT', { ...p, price: -1 }, 400)
   await request(products + p.id, 'PUT', { ...p, stock: -1 }, 400)
   await request(products + p.id, 'PUT', { ...p, visible: false })
@@ -175,8 +178,8 @@ test('A04–A11 · tạo, sửa, ẩn, hiện, xóa cây và bảo vệ danh m�
   await request(products + p.id, 'PUT', { ...p, stock: 0 })
   assert.equal((await request('products/' + p.id)).stock, 0)
   await request('orders', 'POST', { ...order, items: [{ id: p.id, qty: 1 }] }, 409)
-  await request(products + p.id, 'DELETE', {})
-  await request(cats + cat.id, 'DELETE', {})
+  await request(products + p.id, 'DELETE', undefined)
+  await request(cats + cat.id, 'DELETE', undefined)
   await request(products + 2, 'DELETE', {}, 409)
 })
 test('A06, A12–A15 · giá cũ, tồn kho và trạng thái đơn', async () => {
@@ -228,4 +231,37 @@ test('A02, S02 · đăng xuất, phiên cũ hết quyền và đăng nhập lạ
   await request('login', 'POST', { ...account, password: 'wrong' }, 401)
   await request('login', 'POST', account)
   assert.equal((await snapshot()).products.length, 10)
+})
+test('S02 · hết thời gian quản trị, truy cập cửa hàng không gia hạn quyền', async () => {
+  const short = createApp(db, { idleMs: 1000, dbName }).listen(0, '127.0.0.1')
+  await once(short, 'listening')
+  const previous = url
+  try {
+    url = 'http://127.0.0.1:' + short.address().port + '/api/'
+    cookie = ''
+    await request('session')
+    await request('login', 'POST', account)
+    await snapshot()
+    await new Promise((resolve) => setTimeout(resolve, 650))
+    await request('products')
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    await request('admin/data', 'GET', null, 401)
+    assert.equal((await request('session')).admin, false)
+  } finally {
+    short.close()
+    url = previous
+  }
+})
+test('A07, A09 · mở lại kho trống sau khi xóa hết cây và danh mục', async () => {
+  for (const key of ['products', 'categories']) {
+    for (const row of await db.all(key)) await db.remove(key, row.id)
+  }
+  const reopened = await openStore(dir, uri, dbName)
+  try {
+    assert.equal((await reopened.all('products')).length, 0)
+    assert.equal((await reopened.all('categories')).length, 0)
+    assert.ok((await reopened.all('orders')).length)
+  } finally {
+    await reopened.client?.close()
+  }
 })
