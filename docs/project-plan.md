@@ -1,9 +1,13 @@
 # Kế hoạch thực hiện GreenSpace
 
-**Cập nhật 25/12/2026 · Buổi 1 đang thực hiện**  
-Sinh viên phụ trách toàn bộ dự án. Dự kiến 18 buổi, mỗi buổi 2–3 giờ, gồm cả buổi 1. Nếu học 6 buổi mỗi tuần, lịch này kéo dài khoảng 3 tuần. Chưa có hạn nộp chính thức. Có thể tách buổi 9, 10 hoặc 16 nếu cần thêm thời gian xử lý lỗi.
+**Cập nhật 25/12/2026 · Đã có bản chạy cục bộ.** Sinh viên thực hiện cá nhân và đã thống nhất đẩy nhanh phần lập trình. Lịch 18 buổi bên dưới là kế hoạch ban đầu, giữ lại để tra nội dung bài giảng.
 
-**Mốc chính** — Buổi 5 xem được 10 cây từ tệp dữ liệu. Buổi 9 đặt được đơn thật bằng dữ liệu mẫu trên máy cá nhân. Buổi 14 quản trị viên xử lý được đơn và xem thống kê. Buổi 16 có bản trực tuyến. Buổi 18 có bộ hồ sơ nộp bài.
+| Mốc | Tiến độ thực tế |
+|---|---|
+| 25/12 · Xây dựng | Đã có mã khách hàng, API, đăng nhập, quản trị, thống kê và các commit cục bộ. Chạy `npm.cmd run dev` trong thư mục greenspace. |
+| 25/12 · Kiểm thử | [Bảng kiểm](kiem-thu.md) ghi rõ từng phần đã thử và phần còn thiếu. 11 nhóm kiểm thử tự động đạt. Đã thử đơn giá trị 155.000 đ trên bản riêng và kiểm tra lại sau khi sửa giá. |
+| 26/12 · Báo cáo | Tổng hợp yêu cầu, sơ đồ, cấu trúc dữ liệu, ảnh và kết quả thử trong Web/Bao_cao. Sinh viên tự kiểm tra, bổ sung họ tên, phần giải thích và nhận xét. |
+| Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.
 
@@ -11,7 +15,7 @@ Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền 
 
 | Buổi | Việc thực hiện | Điều kiện hoàn thành và minh chứng |
 |---|---|---|
-| 1 · Đang làm | Kiểm tra bản mẫu, bổ sung người thực hiện trong README, kiểm tra dữ liệu và tệp đưa vào Git. Tạo commit đầu, kết nối GitHub theo [hướng dẫn Git](git.md), bổ sung URL. | Đã thử Bàn học. Còn thử Cạnh cửa sổ, Ban công và bỏ chọn. Lưu ảnh trang chạy, kết quả kiểm tra 10 cây, URL kho và lịch sử commit. |
+| 1 · Khởi tạo | Kiểm tra bản mẫu, bổ sung người thực hiện trong README, kiểm tra dữ liệu và tệp đưa vào Git. Tạo commit đầu, kết nối GitHub theo [hướng dẫn Git](git.md), bổ sung URL. | Đã thử Bàn học. Còn thử Cạnh cửa sổ, Ban công và bỏ chọn. Lưu ảnh trang chạy, kết quả kiểm tra 10 cây, URL kho và lịch sử commit. |
 | 2 · Dữ liệu và yêu cầu | Rà 36 chức năng. Vẽ sơ đồ hai tác nhân, luồng đặt và xử lý đơn, quan hệ giữa bốn collection. Bổ sung đường dẫn ảnh, cách chăm sóc, số tồn, trạng thái hiển thị cho 10 cây và cập nhật kiểm tra dữ liệu. | Mỗi cây có mã riêng, ảnh mở được, danh mục hợp lệ, giá dương và số tồn nguyên không âm. Lưu sơ đồ và đề cương báo cáo trong `Web/Bao_cao`. |
 | 3 · HTML5 | Dựng trang chủ, danh sách, chi tiết, giới thiệu, liên hệ. Dùng chung menu. Phụ trách F01–F03, F17–F18 ở mức bố cục. | Đi từ trang chủ tới chi tiết rồi quay lại được. Từng trang có tiêu đề, mô tả, cấp tiêu đề đúng và văn bản thay thế cho ảnh. |
 | 4 · CSS3 | Dùng Flexbox cho menu, Grid cho thẻ cây. Chuyển định dạng `#goi-y` sang class, giữ `id` cho JavaScript. Kiểm tra bằng phím Tab. | Thử 5 trang ở 320, 768 và 1280 px. Không tràn ngang, thấy vị trí con trỏ bàn phím. Lưu ảnh ở ba cỡ màn hình. |

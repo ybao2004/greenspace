@@ -39,6 +39,13 @@
 - Sinh viên muốn bổ sung quản trị viên và hỏi phần nào cần học thêm ngoài bốn bài giảng.
 - Trợ lý đối chiếu nội dung bài giảng, đề xuất ưu tiên sản phẩm và đơn hàng, phân biệt thao tác dữ liệu với việc bảo vệ quyền truy cập.
 - Sinh viên đã chốt F01–F18 và A01–A18. Chỉ mở rộng kiến thức ở phần đăng nhập và bảo mật cho một tài khoản quản trị.
-- Trợ lý cập nhật mô tả, [kế hoạch 18 buổi](project-plan.md) và [bảng kiểm thử](kiem-thu.md), chạy lại `npm.cmd test` với 10 cây hợp lệ. Các ca thử quản trị là dự kiến. Chưa lập trình hoặc kiểm thử phần quản trị.
+- Trợ lý cập nhật mô tả, [kế hoạch 18 buổi](project-plan.md) và [bảng kiểm thử](kiem-thu.md), chạy lại `npm.cmd test` với 10 cây hợp lệ. Các ca thử quản trị là dự kiến. Tại thời điểm chốt phạm vi, phần quản trị chưa được lập trình.
 
 Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào nhật ký.
+
+### 25/12/2026 · Lập trình và kiểm tra bản cục bộ
+
+- Sinh viên chốt làm website trước, báo cáo ngày hôm sau và chỉ chạy trên máy ở giai đoạn này.
+- Codex triển khai React, Bootstrap, Express, lưu đơn, quản trị, đăng nhập và bảo mật. Tạo [ảnh minh họa bằng ImageGen](hinh-anh.md). Dùng JSON trên máy khi chưa cấu hình Atlas.
+- Trợ lý đã chạy lệnh dựng, kiểm thử tự động và thử trên trình duyệt với dữ liệu riêng. Đã sửa logo xuống dòng ở 320 px và ảnh bìa gây tràn ngang ở cỡ máy tính bảng. Đơn và tài khoản thử được tạo trên bản tách biệt.
+- Sinh viên chưa xác nhận kết quả bản mới. Các mục sinh viên tự làm ở trên được giữ nguyên. Khi viết báo cáo, phân biệt những quan sát của sinh viên với kiểm tra của trợ lý.
