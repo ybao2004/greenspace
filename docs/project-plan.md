@@ -12,6 +12,7 @@
 | 25/12 · Ảnh Chương 4 | Đã chụp 15 ảnh cho Hình 4.1–4.8 và 19 ảnh bổ sung. Xem `Web/Bao_cao/Anh_Chuong_4/Danh_muc_anh.html`. |
 | 25/12 · Báo cáo | Bản chỉnh sửa ở `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_chinh.docx` gồm 56 trang, 4 chương, 7 sơ đồ, 34 ảnh giao diện và 2 phụ lục. Đã kiểm tra mục lục, danh mục và 11 nguồn kỹ thuật công khai trong Word. Sinh viên tự điền thông tin trên bìa. |
 | 25/12 · Đối chiếu bố cục | Đã xem ba mẫu và đề xuất giữ ba phần nghiên cứu độc lập trước Chương 1. Bản Word 56 trang chưa thay đổi. |
+| 25/12 · Chữ tiếng Việt và giao diện | Đã sửa dấu ở tiêu đề bằng phông Be Vietnam Pro có sẵn trong dự án. Kiểm tra 10 chiều rộng trình duyệt. Đã nhúng lại đủ ảnh vào `Web/Bao_cao/Tieu_luan_GreenSpace_Giao_dien_moi.docx`, giữ bố cục hiện tại. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.

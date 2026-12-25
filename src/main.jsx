@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'bootstrap/dist/css/bootstrap.min.css'
+import './fonts.css'
 import './style.css'
 import { Brand, Icon, api, ErrorBox } from './common'
 import { Home, Detail, Catalog, Suggest } from './catalog'
@@ -209,7 +210,7 @@ function App() {
             <a
               key={path}
               href={'#/' + path}
-              aria-current={page === path ? 'page' : undefined}
+              aria-current={(['tim', 'cay'].includes(page) ? 'san-pham' : page) === path ? 'page' : undefined}
               onClick={() => toggle(false)}
             >
               {title}

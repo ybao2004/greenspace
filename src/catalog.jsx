@@ -18,8 +18,10 @@ export function Grid({ rows, add }) {
               {!p.stock && <span>Hết hàng</span>}
             </div>
             <h3>{p.name}</h3>
-            <strong>{money(p.price)}</strong>
-            <small> / chậu</small>
+            <span>
+              <strong>{money(p.price)}</strong>
+              <small> / chậu</small>
+            </span>
           </a>
           <button
             disabled={!p.stock}
@@ -146,76 +148,88 @@ export function Catalog({ products, categories, add, id, focus }) {
   }
   return (
     <>
-      <h1>Tất cả cây cảnh</h1>
-      <div className="filters">
-        <input
-          className="form-control"
-          aria-label="Tìm cây"
-          type="search"
-          autoFocus={focus}
-          placeholder="Tìm theo tên cây"
-          value={q}
-          onChange={(e) => query(e.target.value)}
-        />
-        <select
-          className="form-select"
-          aria-label="Danh mục"
-          value={cat}
-          onChange={(e) => category(e.target.value)}
-        >
-          <option value="">Mọi danh mục</option>
-          {categories.map((c) => (
-            <option value={c.id} key={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <input
-          className="form-control"
-          type="number"
-          min="0"
-          aria-label="Giá từ"
-          aria-invalid={!!priceError}
-          aria-describedby={priceError ? 'price-error' : undefined}
-          placeholder="Giá từ (đ)"
-          value={low}
-          onChange={(e) => min(e.target.value)}
-        />
-        <input
-          className="form-control"
-          type="number"
-          min="0"
-          aria-label="Giá đến"
-          aria-invalid={!!priceError}
-          aria-describedby={priceError ? 'price-error' : undefined}
-          placeholder="Giá đến (đ)"
-          value={high}
-          onChange={(e) => max(e.target.value)}
-        />
-        <select
-          className="form-select"
-          aria-label="Sắp xếp"
-          value={order}
-          onChange={(e) => sort(e.target.value)}
-        >
-          <option value="">Mặc định</option>
-          <option value="low">Giá tăng dần</option>
-          <option value="high">Giá giảm dần</option>
-          <option value="name">Tên A–Z</option>
-        </select>
+      <div className="catalog-title">
+        <h1>Tất cả cây cảnh</h1>
+        {!priceError && <span role="status">{rows.length} loại cây</span>}
       </div>
-      <div className="spread">
-        {priceError ? (
-          <p role="alert" id="price-error" className="danger">
-            {priceError}
-          </p>
-        ) : (
-          <p role="status">{rows.length} loại cây</p>
-        )}
-        <button className="textlink" onClick={reset}>
+      <div className="filters" role="search" aria-label="Lọc cây cảnh">
+        <label className="search-field">
+          Tìm cây
+          <span>
+            <Icon name="search" size={18} />
+            <input
+              className="form-control"
+              type="search"
+              autoFocus={focus}
+              placeholder="Nhập tên cây"
+              value={q}
+              onChange={(e) => query(e.target.value)}
+            />
+          </span>
+        </label>
+        <label className="category-field">
+          Danh mục
+          <select
+            className="form-select"
+            aria-label="Danh mục"
+            value={cat}
+            onChange={(e) => category(e.target.value)}
+          >
+            <option value="">Tất cả</option>
+            {categories.map((c) => (
+              <option value={c.id} key={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Giá từ (đ)
+          <input
+            className="form-control"
+            type="number"
+            min="0"
+            aria-label="Giá từ"
+            aria-invalid={!!priceError}
+            aria-describedby={priceError ? 'price-error' : undefined}
+            placeholder="0"
+            value={low}
+            onChange={(e) => min(e.target.value)}
+          />
+        </label>
+        <label>
+          Giá đến (đ)
+          <input
+            className="form-control"
+            type="number"
+            min="0"
+            aria-label="Giá đến"
+            aria-invalid={!!priceError}
+            aria-describedby={priceError ? 'price-error' : undefined}
+            placeholder="Tối đa"
+            value={high}
+            onChange={(e) => max(e.target.value)}
+          />
+        </label>
+        <label>
+          Sắp xếp
+          <select
+            className="form-select"
+            aria-label="Sắp xếp"
+            value={order}
+            onChange={(e) => sort(e.target.value)}
+          >
+            <option value="">Mặc định</option>
+            <option value="low">Giá tăng dần</option>
+            <option value="high">Giá giảm dần</option>
+            <option value="name">Tên A–Z</option>
+          </select>
+        </label>
+        <button className="reset-filters" disabled={!(q || cat || low || high || order)} onClick={reset}>
           Xóa bộ lọc
         </button>
       </div>
+      {priceError && <p role="alert" id="price-error" className="danger">{priceError}</p>}
       {!priceError && <Grid rows={rows} add={add} />}
     </>
   )
