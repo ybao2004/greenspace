@@ -62,3 +62,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Sinh viên yêu cầu đọc lại hai báo cáo mẫu và bốn bài giảng, lập đề cương dựa trên các chức năng đã hoàn thiện.
 - Codex tham khảo cách trình bày sơ đồ và đánh giá của nhóm 10, cách đặc tả yêu cầu và kiểm thử của SportHub. Đã đối chiếu với mã nguồn, bảng kiểm và nhật ký, lập đề cương Word tại `Web/Bao_cao/De_cuong_GreenSpace.docx`.
 - Đề cương đề xuất bốn chương. Các sơ đồ và ảnh chụp là nội dung cần bổ sung khi viết bài. Chỉ ghi phần sinh viên tự thực hiện khi có kết quả do sinh viên xác nhận.
+
+### 25/12/2026 · Vẽ sơ đồ Chương 3
+
+- Theo yêu cầu của sinh viên, Codex tạo 7 sơ đồ draw.io cho các mục 3.1, 3.2, 3.3, 3.4 và 3.6. Đối chiếu nội dung với đề cương, mã nguồn và bảng chức năng F01–F18, A01–A18.
+- Đã xuất PNG bằng draw.io Desktop, kiểm tra từng ảnh và đối chiếu dữ liệu nhúng với bản vẽ. Bản gộp và bản riêng lưu ở `Web/Bao_cao/So_do_Chuong_3`.
+- Hình 3.7 mô tả bố cục ở 1280 px và 320 px. Mã đơn dùng minh họa. Khi viết Chương 4 cần bổ sung ảnh chụp thực tế trên dữ liệu thử.
