@@ -274,7 +274,9 @@ nav {
 .plant a:hover img {
   transform: scale(1.035);
 }
-.plant h3 {
+.plant-title {
+  letter-spacing: normal;
+  text-wrap: balance;
   flex-grow: 1;
   margin: 16px 45px 3px 1px;
   font-size: clamp(17px, 1.4vw, 20px);
@@ -312,16 +314,104 @@ nav {
 .leadline {
   font-weight: 600;
 }
-footer {
-  margin-top: 68px;
-  border-top: 1px solid var(--rule);
-  padding: 18px 0 35px;
-}
-footer .brand {
-  font-size: 24px;
-}
-footer a {
+.site-footer {
+  margin-top: clamp(40px, 5vw, 72px);
+  background: #143d30;
+  color: #dfebe1;
   font-size: 14px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+  padding-block: 32px;
+}
+.footer-intro,
+.footer-store {
+  grid-column: 1 / -1;
+}
+.site-footer .brand {
+  font-size: 26px;
+  width: fit-content;
+  color: var(--paper);
+}
+.site-footer .brand img {
+  filter: brightness(1.65);
+}
+.footer-intro p {
+  margin: 12px 0 0;
+  max-width: 30ch;
+  line-height: 1.75;
+}
+.site-footer nav {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+  font-size: inherit;
+  font-weight: 400;
+}
+.site-footer h2 {
+  color: var(--paper);
+  font-size: 16px;
+  margin-bottom: 10px;
+  letter-spacing: normal;
+}
+.site-footer nav a,
+.footer-store span,
+.footer-bottom a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-block: 5px;
+}
+.site-footer svg {
+  color: #bed9aa;
+  flex-shrink: 0;
+}
+.footer-store address {
+  margin: 0;
+}
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  outline-color: #e4f5be;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #ffffff36;
+  padding-block: 13px;
+  color: #c3d6ca;
+  font-size: 13px;
+}
+@media (min-width: 600px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .footer-intro,
+  .footer-store {
+    grid-column: auto;
+  }
+  .footer-store {
+    grid-area: 1 / 2;
+  }
+}
+@media (min-width: 920px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr 1fr 1fr 1.12fr;
+    padding-block: 40px 32px;
+  }
+  .footer-store {
+    grid-area: auto;
+  }
+}
+.info li {
+  padding-left: 5px;
+  margin-bottom: 14px;
 }
 .inner {
   padding-top: 34px;
@@ -447,7 +537,10 @@ footer a {
 .detail h1 {
   margin: 14px 0;
 }
-.detail h3 {
+.detail h2,
+.detail-price {
+  font-size: 20px;
+  font-weight: 600;
   margin-bottom: 14px;
 }
 .detail hr {
@@ -757,7 +850,7 @@ footer a {
     margin-bottom: 18px;
     gap: 14px;
   }
-  .plant h3 {
+  .plant-title {
     margin: 10px 0 4px;
     font-size: 16px;
   }
@@ -807,9 +900,6 @@ footer a {
   .chips > * {
     font-size: 13px;
     padding: 7px 10px;
-  }
-  footer .spread {
-    flex-direction: column;
   }
   .lineitem,
   .record {

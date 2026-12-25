@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Icon, Photo, money, normal, places, api, ErrorBox } from './common'
 
-export function Grid({ rows, add }) {
+export function Grid({ rows, add, Heading = 'h3' }) {
   if (!rows.length) return <p className="empty">Không có cây phù hợp.</p>
   return (
     <div className="plants">
@@ -17,7 +17,7 @@ export function Grid({ rows, add }) {
               <Photo p={p} />
               {!p.stock && <span>Hết hàng</span>}
             </div>
-            <h3>{p.name}</h3>
+            <Heading className="plant-title">{p.name}</Heading>
             <span>
               <strong>{money(p.price)}</strong>
               <small> / chậu</small>
@@ -230,7 +230,7 @@ export function Catalog({ products, categories, add, id, focus }) {
         </button>
       </div>
       {priceError && <p role="alert" id="price-error" className="danger">{priceError}</p>}
-      {!priceError && <Grid rows={rows} add={add} />}
+      {!priceError && <Grid rows={rows} add={add} Heading="h2" />}
     </>
   )
 }
@@ -287,7 +287,7 @@ export function Detail({ id, products, add, categories }) {
             {categories.find((c) => c.id === p.categoryId)?.name} · {p.origin}
           </small>
           <h1>{p.name}</h1>
-          <h3>{money(p.price)} / chậu</h3>
+          <p className="detail-price">{money(p.price)} / chậu</p>
           <p>{p.description}</p>
           <p>
             Vị trí gợi ý — {p.position} · {p.stock ? 'Còn ' + p.stock + ' chậu' : 'Hết hàng'}
@@ -301,7 +301,7 @@ export function Detail({ id, products, add, categories }) {
             </div>
           )}
           <hr />
-          <h3>Cách chăm sóc</h3>
+          <h2>Cách chăm sóc</h2>
           {[
             ['sun', p.light],
             ['water', p.water],

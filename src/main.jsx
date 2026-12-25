@@ -18,11 +18,21 @@ const pages = {
 const titles = {
   ...pages,
   tim: 'Tìm cây',
+  'huong-dan': 'Hướng dẫn đặt hàng',
   'gio-hang': 'Giỏ hàng',
   cay: 'Chi tiết cây',
   'quan-tri': 'Quản trị',
   'thanh-cong': 'Xác nhận đơn',
 }
+const descriptions = {
+  '': 'Tìm cây cảnh mini cho bàn học, cửa sổ và ban công tại GreenSpace.',
+  'san-pham': 'Xem giá cây theo chậu, tìm theo tên và lọc theo danh mục hoặc khoảng giá.',
+  'vi-tri': 'Gợi ý cây còn hàng cho bàn học, cạnh cửa sổ hoặc ban công.',
+  'gioi-thieu': 'Tìm hiểu cách GreenSpace giới thiệu cây mini và hướng dẫn chăm sóc từng loại.',
+  'lien-he': 'Xem địa chỉ và giờ mở cửa của GreenSpace tại Buôn Ma Thuột, Đắk Lắk.',
+  'huong-dan': 'Các bước chọn cây, kiểm tra giỏ hàng và đặt hàng thanh toán khi nhận.',
+}
+
 function read(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback
@@ -35,32 +45,93 @@ function save(key, data) {
     localStorage.setItem(key, JSON.stringify(data))
   } catch {}
 }
+const shop = {
+  city: 'Buôn Ma Thuột, Đắk Lắk',
+  hours: '8:00 – 18:00 hằng ngày',
+}
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="footer-grid">
+          <div className="footer-intro">
+            <Brand />
+            <p>Cây cảnh mini cho bàn học, góc làm việc và ban công.</p>
+          </div>
+          <nav aria-label="Khám phá GreenSpace">
+            <h2>Khám phá</h2>
+            <a href="#/san-pham">Tất cả cây cảnh</a>
+            <a href="#/vi-tri">Chọn theo vị trí</a>
+            <a href="#/gioi-thieu">Về GreenSpace</a>
+          </nav>
+          <nav aria-label="Hỗ trợ mua hàng">
+            <h2>Mua hàng</h2>
+            <a href="#/huong-dan">Hướng dẫn đặt hàng</a>
+            <a href="#/gio-hang">Giỏ hàng</a>
+            <a href="#/lien-he">Liên hệ</a>
+          </nav>
+          <div className="footer-store">
+            <h2>Cửa hàng</h2>
+            <address>
+              <span><Icon name="pin" size={17} />{shop.city}</span>
+              <span><Icon name="clock" size={17} />{shop.hours}</span>
+            </address>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} GreenSpace</span>
+          <a href="#/quan-tri"><Icon name="lock" size={15} />Quản trị</a>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
 function Info({ contact }) {
   return (
     <section className="info">
       <h1>{contact ? 'Liên hệ' : 'Về GreenSpace'}</h1>
       {contact ? (
         <>
-          <p>Địa chỉ minh họa · 12 Đường Cây Xanh, Buôn Ma Thuột, Đắk Lắk</p>
-          <p>Giờ mở cửa · 8:00 – 18:00 hằng ngày</p>
-          <p>Email mẫu · hello@greenspace.example</p>
+          <address>
+            <p>12 Đường Cây Xanh, {shop.city}</p>
+            <p>Giờ mở cửa · {shop.hours}</p>
+            <p>Email · hello@greenspace.example</p>
+          </address>
+          <p className="small">Địa chỉ và email chỉ dùng để minh họa.</p>
         </>
       ) : (
         <>
           <p>
-            GreenSpace giới thiệu cây cảnh mini cho bàn học, cửa sổ và ban công. Mỗi loại cây có
-            hướng dẫn về ánh sáng, nước và nhiệt độ.
+            GreenSpace giới thiệu cây cảnh mini cho bàn học, cửa sổ và ban công.
+            Bạn có thể chọn theo vị trí đặt chậu, loại cây hoặc khoảng giá.
           </p>
-          <p>Bạn có thể thử chọn cây, thay đổi số lượng và đặt đơn thanh toán khi nhận hàng.</p>
+          <p>
+            Mỗi cây có hướng dẫn về ánh sáng, cách tưới và nhiệt độ.
+            Hãy xem các thông tin này trước khi chọn cây cho góc của bạn.
+          </p>
         </>
       )}
-      <p>
-        Đây là website thực hành. Giá, ảnh và thông tin cửa hàng là dữ liệu mẫu. Không giao hàng
-        thực tế.
-      </p>
       <a className="primary" href="#/san-pham">
         Xem cây cảnh <Icon name="arrow" />
       </a>
+    </section>
+  )
+}
+
+function Guide() {
+  return (
+    <section className="info">
+      <h1>Hướng dẫn đặt hàng</h1>
+      <ol>
+        <li>Chọn cây, xem hướng dẫn chăm sóc và thêm số chậu muốn mua vào giỏ.</li>
+        <li>Mở giỏ hàng để kiểm tra số lượng, đơn giá và tổng tiền.</li>
+        <li>Nhập họ tên, số điện thoại và địa chỉ nhận hàng, sau đó chọn Đặt hàng.</li>
+        <li>Lưu mã đơn để đối chiếu. Hình thức thanh toán là trả tiền khi nhận hàng (COD).</li>
+      </ol>
+      <p className="small">Đơn trên bản thử không phát sinh giao hàng hay thu tiền. Vui lòng dùng thông tin giả.</p>
+      <a className="primary" href="#/gio-hang">Xem giỏ hàng <Icon name="bag" /></a>
     </section>
   )
 }
@@ -105,10 +176,14 @@ function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   useEffect(() => {
-    const title = titles[page] || 'GreenSpace'
+    const plant = page === 'cay' && data?.products.find((p) => p.id === Number(id))
+    const title = plant?.name || titles[page] || 'GreenSpace'
     document.title = title + ' | GreenSpace'
-    document.querySelector('meta[name=description]').content =
-      title + ' · GreenSpace, cây cảnh mini để bàn tại Buôn Ma Thuột.'
+    document.querySelector('meta[name=description]').content = plant
+      ? plant.name + ' · ' + plant.description + ' Xem giá và cách chăm sóc tại GreenSpace.'
+      : descriptions[page] || title + ' · GreenSpace'
+  }, [page, id, data])
+  useEffect(() => {
     if (page === 'quan-tri') return
     let current = true
     fail('')
@@ -155,6 +230,7 @@ function App() {
   function content() {
     if (page === 'thanh-cong' && order) return <Success order={order} />
     if (['gioi-thieu', 'lien-he'].includes(page)) return <Info contact={page === 'lien-he'} />
+    if (page === 'huong-dan') return <Guide />
     if (error) return <ErrorBox error={error} retry={() => location.reload()} />
     if (!data) return <p role="status">Đang tải cây…</p>
     const props = { ...data, add, id }
@@ -241,13 +317,7 @@ function App() {
       <main tabIndex={-1} ref={main} className={'wrap ' + (page ? 'inner' : '')}>
         {content()}
       </main>
-      <footer>
-        <div className="wrap spread">
-          <Brand />
-          <small>Website thực hành · Dữ liệu mẫu</small>
-          <a href="#/quan-tri">Quản trị</a>
-        </div>
-      </footer>
+      <Footer />
       {toast && (
         <div className="notice" role="status">
           {toast.text} <a href="#/gio-hang">Xem giỏ</a>

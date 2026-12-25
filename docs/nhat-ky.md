@@ -101,3 +101,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Sinh viên phát hiện dấu sắc tách khỏi chữ “ấ” ở trang danh sách. Mã nguồn lưu đúng ký tự. Codex đổi phông giao diện sang Be Vietnam Pro và giữ kiểu chữ riêng của logo. Tệp WOFF2 lấy từ @fontsource/be-vietnam-pro 6.0.0 và lưu cùng giấy phép SIL OFL 1.1 tại public/fonts. Không cần tải phông từ mạng khi mở website.
 - Điều chỉnh cỡ chữ, nhãn lọc, cách xếp ô giá và hàng giá trên thẻ cây. Kiểm tra Chrome ở 320, 390, 480, 650, 721, 768, 941, 1024, 1101 và 1280 px trên 8 trang. Không thấy tràn ngang. Kiểm tra tiêu đề dùng Be Vietnam Pro SemiBold. Lọc Xương rồng 50.000–55.000 đ được hai cây. Thử khoảng giá sai, xóa lọc, tìm “trau”, đặt COD, cập nhật giá và xử lý đơn. Bộ kiểm thử JSON đạt 13/13.
 - Đã chụp 34 ảnh với kho thử tách riêng trên cổng 3184. Đơn thử GS-72498D87B181 giữ giá cũ, tổng 155.000 đ. Sau khi chụp, đã đăng xuất và dừng máy chủ thử. Đối chiếu tệp dữ liệu chính không đổi. Ảnh mới lưu trong Web/Bao_cao/Anh_GreenSpace_moi. Bản Word 56 trang nhúng 34 ảnh giao diện, 7 sơ đồ và logo trường. Giữ bố cục chương hiện có và giữ riêng bản cũ.
+
+### 25/12/2026 · Chân trang và đối chiếu chức năng
+
+- Sinh viên đề nghị thay dòng “Website thực hành · Dữ liệu mẫu” và kiểm tra website còn thiếu gì theo bốn bài giảng.
+- Codex sắp xếp lại chân trang, thêm hướng dẫn đặt hàng, sửa thứ bậc tiêu đề và mô tả trang. Vẫn giữ lưu ý về giao dịch mô phỏng trong phần đặt hàng. Kiểm tra 12 chiều rộng, 8 liên kết bằng Enter và chạy lại 13/13 nhóm kiểm thử JSON.
+- Đã chụp lại 34 ảnh với kho thử riêng, đơn GS-38DEB556BFC8. Bản Word 56 trang đã nhúng lại ảnh và giữ 7 sơ đồ. Kho chính không đổi. Xem [đối chiếu](doi-chieu-bai-giang.md). Chưa đưa lên mạng hoặc thêm biểu mẫu liên hệ.
