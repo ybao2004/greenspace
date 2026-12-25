@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "name": "Sen đá",
+    "price": 45000,
+    "unit": "chậu",
+    "origin": "Đà Lạt",
+    "category": "Cây mọng nước",
+    "position": "Ban công",
+    "description": "Lá mọng xếp thành hình hoa thị."
+  },
+  {
+    "id": 2,
+    "name": "Trầu bà",
+    "price": 65000,
+    "unit": "chậu",
+    "origin": "Đắk Lắk",
+    "category": "Cây lá",
+    "position": "Bàn học",
+    "description": "Lá xanh hình tim, thân có thể rủ xuống."
+  },
+  {
+    "id": 3,
+    "name": "Lưỡi hổ mini",
+    "price": 75000,
+    "unit": "chậu",
+    "origin": "Đắk Lắk",
+    "category": "Cây lá",
+    "position": "Cạnh cửa sổ",
+    "description": "Lá mọc thẳng, viền vàng."
+  },
+  {
+    "id": 4,
+    "name": "Xương rồng tai thỏ",
+    "price": 55000,
+    "unit": "chậu",
+    "origin": "Đà Lạt",
+    "category": "Xương rồng",
+    "position": "Ban công",
+    "description": "Thân dẹt hình bầu dục."
+  },
+  {
+    "id": 5,
+    "name": "Cẩm nhung",
+    "price": 60000,
+    "unit": "chậu",
+    "origin": "Đà Lạt",
+    "category": "Cây lá",
+    "position": "Bàn học",
+    "description": "Lá nhỏ có gân nổi màu hồng."
+  },
+  {
+    "id": 6,
+    "name": "Kim tiền mini",
+    "price": 95000,
+    "unit": "chậu",
+    "origin": "Đồng Nai",
+    "category": "Cây lá",
+    "position": "Bàn học",
+    "description": "Lá dày, bóng và mọc đối xứng."
+  },
+  {
+    "id": 7,
+    "name": "Ngọc bích",
+    "price": 85000,
+    "unit": "chậu",
+    "origin": "Đà Lạt",
+    "category": "Cây mọng nước",
+    "position": "Cạnh cửa sổ",
+    "description": "Lá tròn, thân phân nhánh."
+  },
+  {
+    "id": 8,
+    "name": "Xương rồng cầu",
+    "price": 50000,
+    "unit": "chậu",
+    "origin": "Đồng Nai",
+    "category": "Xương rồng",
+    "position": "Ban công",
+    "description": "Thân tròn có các đường gân dọc."
+  },
+  {
+    "id": 9,
+    "name": "Lan chi",
+    "price": 70000,
+    "unit": "chậu",
+    "origin": "Đắk Lắk",
+    "category": "Cây lá",
+    "position": "Cạnh cửa sổ",
+    "description": "Lá dài có sọc trắng."
+  },
+  {
+    "id": 10,
+    "name": "Đuôi công mini",
+    "price": 105000,
+    "unit": "chậu",
+    "origin": "Đà Lạt",
+    "category": "Cây lá",
+    "position": "Bàn học",
+    "description": "Lá bầu dục có vân xanh đậm."
+  }
+]
