@@ -80,3 +80,8 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex soạn `Web/Bao_cao/Tieu_luan_GreenSpace.docx` theo đề cương, tham khảo hai tiểu luận mẫu và bốn bài giảng. Nội dung đối chiếu với mã nguồn và các kết quả thử đã lưu. Đơn minh họa GS-EE47229CB7CE vẫn có giá trị 155.000 đ sau khi sửa giá bán.
 - Kiểm tra 57 trang trong Microsoft Word. Đã đối chiếu 37 đề mục trong mục lục cùng số trang của 41 hình và 11 bảng trong các danh mục. Bảy sơ đồ và 34 ảnh giao diện nhúng trong Word trùng tệp gốc. Phụ lục A có đủ 47 mã trong bảng kiểm. T01 chưa thực hiện.
 - Sinh viên chọn tự điền họ tên, mã số, lớp và giảng viên. Phụ lục C chỉ ghi thao tác cá nhân đã xác nhận ở bản đầu. Buổi này không thay đổi mã website hoặc dữ liệu cửa hàng.
+
+### 25/12/2026 · Chỉnh sửa bản Word
+
+- Theo yêu cầu, Codex lưu bản 56 trang tại `Web/Bao_cao/Tieu_luan_GreenSpace_Ban_chinh_sua.docx`. Đã bỏ nội dung về công cụ AI, Phụ lục C, đầu trang và chân trang. Giữ bản gốc và nhật ký thực hành riêng.
+- Đã kiểm tra 36 đề mục trong mục lục, 41 hình, 10 bảng có đánh số và 47 dòng kiểm thử. Giữ nguyên kết quả sinh viên tự chọn Bàn học ở bản đầu. Không thay đổi mã hoặc dữ liệu website.
