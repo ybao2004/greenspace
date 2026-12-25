@@ -16,6 +16,7 @@
 | 25/12 · Chân trang và yêu cầu học phần | Đã thêm hướng dẫn đặt hàng, kiểm tra liên kết, nhúng lại ảnh vào `Web/Bao_cao/Tieu_luan_GreenSpace_Cua_hang.docx`. Xem [đối chiếu bốn bài giảng](doi-chieu-bai-giang.md). |
 | 25/12 · Cửa hàng và hộp thư | Giữ ảnh cây, bỏ thông tin cửa hàng giả, chỉnh giao diện khách và quản trị. Mở rộng F18 và thêm hộp thư quản trị với phản hồi tra cứu bằng mã riêng. Đã thử LH01–LH05, tổng 18/18 nhóm trên JSON. Đã lưu 40 ảnh. Cần đồng bộ sơ đồ, phụ lục và báo cáo ở buổi viết bài. |
 | 25/12 · Hoàn thiện tiểu luận | Đã cập nhật bảy sơ đồ tại `Web/Bao_cao/So_do_Chuong_3_Lien_he` và nhúng đủ 40 ảnh giao diện, 7 sơ đồ trong `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_thien.docx`. Word có 66 trang. Phần liên hệ ở mục 4.5 và Phụ lục A.7. Còn thông tin sinh viên do người học tự điền. |
+| 25/12 · Rà soát bản Word | Dùng Web/Bao_cao/Tieu_luan_GreenSpace_Ra_soat.docx, 55 trang. Đã đối chiếu nội dung với mã nguồn a7f3ee2, sửa sơ đồ 3.4 và 3.6, chụp lại hình 4.9 và kiểm tra 77 mục chỉ trang. Giữ 7 sơ đồ và 20 ảnh Chương 4 trong Word. Đã tách MC01–MC20 sang Web/Minh_chung/Anh_thuc_hien_GreenSpace. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.

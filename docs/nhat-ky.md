@@ -121,3 +121,10 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex sửa bảy sơ đồ, xuất PNG bằng draw.io, lưu tệp chung, tệp riêng và gói ZIP trong Web/Bao_cao. Sơ đồ 3.5 phân biệt trạng thái liên hệ với đơn hàng, 3.6 thể hiện thêm contacts và 3.7 phác thảo biểu mẫu cùng hộp thư.
 - Đã tạo bản Word riêng 66 trang, dùng đơn GS-DE0C219D47AA và 40 ảnh mới. Các mục đầu bài, bốn chương, kết quả, kết luận và hai phụ lục được cập nhật theo bản chạy cục bộ. Bảng kiểm có 52 trường hợp, gồm T01 chưa thử.
 - Đã kiểm tra trang bằng Word, đối chiếu 97 mục trong các danh mục và kiểm tra dữ liệu 47 hình với nguồn trên máy. Không ghi nhận kiểm thử MongoDB cho hộp thư. Chưa thay đổi mã website trong buổi biên soạn.
+
+### 25/12/2026 · Rà lại báo cáo và tách ảnh minh chứng
+
+- Sinh viên yêu cầu kiểm tra nội dung, bố cục, sơ đồ và hình ảnh theo mã website, đồng thời lưu ảnh minh chứng riêng.
+- Codex chạy lại 18/18 nhóm kiểm thử đạt trên JSON, kiểm tra phần gợi ý theo vị trí và chụp lại biểu mẫu liên hệ trên kho thử riêng. Chưa thử lại hộp thư với MongoDB. T01 vẫn chưa thực hiện.
+- Đã sửa mô tả giá, kiểm tra số lượng đặt hàng, giới hạn gửi liên hệ và mã nội bộ của liên hệ. Cập nhật Hình 3.4, 3.6 và 4.9. Tệp mới là Web/Bao_cao/Tieu_luan_GreenSpace_Ra_soat.docx. Bản 66 trang được giữ lại để đối chiếu.
+- Đã kiểm tra 55 trang bằng Word, đối chiếu 40 mục lục, 27 hình và 10 bảng với số trang. Cả 20 ảnh MC01–MC20 đã tách khỏi tệp Word và nằm tại Web/Minh_chung/Anh_thuc_hien_GreenSpace cùng danh mục HTML. Không sửa mã website.
