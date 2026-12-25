@@ -74,3 +74,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Theo đề cương, Codex chụp 15 ảnh chính cho Hình 4.1–4.8, 13 ảnh bổ sung và 6 ảnh ở hai chiều rộng 320, 768 px. Lưu ảnh và chú thích tại `Web/Bao_cao/Anh_Chuong_4`. Khung chính rộng 1280 px. Ảnh gốc có thể hẹp hơn do thanh cuộn.
 - Bản thử chạy từ mã GreenSpace trên máy với kho JSON tách riêng. Đơn GS-EE47229CB7CE gồm 2 Sen đá và 1 Trầu bà. Sau khi đổi giá Trầu bà lên 70.000 đ và nhập tồn thủ công 7 chậu, đơn vẫn lưu giá cũ 65.000 đ. Doanh thu chuyển từ 0 đ sang 155.000 đ khi đánh dấu đã giao.
 - Đã đăng xuất, dừng máy chủ thử, dọn dữ liệu thử và kiểm tra tệp dữ liệu chính không đổi. Thông tin người nhận là giả. Ảnh do Codex chụp, sinh viên tự bổ sung nhận xét khi viết báo cáo.
+
+### 25/12/2026 · Soạn báo cáo Word GreenSpace
+
+- Codex soạn `Web/Bao_cao/Tieu_luan_GreenSpace.docx` theo đề cương, tham khảo hai tiểu luận mẫu và bốn bài giảng. Nội dung đối chiếu với mã nguồn và các kết quả thử đã lưu. Đơn minh họa GS-EE47229CB7CE vẫn có giá trị 155.000 đ sau khi sửa giá bán.
+- Kiểm tra 57 trang trong Microsoft Word. Đã đối chiếu 37 đề mục trong mục lục cùng số trang của 41 hình và 11 bảng trong các danh mục. Bảy sơ đồ và 34 ảnh giao diện nhúng trong Word trùng tệp gốc. Phụ lục A có đủ 47 mã trong bảng kiểm. T01 chưa thực hiện.
+- Sinh viên chọn tự điền họ tên, mã số, lớp và giảng viên. Phụ lục C chỉ ghi thao tác cá nhân đã xác nhận ở bản đầu. Buổi này không thay đổi mã website hoặc dữ liệu cửa hàng.

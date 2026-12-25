@@ -10,7 +10,7 @@
 | 25/12 · Đề cương | Đã lập đề cương 4 chương trong `Web/Bao_cao/De_cuong_GreenSpace.docx` theo hai bài mẫu, bốn bài giảng và các chức năng đã kiểm tra. |
 | 25/12 · Sơ đồ | Đã lưu 7 sơ đồ ở `Web/Bao_cao/So_do_Chuong_3`, có tệp draw.io 7 trang, bản riêng từng hình, PNG và bảng chú thích. |
 | 25/12 · Ảnh Chương 4 | Đã chụp 15 ảnh cho Hình 4.1–4.8 và 19 ảnh bổ sung. Xem `Web/Bao_cao/Anh_Chuong_4/Danh_muc_anh.html`. |
-| 26/12 · Báo cáo | Viết bản thảo, chèn sơ đồ Chương 3 và chọn ảnh minh chứng Chương 4 từ Web/Bao_cao. Sinh viên tự kiểm tra, bổ sung họ tên, phần giải thích và nhận xét. |
+| 25/12 · Báo cáo | Đã soạn và kiểm tra `Web/Bao_cao/Tieu_luan_GreenSpace.docx` trong Word. Có 4 chương, 7 sơ đồ, 34 ảnh giao diện và 3 phụ lục. Sinh viên tự điền thông tin trên bìa và đọc lại trước khi nộp. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.
@@ -69,4 +69,4 @@ Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền 
 
 1. Ghi phần đã chạy thử, lỗi còn tồn tại và mã minh chứng trong [bảng kiểm](kiem-thu.md). Lưu ảnh trong `Web/Minh_chung`, ví dụ `B09-F16-dat-hang.png`.
 2. Ghi rõ phần sinh viên tự làm và phần được hỗ trợ trong [nhật ký](nhat-ky.md). Lưu phiên bản theo công việc thực tế.
-3. Cập nhật trạng thái buổi, việc tiếp theo và `Web/MO_TA_DU_AN.md`. Chỉ ghi hoàn thành khi đã kiểm tra.
+3. Cập nhật trạng thái buổi, việc tiếp theo và `Web/MO_TA_DU_AN_GreenSpace.md`. Chỉ ghi hoàn thành khi đã kiểm tra.
