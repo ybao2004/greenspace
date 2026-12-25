@@ -114,3 +114,10 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex điều chỉnh giao diện, gỡ địa chỉ, email và giờ mở cửa chưa xác nhận. Thêm biểu mẫu gửi, mã riêng để đọc phản hồi, hộp thư quản trị, tìm kiếm, lọc, trả lời, đánh dấu và mở lại. Không thêm thư viện chạy ứng dụng. Giữ nguyên quy tắc cập nhật tồn thủ công, thanh toán COD và một tài khoản quản trị.
 - Kiểm thử JSON đạt 18/18 nhóm. Trên Chrome đã thử lỗi nhập liệu, điền tên cây hoặc mã đơn, tra cứu mã sai, gửi liên hệ thành công, xử lý, mở lại, trả lời rồi đối chiếu kết quả sau đăng xuất. Kiểm tra 20 màn hình và trạng thái ở 9 độ rộng. Đã đặt, xử lý và giao đơn GS-DE0C219D47AA trên kho thử riêng, tổng 155.000 đ.
 - Đã khởi động lại máy chủ cục bộ cổng 3180. Xác nhận tệp dữ liệu chính giữ nguyên. Lưu 40 ảnh trong Web/Bao_cao/Anh_GreenSpace_Lien_he. Chưa thử lại MongoDB cho chức năng mới, chưa đưa lên mạng và chưa sửa bản Word hay sơ đồ.
+
+### 25/12/2026 · Đồng bộ sơ đồ và tiểu luận với chức năng liên hệ
+
+- Sinh viên yêu cầu cập nhật bảy sơ đồ và hoàn thiện báo cáo theo bố cục thống nhất, giữ nguyên yêu cầu về hình ảnh, thông tin bìa, đầu trang và chân trang.
+- Codex sửa bảy sơ đồ, xuất PNG bằng draw.io, lưu tệp chung, tệp riêng và gói ZIP trong Web/Bao_cao. Sơ đồ 3.5 phân biệt trạng thái liên hệ với đơn hàng, 3.6 thể hiện thêm contacts và 3.7 phác thảo biểu mẫu cùng hộp thư.
+- Đã tạo bản Word riêng 66 trang, dùng đơn GS-DE0C219D47AA và 40 ảnh mới. Các mục đầu bài, bốn chương, kết quả, kết luận và hai phụ lục được cập nhật theo bản chạy cục bộ. Bảng kiểm có 52 trường hợp, gồm T01 chưa thử.
+- Đã kiểm tra trang bằng Word, đối chiếu 97 mục trong các danh mục và kiểm tra dữ liệu 47 hình với nguồn trên máy. Không ghi nhận kiểm thử MongoDB cho hộp thư. Chưa thay đổi mã website trong buổi biên soạn.
