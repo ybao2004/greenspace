@@ -34,7 +34,8 @@ async function start() {
     }
   })
 }
-start().catch(() => {
-  console.error('Không thể khởi động. Kiểm tra cấu hình và dữ liệu.')
+start().catch((err) => {
+  const safeMsg = String(err?.message || '').replace(/mongodb(\+srv)?:\/\/\S+/gi, '<URI>')
+  console.error('Không thể khởi động:', err?.name || 'Error', safeMsg)
   process.exit(1)
 })
