@@ -8,7 +8,7 @@
 | 25/12 · Kiểm thử | Đã rà soát F01–F18 và A01–A18 qua trình duyệt và API. Đạt 13/13 nhóm tự động với JSON và 13/13 với MongoDB cục bộ. Xem [bảng kiểm](kiem-thu.md). |
 | 25/12 · Sửa và thử lại | Đã sửa lỗi xóa cây và danh mục, cập nhật giỏ khi thay đổi giá, báo lỗi tại ô nhập, phiên quản trị và bố cục. Đã thử kho trống, hết hàng, lỗi lưu và tính doanh thu 155.000 đ. Bản chính dùng JSON. |
 | 25/12 · Giao diện, báo cáo và sơ đồ | Đã hoàn thành giao diện khách và quản trị, tích hợp hộp thư, sửa phông chữ, lập báo cáo và sơ đồ. Các phiên bản trước lưu trong ZIP dự phòng cạnh Web. Xem [đối chiếu yêu cầu](doi-chieu-bai-giang.md). |
-| 26/12 · Báo cáo | Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026_Cap_nhat.docx gồm 51 trang, 7 sơ đồ, 26 hình giao diện. Lưu riêng 20 ảnh minh chứng. |
+| 26/12 · Báo cáo | Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026.docx gồm 51 trang, 7 sơ đồ, 26 hình giao diện. Lưu riêng 20 ảnh minh chứng. |
 | 26/12 · Dọn thư mục | Dùng Web/GreenSpace_Nop_bai.zip cho bản chạy cục bộ. Trước khi nộp cần điền thông tin sinh viên và cập nhật tệp Word bên trong ZIP. |
 | 26/12 · Bảo vệ | PowerPoint có 18 slide và ghi chú. Điền thông tin sinh viên trên bìa trước khi nộp. |
 | 26/12 · Ôn hỏi đáp | Web/On_tap_bao_ve_GreenSpace.html có 18 câu hỏi và 54 liên kết mã nguồn, nằm ngoài ZIP. |

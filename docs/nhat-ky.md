@@ -161,3 +161,7 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Khách chờ xác nhận còn hàng, dùng mã GS- khi chuyển, gọi hoặc tự gửi ảnh qua Zalo. Người bán kiểm tra tài khoản. Website không có kết nối ngân hàng hay lưu ảnh giao dịch.
 - Bộ thử 22/22 với mỗi kho JSON và MongoDB 8.0.12. DH04 kiểm tra hai đơn tranh chậu cuối. Chrome kiểm tra hai phiên và 118 lượt kiểm tra bố cục, ảnh. Dùng dữ liệu riêng, chưa giao dịch thật.
 - Đồng bộ 7 sơ đồ, 26 ảnh Chương 4, 20 ảnh minh chứng riêng, báo cáo 51 trang, 18 slide và 18 câu ôn tập. Không đưa dữ liệu cá nhân và tài liệu tự ôn vào gói nộp.
+
+### 26/12/2026 · Dọn bản Word và đóng gói
+
+Đã thay bản cũ bằng báo cáo 51 trang, bỏ hậu tố tạm trong tên tệp và cập nhật các liên kết. Gói nộp chỉ có một báo cáo Word. Cả 116 tệp trong ZIP đều khớp với bản trên máy.
