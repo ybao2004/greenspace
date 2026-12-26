@@ -12,7 +12,7 @@ function initial() {
     ...p,
     categoryId: categories.find((c) => c.name === category).id,
   }))
-  return { categories, products, orders: [], contacts: [], admins: [] }
+  return { categories, products, orders: [], contacts: [], admins: [], customers: [] }
 }
 
 // Một máy chủ duy nhất xếp hàng các lần ghi, kể cả thao tác xác nhận nhiều cây.
@@ -43,7 +43,7 @@ async function openStore(directory, uri, name) {
     await fs.mkdir(directory, { recursive: true })
     try {
       local = JSON.parse(await fs.readFile(file, 'utf8'))
-      // Kho cũ chưa có hộp thư. Chỉ ghi lại khi người dùng thay đổi dữ liệu.
+      // Kho cũ chưa có hộp thư/tài khoản khách. Chỉ ghi lại khi người dùng thay đổi dữ liệu.
       local.contacts ??= []
     } catch (e) {
       if (e.code !== 'ENOENT') throw e
@@ -52,7 +52,7 @@ async function openStore(directory, uri, name) {
   }
   // MongoDB độc lập: lưu các mức tồn đích trước khi sửa từng cây.
   // Nếu ứng dụng dừng giữa chừng, đặt lại đúng các mức này khi khởi động.
-  async function finishConfirmation(id, plan) {
+  async function finishStockChange(id, plan, target = 'Đã xác nhận') {
     for (const { productId, stock } of plan) {
       const result = await db
         .collection('products')
@@ -63,7 +63,7 @@ async function openStore(directory, uri, name) {
       .collection('orders')
       .updateOne(
         { id, stockPlan: { $exists: true } },
-        { $set: { status: 'Đã xác nhận' }, $unset: { stockPlan: '' } },
+        { $set: { status: target }, $unset: { stockPlan: '', stockTarget: '' } },
       )
   }
   let interrupted = Boolean(db)
@@ -73,7 +73,7 @@ async function openStore(directory, uri, name) {
       .collection('orders')
       .find({ stockPlan: { $exists: true } })
       .toArray()
-    for (const row of pending) await finishConfirmation(row.id, row.stockPlan)
+    for (const row of pending) await finishStockChange(row.id, row.stockPlan, row.stockTarget)
     interrupted = false
   }
   await recover()
@@ -88,7 +88,7 @@ async function openStore(directory, uri, name) {
         .sort({ _id: 1 })
         .toArray()
     },
-    async confirmOrder(order, plan) {
+    async changeOrderStock(order, plan, previous) {
       if (!db) {
         const levels = new Map(plan.map((p) => [p.productId, p.stock]))
         await save({
@@ -104,11 +104,11 @@ async function openStore(directory, uri, name) {
       const result = await db
         .collection('orders')
         .updateOne(
-          { id: order.id, status: 'Chờ xác nhận', stockPlan: { $exists: false } },
-          { $set: { stockPlan: plan } },
+          { id: order.id, status: previous, stockPlan: { $exists: false } },
+          { $set: { stockPlan: plan, stockTarget: order.status } },
         )
       if (!result.matchedCount) throw Object.assign(Error('Đơn đã thay đổi.'), { codeHTTP: 409 })
-      await finishConfirmation(order.id, plan)
+      await finishStockChange(order.id, plan, order.status)
       interrupted = false
     },
     async put(key, record, insert = false) {

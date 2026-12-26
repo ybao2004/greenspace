@@ -7,20 +7,34 @@ const token = () => crypto.randomBytes(32).toString('hex')
 
 function security(app, db, options) {
   const { production, secret, dbName, idleMs = 30 * 60 * 1000 } = options
+  const corsOrigin = (options.corsOrigin || '').replace(/\/$/, '')
   const sessions = db.client && MongoStore.create({ client: db.client, dbName })
   if (production) app.set('trust proxy', 1)
   app.use(
     '/api',
     (req, res, next) => {
       res.set('Cache-Control', 'no-store')
-      // Chỉ chấp nhận thao tác ghi từ giao diện cùng nguồn.
+      const origin = req.get('Origin')
+      if (corsOrigin && origin === corsOrigin) {
+        res.set({
+          'Access-Control-Allow-Origin': corsOrigin,
+          'Access-Control-Allow-Credentials': 'true',
+          'Access-Control-Allow-Headers': 'Content-Type, X-GreenSpace, X-CSRF-Token',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          Vary: 'Origin',
+        })
+        if (req.method === 'OPTIONS') return res.sendStatus(204)
+      }
+      // Chỉ chấp nhận thao tác ghi từ giao diện cùng nguồn (hoặc CORS_ORIGIN đã cấu hình).
       if (!production && !['localhost', '127.0.0.1'].includes(req.hostname))
         return res.sendStatus(403)
+      const allowedOrigin = !origin || origin === req.protocol + '://' + req.get('host') || (corsOrigin && origin === corsOrigin)
       if (
         req.method !== 'GET' &&
+        req.method !== 'OPTIONS' &&
         (!req.is('application/json') ||
           req.get('X-GreenSpace') !== '1' ||
-          (req.get('Origin') && req.get('Origin') !== req.protocol + '://' + req.get('host')))
+          !allowedOrigin)
       )
         return res.status(403).json({ error: 'Nguồn yêu cầu không hợp lệ.' })
       next()
@@ -32,7 +46,12 @@ function security(app, db, options) {
       saveUninitialized: false,
       resave: false,
       rolling: true,
-      cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 30 * 60 * 1000 },
+      cookie: {
+        httpOnly: true,
+        sameSite: corsOrigin && production ? 'none' : 'lax',
+        secure: production,
+        maxAge: 30 * 60 * 1000,
+      },
     }),
   )
   // Chỉ các thao tác quản trị mới gia hạn quyền. Việc mở cửa hàng không kéo dài phiên.

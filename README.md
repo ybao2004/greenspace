@@ -19,14 +19,20 @@ Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng v�
 
 ## Thử quy trình bán hàng
 
-1. Mở cửa hàng và trang quản trị trong hai phiên trình duyệt dùng chung một kho thử. Chọn hai Sen đá và một Trầu bà. Theo giá khởi tạo, tổng là 155.000 đ. Giỏ nằm trong trình duyệt. Sau khi gửi đơn, lưu mã riêng để [tra cứu đơn](http://127.0.0.1:3180/#/tra-don). Mã GS- chỉ dùng để nhận diện đơn.
+1. Mở cửa hàng và trang quản trị trong hai phiên trình duyệt dùng chung một kho thử. Chọn hai Sen đá và một Trầu bà. Theo giá khởi tạo, tiền cây là 155.000 đ. Giỏ cộng phí giao một lần cho cả đơn. Giỏ nằm trong trình duyệt. Sau khi gửi đơn, lưu mã riêng để [tra cứu đơn](http://127.0.0.1:3180/#/tra-don). Mã GS- chỉ dùng để nhận diện đơn.
 2. Trang quản trị đang mở kiểm tra đơn mới mỗi 5 giây. Chọn Xem danh sách → Xem đơn. Nút Gọi khách mở ứng dụng gọi điện nếu thiết bị hỗ trợ. Không có thông báo đẩy khi đóng trang.
-3. Xác nhận đơn để trừ kho. Nếu thiếu bất kỳ cây nào, đơn vẫn chờ và các cây khác giữ nguyên tồn. Đơn chờ chưa giữ hàng. Chỉ hủy khi còn chờ và chưa ghi nhận tiền.
-4. Chuyển đơn đã xác nhận sang Đang giao hàng rồi Đã giao hàng. Thống kê tính theo tháng giao thành công ở Việt Nam. Khách vào Tra cứu đơn và cập nhật trạng thái.
+3. Xác nhận đơn để trừ kho. Nếu thiếu bất kỳ cây nào, đơn vẫn chờ và các cây khác giữ nguyên tồn. Đơn chờ chưa giữ hàng. Đơn chờ có thể hủy mà không đổi tồn. Nếu đã xác nhận nhưng chưa nhận tiền và chưa giao đi, kiểm tra giao dịch rồi chọn **Hủy đơn và hoàn kho**. Hệ thống hoàn đúng số chậu, kể cả với cây đã ẩn.
+4. Chuyển đơn đã xác nhận sang Đang giao hàng rồi Đã giao hàng. Thống kê chỉ cộng tiền cây theo tháng giao thành công ở Việt Nam, không cộng phí giao. Khách vào Tra cứu đơn và cập nhật trạng thái.
+
+## Quy cách cây và phí giao
+
+- Mở **Sản phẩm → Sửa** hoặc **Thêm cây**. Nhập chiều cao từ đáy chậu đến ngọn và đường kính miệng chậu theo cm, tối đa một chữ số thập phân. Nhập chất liệu chậu. Nếu chưa đo, để trống, trang chi tiết sẽ hiện “Hỏi cửa hàng”.
+- Trong **Nhận tiền và phí giao**, nhập phí khách trả cho mỗi đơn rồi lưu. Mặc định là 0 đồng. Đây là mức phí chung cho cả đơn, không phải báo giá tự động từ đơn vị vận chuyển.
+- Khách thấy tiền cây, phí giao và tổng trước khi đặt. Nếu phí thay đổi khi giỏ đang mở, máy chủ từ chối lưu đơn và yêu cầu kiểm tra lại. Đơn đã lưu giữ nguyên quy cách, giá và phí.
 
 ## Cấu hình chuyển khoản
 
-1. Mở [Quản trị → Nhận tiền](http://127.0.0.1:3180/#/quan-tri/nhan-tien). Điền tên ngân hàng, số tài khoản, tên chủ tài khoản và điện thoại cửa hàng. Để nhận ảnh, thêm đường dẫn Zalo dạng `https://zalo.me/…`. Kiểm tra thông tin, chọn Cho phép khách chuyển khoản và lưu. Chỉ dùng thông tin được phép công khai. Không nhập mật khẩu hoặc mã OTP.
+1. Mở [Quản trị → Nhận tiền và phí giao](http://127.0.0.1:3180/#/quan-tri/nhan-tien). Điền tên ngân hàng, số tài khoản, tên chủ tài khoản và điện thoại cửa hàng. Để nhận ảnh, thêm đường dẫn Zalo dạng `https://zalo.me/…`. Kiểm tra thông tin, chọn Cho phép khách chuyển khoản và lưu. Chỉ dùng thông tin được phép công khai. Không nhập mật khẩu hoặc mã OTP.
 2. Khách mở lại giỏ, chọn chuyển khoản rồi đặt đơn. Trang kết quả hiển thị tài khoản, số tiền và mã GS- cần ghi khi chuyển. Khách chờ cửa hàng xác nhận còn hàng, chuyển tiền bên ngoài website rồi gọi hoặc mở Zalo để tự gửi ảnh. Không gửi mã tra cứu riêng.
 3. Người bán kiểm tra tiền đã vào tài khoản, so khớp số tiền và mã đơn, chọn Xác nhận đã nhận tiền trong chi tiết đơn. Chỉ khi đó mới được chuyển đơn đã xác nhận sang Đang giao hàng. Ảnh chụp chỉ hỗ trợ tìm giao dịch.
 4. Thay đổi hoặc tắt cấu hình chỉ áp dụng với đơn mới. COD luôn có sẵn. Đơn cũ chưa có mã tra cứu phải nhờ cửa hàng kiểm tra. Website chưa tự đối soát ngân hàng, giữ chỗ khi đặt hay hoàn tiền. Chạy một tiến trình máy chủ cho mỗi kho.
@@ -57,6 +63,6 @@ Máy chủ nhận POST /api/contacts, cho tra cứu bằng POST /api/contacts/lo
 
 Khi chưa cấu hình MongoDB, dữ liệu lưu trong `.local/store.json`, được tạo một lần từ tệp mẫu. Thay đổi tệp mẫu không sửa đơn hoặc sản phẩm đã lưu. Sao lưu thư mục này khi máy chủ đã dừng. Không chia sẻ dữ liệu hoặc đưa lên Git. Giỏ hàng lưu ở trình duyệt. Phiên đăng nhập cục bộ kết thúc khi máy chủ khởi động lại.
 
-Kiểm thử mặc định dùng thư mục JSON riêng. Để lặp lại kiểm thử MongoDB, cần có máy chủ MongoDB thử trên `127.0.0.1:27193`. Chạy `$env:GS_TEST_MONGO='1'` rồi `npm.cmd test` trong PowerShell. Bộ thử tạo cơ sở dữ liệu tên ngẫu nhiên và xóa cơ sở dữ liệu này khi kết thúc. Dùng `Remove-Item Env:GS_TEST_MONGO` để trở lại kiểm thử mặc định. Khi chọn MongoDB, LH04 dùng thêm một cơ sở dữ liệu thử riêng để kiểm tra kho cũ chưa có hộp thư. Bộ thử tự dọn cả hai cơ sở dữ liệu. Ngày 26/12/2026, cả JSON và MongoDB 8.0.12 cục bộ đều đạt 18/18 nhóm, gồm 5 nhóm liên hệ. Đã dừng máy chủ MongoDB thử. Xem [bảng kiểm](docs/kiem-thu.md).
+Kiểm thử mặc định dùng thư mục JSON riêng. Để lặp lại kiểm thử MongoDB, cần có máy chủ MongoDB thử trên `127.0.0.1:27193`. Chạy `$env:GS_TEST_MONGO='1'` rồi `npm.cmd test` trong PowerShell. Bộ thử tạo cơ sở dữ liệu tên ngẫu nhiên và xóa cơ sở dữ liệu này khi kết thúc. Dùng `Remove-Item Env:GS_TEST_MONGO` để trở lại kiểm thử mặc định. Khi chọn MongoDB, LH04 dùng thêm một cơ sở dữ liệu thử riêng để kiểm tra kho cũ chưa có hộp thư. Bộ thử tự dọn cả hai cơ sở dữ liệu. Ngày 26/12/2026, cả JSON và MongoDB 8.0.12 cục bộ đều đạt 27/27 nhóm, gồm 5 nhóm liên hệ. Xem [nhật ký kiểm thử](../Minh_chung/Kiem_thu_27_nhom/). Đã dừng máy chủ MongoDB thử. Xem [bảng kiểm](docs/kiem-thu.md).
 
 Khi cần thử Atlas, đặt `MONGODB_URI` và `MONGODB_DB_NAME` trong `.env` ở máy cá nhân và dùng cơ sở dữ liệu mới dành riêng cho bài tập. Chạy lại máy chủ và tạo tài khoản trên dữ liệu mới. Hai nơi lưu độc lập, không tự chuyển đơn cũ. Bản Atlas chưa kiểm thử. Việc đưa lên mạng cần cấu hình HTTPS, khóa `SESSION_SECRET`, phiên MongoDB và giao diện gọi API cùng nguồn. Chưa triển khai trực tuyến.

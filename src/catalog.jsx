@@ -332,6 +332,22 @@ export function Detail({ id, products, add, categories }) {
           <h1>{p.name}</h1>
           <p className="detail-price">{money(p.price)} / chậu</p>
           <p>{p.description}</p>
+          <dl className="plant-specs">
+            <div>
+              <dt>Chiều cao cả chậu</dt>
+              <dd>{p.heightCm ? p.heightCm.toLocaleString('vi-VN') + ' cm' : 'Hỏi cửa hàng'}</dd>
+            </div>
+            <div>
+              <dt>Đường kính miệng chậu</dt>
+              <dd>
+                {p.potDiameterCm ? p.potDiameterCm.toLocaleString('vi-VN') + ' cm' : 'Hỏi cửa hàng'}
+              </dd>
+            </div>
+            <div>
+              <dt>Chất liệu chậu</dt>
+              <dd>{p.potMaterial || 'Hỏi cửa hàng'}</dd>
+            </div>
+          </dl>
           <div className="actions availability">
             <span>
               <Icon name="pin" size={18} /> {p.position}

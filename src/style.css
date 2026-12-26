@@ -899,9 +899,27 @@ nav {
     padding: 12px;
   }
 }
+@keyframes gsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.notice,
+.arrival {
+  animation: gsFadeUp 0.22s ease-out both;
+}
+.panel {
+  animation: gsFadeUp 0.2s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -1882,4 +1900,48 @@ button:disabled {
     font-size: 13px;
     padding-inline: 6px;
   }
+}
+
+.plant-specs {
+  font-size: 0.94rem;
+  margin-block: 18px;
+}
+.plant-specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0;
+}
+.plant-specs dt {
+  font-weight: 500;
+  color: #52645c;
+}
+.plant-specs dd {
+  margin: 0;
+  text-align: right;
+  max-width: 50%;
+  overflow-wrap: anywhere;
+}
+.bill {
+  margin: 20px 0 12px;
+}
+.bill .spread {
+  margin: 8px 0;
+  gap: 8px;
+}
+.bill .order-line {
+  color: #194735;
+  font-size: 1.08rem;
+}
+.lineitem small,
+.order-line small {
+  overflow-wrap: anywhere;
+}
+.basket-totals {
+  margin: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+.checkout form > .primary {
+  margin-top: 12px;
 }

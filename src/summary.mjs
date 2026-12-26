@@ -7,7 +7,7 @@ export function summarize(products, orders, month) {
   for (const o of orders) {
     if (o.status !== 'Đã giao hàng' || !o.delivered) continue
     const key = monthOf(o.delivered)
-    months[key] = (months[key] || 0) + o.total
+    months[key] = (months[key] || 0) + (o.subtotal ?? o.total)
     if (key !== month) continue
     for (const { id, name, qty } of o.items) {
       plants.set(id, { id, name, qty: (plants.get(id)?.qty || 0) + qty })

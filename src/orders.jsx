@@ -1,6 +1,35 @@
 import React, { useEffect, useState } from 'react'
 import { api, ErrorBox, money } from './common'
 
+export function PlantSpec({ plant }) {
+  const values = [
+    plant.heightCm && 'Cao cả chậu ' + plant.heightCm.toLocaleString('vi-VN') + ' cm',
+    plant.potDiameterCm && 'Miệng chậu ' + plant.potDiameterCm.toLocaleString('vi-VN') + ' cm',
+    plant.potMaterial,
+  ].filter(Boolean)
+  return values.length ? <small className="d-block">{values.join(' · ')}</small> : null
+}
+
+export function Totals({ row }) {
+  const fee = row.shippingFee ?? 0
+  return (
+    <div className="bill" aria-live="polite">
+      <div className="spread">
+        <span>Tiền cây</span>
+        <span>{money(row.subtotal ?? row.total)}</span>
+      </div>
+      <div className="spread">
+        <span>Phí giao hàng</span>
+        <span>{fee ? money(fee) : 'Miễn phí'}</span>
+      </div>
+      <div className="spread order-line">
+        <strong>Tổng thanh toán</strong>
+        <strong>{money(row.total)}</strong>
+      </div>
+    </div>
+  )
+}
+
 export function Receiving({ data, write, busy }) {
   const p = data.payment || {}
   const [enabled, toggle] = useState(!!p.enabled)
@@ -10,46 +39,77 @@ export function Receiving({ data, write, busy }) {
     await write('payment', 'PUT', { ...fields, enabled })
   }
   return (
-    <form className="panel receive-settings" onSubmit={submit}>
-      <h2>Chuyển khoản ngân hàng</h2>
-      <p>
-        Khách sẽ thấy thông tin này sau khi đặt đơn chuyển khoản. Đơn đã đặt giữ thông tin tại thời
-        điểm tạo đơn.
-      </p>
-      <label>
-        <input type="checkbox" checked={enabled} onChange={(e) => toggle(e.target.checked)} /> Cho
-        phép khách chuyển khoản
-      </label>
-      <div className="formgrid">
-        {[
-          ['bank', 'Tên ngân hàng'],
-          ['account', 'Số tài khoản'],
-          ['holder', 'Tên chủ tài khoản'],
-          ['phone', 'Điện thoại cửa hàng'],
-          ['zalo', 'Liên kết Zalo (tùy chọn)'],
-        ].map(([name, label]) => (
-          <label key={name}>
-            {label}
-            <input
-              className="form-control"
-              name={name}
-              defaultValue={p[name] || ''}
-              type={name === 'zalo' ? 'url' : 'text'}
-              inputMode={['phone', 'account'].includes(name) ? 'numeric' : undefined}
-              placeholder={name === 'zalo' ? 'https://zalo.me/…' : undefined}
-              required={enabled && name !== 'zalo'}
-            />
-          </label>
-        ))}
-      </div>
-      <p className="small">
-        Chỉ nhập thông tin nhận tiền công khai. Kiểm tra số tài khoản và thử mở liên kết Zalo trước
-        khi bật.
-      </p>
-      <button className="primary" disabled={busy}>
-        Lưu thông tin nhận tiền
-      </button>
-    </form>
+    <>
+      <form
+        className="panel"
+        onSubmit={(e) => {
+          e.preventDefault()
+          write('shipping', 'PUT', {
+            shippingFee: Number(e.currentTarget.elements.shippingFee.value),
+          })
+        }}
+      >
+        <h2>Phí giao hàng</h2>
+        <p>Áp dụng một mức phí cho mỗi đơn mới. Nhập 0 nếu cửa hàng chịu toàn bộ cước.</p>
+        <label>
+          Phí khách trả (đồng/đơn)
+          <input
+            className="form-control"
+            type="number"
+            name="shippingFee"
+            key={p.shippingFee ?? 0}
+            defaultValue={p.shippingFee ?? 0}
+            min="0"
+            max="1000000000"
+            step="1"
+            required
+          />
+        </label>
+        <button disabled={busy} className="primary">
+          Lưu phí giao hàng
+        </button>
+      </form>
+      <form className="panel receive-settings" onSubmit={submit}>
+        <h2>Chuyển khoản ngân hàng</h2>
+        <p>
+          Khách sẽ thấy thông tin này sau khi đặt đơn chuyển khoản. Đơn đã đặt giữ thông tin tại
+          thời điểm tạo đơn.
+        </p>
+        <label>
+          <input type="checkbox" checked={enabled} onChange={(e) => toggle(e.target.checked)} /> Cho
+          phép khách chuyển khoản
+        </label>
+        <div className="formgrid">
+          {[
+            ['bank', 'Tên ngân hàng'],
+            ['account', 'Số tài khoản'],
+            ['holder', 'Tên chủ tài khoản'],
+            ['phone', 'Điện thoại cửa hàng'],
+            ['zalo', 'Liên kết Zalo (tùy chọn)'],
+          ].map(([name, label]) => (
+            <label key={name}>
+              {label}
+              <input
+                className="form-control"
+                name={name}
+                defaultValue={p[name] || ''}
+                type={name === 'zalo' ? 'url' : 'text'}
+                inputMode={['phone', 'account'].includes(name) ? 'numeric' : undefined}
+                placeholder={name === 'zalo' ? 'https://zalo.me/…' : undefined}
+                required={enabled && name !== 'zalo'}
+              />
+            </label>
+          ))}
+        </div>
+        <p className="small">
+          Chỉ nhập thông tin nhận tiền công khai. Kiểm tra số tài khoản và thử mở liên kết Zalo
+          trước khi bật.
+        </p>
+        <button className="primary" disabled={busy}>
+          Lưu thông tin nhận tiền
+        </button>
+      </form>
+    </>
   )
 }
 
@@ -111,7 +171,11 @@ function Transfer({ order }) {
   return (
     <section className="panel transfer">
       <h2>Thông tin chuyển khoản</h2>
-      <p>Vui lòng chờ cửa hàng xác nhận còn hàng trước khi chuyển tiền.</p>
+      <p>
+        {order.status === 'Đã xác nhận'
+          ? 'Cửa hàng đã xác nhận đủ cây. Vui lòng chuyển đúng tổng thanh toán bên dưới.'
+          : 'Vui lòng chờ cửa hàng xác nhận còn hàng trước khi chuyển tiền.'}
+      </p>
       <dl>
         <dt>Ngân hàng</dt>
         <dd>{t.bank}</dd>
@@ -168,14 +232,12 @@ export function OrderDetails({ row }) {
           <div key={p.id} className="spread order-line">
             <span>
               {p.name} × {p.qty}
+              <PlantSpec plant={p} />
             </span>
             <strong>{money(p.qty * p.price)}</strong>
           </div>
         ))}
-        <div className="spread order-line">
-          <strong>Tổng tiền</strong>
-          <strong>{money(row.total)}</strong>
-        </div>
+        <Totals row={row} />
         <p>
           <Method order={row} />
         </p>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Inbox } from './contact'
 import { Brand, Icon, Photo, money, normal, places, api, statuses, ErrorBox } from './common'
-import { Method, Receiving } from './orders'
+import { Method, Receiving, Totals, PlantSpec } from './orders'
 import { Stats } from './stats'
 
 const tabs = {
@@ -11,7 +11,7 @@ const tabs = {
   'don-hang': 'Đơn hàng',
   'lien-he': 'Liên hệ',
   'thong-ke': 'Thống kê',
-  'nhan-tien': 'Nhận tiền',
+  'nhan-tien': 'Nhận tiền và phí giao',
 }
 
 const icons = {
@@ -165,6 +165,7 @@ function ProductForm({ item, categories, write, close, busy }) {
     e.preventDefault()
     const values = Object.fromEntries(new FormData(e.target))
     for (const k of ['stock', 'price', 'categoryId']) values[k] = Number(values[k])
+    for (const k of ['heightCm', 'potDiameterCm']) values[k] = values[k] ? Number(values[k]) : null
     values.visible = !!values.visible
     if (item.id) values.previousStock = item.stock
     if (await write('products' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', values))
@@ -200,6 +201,39 @@ function ProductForm({ item, categories, write, close, busy }) {
           </label>
         ))}
         <label>
+          Chiều cao cả chậu (cm)
+          <input
+            className="form-control"
+            type="number"
+            step="0.1"
+            min="0.1"
+            max="1000"
+            name="heightCm"
+            defaultValue={item.heightCm ?? ''}
+          />
+        </label>
+        <label>
+          Đường kính miệng chậu (cm)
+          <input
+            className="form-control"
+            type="number"
+            step="0.1"
+            min="0.1"
+            max="1000"
+            name="potDiameterCm"
+            defaultValue={item.potDiameterCm ?? ''}
+          />
+        </label>
+        <label>
+          Chất liệu chậu
+          <input
+            className="form-control"
+            maxLength="60"
+            name="potMaterial"
+            defaultValue={item.potMaterial ?? ''}
+          />
+        </label>
+        <label>
           Danh mục
           <select className="form-select" required name="categoryId" defaultValue={item.categoryId}>
             {categories.map((c) => (
@@ -222,6 +256,7 @@ function ProductForm({ item, categories, write, close, busy }) {
           trong cửa hàng
         </label>
       </div>
+      <p>Đo từ đáy chậu đến ngọn cây. Để trống thông tin chậu nếu chưa kiểm tra.</p>
       <p>Chọn ảnh có sẵn hoặc nhập đường dẫn ảnh HTTPS.</p>
       <div className="picker">
         {Array.from({ length: 10 }, (_, i) => '/images/' + (i + 1) + '.jpg').map((src, i) => (
@@ -400,15 +435,19 @@ function Orders({ data, write, busy }) {
           </small>
           {o.items.map((i) => (
             <div className="record" key={i.id}>
-              <strong>{i.name}</strong>
+              <div>
+                <strong>{i.name}</strong>
+                <PlantSpec plant={i} />
+              </div>
               <span>
                 {i.qty} × {money(i.price)}
               </span>
               <b>{money(i.price * i.qty)}</b>
             </div>
           ))}
+          <Totals row={o} />
           <h3 className="my-3">
-            <Method order={o} /> · {money(o.total)}
+            <Method order={o} />
           </h3>
           {o.paidAt && (
             <p>Đã kiểm tra giao dịch lúc {new Date(o.paidAt).toLocaleString('vi-VN')}</p>
@@ -422,7 +461,7 @@ function Orders({ data, write, busy }) {
             <a className="secondary" href={'tel:' + o.phone}>
               Gọi khách
             </a>
-            {o.paymentMethod === 'BANK' && !o.paidAt && o.status !== 'Đã hủy' && (
+            {o.paymentMethod === 'BANK' && !o.paidAt && o.status === statuses[1] && (
               <button
                 className="secondary"
                 disabled={busy}
@@ -441,25 +480,34 @@ function Orders({ data, write, busy }) {
             )}
           </div>
           <div className="actions">
-            {next && next !== statuses[4] && (
-              <button
-                className="primary"
-                disabled={busy}
-                onClick={() => write('orders/' + o.id, 'PATCH', { status: next })}
-              >
-                Chuyển sang {next}
-              </button>
-            )}
-            {o.status === statuses[0] && !o.paidAt && (
+            {next &&
+              next !== statuses[4] &&
+              !(next === statuses[2] && o.paymentMethod === 'BANK' && !o.paidAt) && (
+                <button
+                  className="primary"
+                  disabled={busy}
+                  onClick={() => write('orders/' + o.id, 'PATCH', { status: next })}
+                >
+                  Chuyển sang {next}
+                </button>
+              )}
+            {[statuses[0], statuses[1]].includes(o.status) && !o.paidAt && (
               <button
                 className="danger"
                 disabled={busy}
                 onClick={() =>
-                  confirm('Hủy đơn ' + id + '?') &&
-                  write('orders/' + id, 'PATCH', { status: statuses[4] })
+                  confirm(
+                    'Hủy đơn ' +
+                      id +
+                      '?' +
+                      (o.status === statuses[1] ? ' Toàn bộ số chậu sẽ được hoàn vào kho.' : '') +
+                      (o.paymentMethod === 'BANK'
+                        ? ' Kiểm tra tài khoản để chắc chắn khách chưa trả tiền.'
+                        : ''),
+                  ) && write('orders/' + id, 'PATCH', { status: statuses[4] })
                 }
               >
-                Hủy đơn
+                {o.status === statuses[1] ? 'Hủy đơn và hoàn kho' : 'Hủy đơn'}
               </button>
             )}
           </div>

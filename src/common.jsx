@@ -64,7 +64,7 @@ export function Photo({ p }) {
 export function ErrorBox({ error, retry }) {
   return (
     <div role="alert" className="alert alert-danger">
-      {error} {retry && <button onClick={retry}>Thử lại</button>}
+      {error} {retry && <button type="button" onClick={retry}>Thử lại</button>}
     </div>
   )
 }

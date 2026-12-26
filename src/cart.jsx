@@ -1,11 +1,26 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Icon, Photo, money, api, ErrorBox } from './common'
-import { PayChoice } from './orders'
+import { PayChoice, Totals, PlantSpec } from './orders'
 import { Quantity } from './catalog'
 
 export function Cart({ products, cart, change, complete, refresh }) {
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
+  const [shippingFee, setFee] = useState(null)
+  const [feeError, setFeeError] = useState(false)
+  async function loadFee() {
+    setFee(null)
+    setFeeError(false)
+    try {
+      const data = await api('shipping')
+      setFee(data.shippingFee)
+    } catch {
+      setFeeError(true)
+    }
+  }
+  useEffect(() => {
+    loadFee()
+  }, [])
   const [errors, setErrors] = useState({})
   const validation = (key) => ({
     'aria-invalid': !!errors[key],
@@ -22,17 +37,20 @@ export function Cart({ products, cart, change, complete, refresh }) {
     )
   }
   const rows = cart.map((line) => ({ ...line, p: products.find((p) => p.id === line.id) }))
-  const total = rows.reduce((s, i) => s + (i.p?.price || 0) * i.qty, 0)
+  const subtotal = rows.reduce((s, i) => s + (i.p?.price || 0) * i.qty, 0)
+  const total = subtotal + (shippingFee ?? 0)
   const invalid = rows.some((i) => !i.p || i.qty > i.p.stock)
   async function submit(e) {
     e.preventDefault()
-    if (busy || invalid) return
+    if (busy || invalid || shippingFee === null) return
     const customer = Object.fromEntries(new FormData(e.target))
     const invalidFields = {}
-    if (!customer.name.trim()) invalidFields.name = 'Nhập họ và tên người nhận.'
+    if (customer.name.trim().length < 3)
+      invalidFields.name = 'Nhập họ và tên người nhận (tối thiểu 3 ký tự).'
     if (!/^0[35789]\d{8}$/.test(customer.phone.trim()))
       invalidFields.phone = 'Nhập đúng 10 số di động, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'
-    if (!customer.address.trim()) invalidFields.address = 'Nhập địa chỉ nhận hàng.'
+    if (customer.address.trim().length < 10)
+      invalidFields.address = 'Nhập địa chỉ nhận hàng chi tiết (tối thiểu 10 ký tự).'
     setErrors(invalidFields)
     const first = Object.keys(invalidFields)[0]
     if (first) {
@@ -44,9 +62,12 @@ export function Cart({ products, cart, change, complete, refresh }) {
     fail('')
     try {
       const items = rows.map(({ id, qty, p }) => ({ id, qty, price: p.price }))
-      complete(await api('orders', 'POST', { ...customer, items }))
+      complete(await api('orders', 'POST', { ...customer, items, shippingFee }))
     } catch (err) {
-      if (err.status === 409 && err.message.includes('chuyển khoản')) fail(err.message)
+      if (err.status === 409 && err.message.includes('Phí giao hàng')) {
+        await loadFee()
+        fail(err.message)
+      } else if (err.status === 409 && err.message.includes('chuyển khoản')) fail(err.message)
       else if ([404, 409].includes(err.status)) {
         try {
           await refresh()
@@ -87,6 +108,7 @@ export function Cart({ products, cart, change, complete, refresh }) {
               <div className="flex-grow-1">
                 <h2>{p ? <a href={'#/cay/' + id}>{p.name}</a> : 'Cây đã ngừng bán'}</h2>
                 {p && <small>{money(p.price)} / chậu</small>}
+                {p && <PlantSpec plant={p} />}
                 {p && qty > p.stock && (
                   <p className="text-danger">
                     {p.stock ? 'Chỉ còn ' + p.stock + ' chậu' : 'Hết hàng'}
@@ -118,9 +140,8 @@ export function Cart({ products, cart, change, complete, refresh }) {
               </div>
             </div>
           ))}
-          <div className="spread">
-            <h3>Tổng tiền</h3>
-            <h3>{money(total)}</h3>
+          <div className="basket-totals">
+            {shippingFee !== null && <Totals row={{ subtotal, shippingFee, total }} />}
           </div>
           <a className="textlink" href="#/san-pham">
             ← Chọn thêm cây
@@ -176,17 +197,24 @@ export function Cart({ products, cart, change, complete, refresh }) {
             <input name="note" className="form-control" maxLength="500" />
           </label>
           <PayChoice />
+          {shippingFee !== null ? null : feeError ? (
+            <ErrorBox error="Chưa tải được phí giao hàng." retry={loadFee} />
+          ) : (
+            <p>Đang kiểm tra phí giao hàng…</p>
+          )}
           {invalid ? (
             <ErrorBox error="Giảm số lượng hoặc xóa cây không còn bán trước khi đặt hàng." />
           ) : (
             error && <ErrorBox error={error} />
           )}
-          <button className="primary w-100" disabled={invalid || busy}>
+          <button className="primary w-100" disabled={invalid || busy || shippingFee === null}>
             {busy
               ? 'Đang gửi…'
-              : invalid
-                ? 'Cần cập nhật giỏ hàng'
-                : (error ? 'Thử lại · ' : 'Đặt hàng · ') + money(total)}
+              : shippingFee === null
+                ? 'Chờ phí giao hàng'
+                : invalid
+                  ? 'Cần cập nhật giỏ hàng'
+                  : (error ? 'Thử lại · ' : 'Đặt hàng · ') + money(total)}
           </button>
         </form>
       </div>

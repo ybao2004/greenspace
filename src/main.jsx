@@ -8,6 +8,7 @@ import { Home, Detail, Catalog, Suggest } from './catalog'
 import { Cart } from './cart'
 import { TrackOrder, Success, lastCode } from './orders'
 import { Contact } from './contact'
+import { Account } from './accounts'
 import Admin from './admin'
 
 const pages = {
@@ -24,6 +25,7 @@ const titles = {
   'tra-cuu': 'Tra cứu phản hồi',
   'huong-dan': 'Hướng dẫn đặt hàng',
   'gio-hang': 'Giỏ hàng',
+  'tai-khoan': 'Tài khoản',
   cay: 'Chi tiết cây',
   'quan-tri': 'Quản trị',
   'thanh-cong': 'Xác nhận đơn',
@@ -70,6 +72,7 @@ function Footer() {
             <a href="#/huong-dan">Hướng dẫn đặt hàng</a>
             <a href="#/gio-hang">Giỏ hàng</a>
             <a href="#/tra-don">Tra cứu đơn hàng</a>
+            <a href="#/tai-khoan">Tài khoản khách hàng</a>
           </nav>
           <nav className="footer-store" aria-label="Chăm sóc khách hàng">
             <h2>Hỗ trợ</h2>
@@ -132,7 +135,7 @@ function Guide() {
     ],
     [
       'Nhập thông tin nhận hàng',
-      'Điền họ tên, số điện thoại và địa chỉ. Chọn thanh toán khi nhận hàng hoặc chuyển khoản nếu cửa hàng đã bật. Nhấn Đặt hàng.',
+      'Điền họ tên, số điện thoại và địa chỉ. Kiểm tra tiền cây, phí giao và tổng thanh toán. Chọn trả khi nhận hàng hoặc chuyển khoản nếu cửa hàng đã bật. Nhấn Đặt hàng.',
     ],
     [
       'Lưu mã đơn',
@@ -233,7 +236,7 @@ function App() {
   }, [page, id, data])
   useEffect(() => {
     if (
-      ['quan-tri', 'tra-don', 'thanh-cong', 'tra-cuu', 'huong-dan', 'gioi-thieu'].includes(page) ||
+      ['quan-tri', 'tra-don', 'thanh-cong', 'tra-cuu', 'huong-dan', 'gioi-thieu', 'tai-khoan'].includes(page) ||
       (page === 'lien-he' && !Number(id))
     )
       return
@@ -300,6 +303,7 @@ function App() {
         <TrackOrder current={secret} clear={clearCode} />
       )
     if (page === 'gioi-thieu') return <About />
+    if (page === 'tai-khoan') return <Account />
     if (page === 'lien-he' && Number(id) && !data && !error)
       return <p role="status">Đang tải cây…</p>
     if (page === 'lien-he' || page === 'tra-cuu')

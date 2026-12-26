@@ -91,7 +91,7 @@ export function Stats({ data, tab }) {
       <div className="formgrid">
         <section className="panel">
           <h2>Doanh thu theo tháng</h2>
-          <small>Tính theo ngày giao thành công</small>
+          <small>Tiền cây đã giao, không gồm phí giao hàng</small>
           {Object.keys(months)
             .sort()
             .reverse()

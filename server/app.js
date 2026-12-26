@@ -1,5 +1,6 @@
 const express = require('express')
 const crypto = require('node:crypto')
+const argon2 = require('argon2')
 const security = require('./auth')
 const path = require('node:path')
 
@@ -25,6 +26,15 @@ function nextId(rows) {
   return id
 }
 
+function measurement(value) {
+  if (value == null || value === '') return null
+  check(
+    Number.isFinite(value) && value > 0 && value <= 1000 && Number.isInteger(value * 10),
+    'Số đo phải từ 0,1 đến 1.000 cm, tối đa một chữ số thập phân.',
+  )
+  return value
+}
+
 function editProduct(b, categories) {
   check(integer(b.price, 1, 1000000000), 'Giá không hợp lệ.')
   check(integer(b.stock, 0, 100000), 'Số lượng tồn không hợp lệ.')
@@ -42,6 +52,7 @@ function editProduct(b, categories) {
       b.image.length < 500,
     'Dùng ảnh có sẵn hoặc URL HTTPS.',
   )
+  check(b.potMaterial == null || typeof b.potMaterial === 'string', 'Chất liệu chậu không hợp lệ.')
   const { price, stock, visible, position, categoryId, image } = b
   return {
     price,
@@ -51,6 +62,9 @@ function editProduct(b, categories) {
     categoryId,
     image,
     unit: 'chậu',
+    heightCm: measurement(b.heightCm),
+    potDiameterCm: measurement(b.potDiameterCm),
+    potMaterial: field(b.potMaterial, 'chất liệu chậu', 60, true),
     name: field(b.name, 'tên cây', 80),
     description: field(b.description, 'mô tả', 500),
     origin: field(b.origin, 'xuất xứ'),
@@ -67,12 +81,18 @@ async function receivingAccount(db) {
     : null
 }
 
-async function newOrder(db, b) {
+async function deliveryFee(db) {
+  return (await db.all('settings'))[0]?.shippingFee ?? 0
+}
+
+async function newOrder(db, b, customerId = null) {
   const name = field(b.name, 'họ tên', 80)
   const phone = field(b.phone, 'số điện thoại', 10)
   const address = field(b.address, 'địa chỉ', 250)
   const note = field(b.note, 'ghi chú', 500, true)
+  check(name.length >= 3, 'Họ tên cần tối thiểu 3 ký tự.')
   check(/^0[35789]\d{8}$/.test(phone), 'Số điện thoại di động không hợp lệ.')
+  check(address.length >= 10, 'Địa chỉ cần tối thiểu 10 ký tự.')
   check(Array.isArray(b.items) && b.items.length && b.items.length <= 100, 'Giỏ hàng không hợp lệ.')
   const products = await db.all('products')
   const seen = new Set()
@@ -93,9 +113,24 @@ async function newOrder(db, b) {
       'Giá đã thay đổi. Hãy tải lại giỏ hàng.',
       409,
     )
-    return { id: p.id, name: p.name, price: p.price, qty: line.qty }
+    return {
+      id: p.id,
+      name: p.name,
+      price: p.price,
+      qty: line.qty,
+      heightCm: p.heightCm ?? null,
+      potDiameterCm: p.potDiameterCm ?? null,
+      potMaterial: p.potMaterial || '',
+    }
   })
-  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const shippingFee = await deliveryFee(db)
+  check(
+    (b.shippingFee === undefined ? 0 : b.shippingFee) === shippingFee,
+    'Phí giao hàng đã thay đổi. Kiểm tra lại tổng thanh toán.',
+    409,
+  )
+  const total = subtotal + shippingFee
   check(Number.isSafeInteger(total), 'Tổng tiền quá lớn.')
   const paymentMethod = b.paymentMethod === undefined ? 'COD' : b.paymentMethod
   check(['COD', 'BANK'].includes(paymentMethod), 'Phương thức thanh toán không hợp lệ.')
@@ -117,13 +152,16 @@ async function newOrder(db, b) {
     address,
     note,
     items,
+    subtotal,
+    shippingFee,
     total,
     status: 'Chờ xác nhận',
+    customerId: customerId || null,
     created: new Date().toISOString(),
     delivered: null,
   }
   await db.put('orders', order, true)
-  return { id: order.id, total, paymentMethod, transfer, code }
+  return { id: order.id, subtotal, shippingFee, total, paymentMethod, transfer, code }
 }
 
 // Chỉ trả mã tra cứu cho người gửi một lần. Kho dữ liệu giữ bản băm.
@@ -184,14 +222,102 @@ function createApp(db, options = {}) {
       ),
     ),
   )
-  app.post(
-    '/api/orders',
-    write((b) => newOrder(db, b), 201),
-  )
+  app.post('/api/orders', async (req, res) => {
+    const data = await db.write(() => newOrder(db, req.body || {}, req.session?.customerId || null))
+    res.status(201).json(data)
+  })
+
+  // Tài khoản khách hàng (tùy chọn; khách vẫn đặt nhanh không cần tài khoản).
+  app.get('/api/accounts/me', async (req, res) => {
+    if (!req.session?.customerId) return res.json({ customer: null })
+    const row = (await db.all('customers')).find((c) => c.id === req.session.customerId)
+    if (!row) {
+      delete req.session.customerId
+      return res.json({ customer: null })
+    }
+    res.json({ customer: { id: row.id, name: row.name, email: row.email, phone: row.phone || '' } })
+  })
+  app.post('/api/accounts/register', async (req, res) => {
+    const name = field(req.body?.name, 'họ và tên', 80)
+    const email = field(req.body?.email, 'email', 254).toLowerCase()
+    const password = typeof req.body?.password === 'string' ? req.body.password : ''
+    const phone = field(req.body?.phone, 'số điện thoại', 16, true)
+    check(name.length >= 3, 'Họ và tên cần tối thiểu 3 ký tự.')
+    check(/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email), 'Nhập đúng địa chỉ email.')
+    check(password.length >= 8 && password.length <= 128, 'Mật khẩu cần từ 8 đến 128 ký tự.')
+    check(!phone || /^0[35789]\d{8}$/.test(phone), 'Số điện thoại di động không hợp lệ.')
+    const hash = await argon2.hash(password, { type: argon2.argon2id })
+    const customer = await db.write(async () => {
+      const rows = await db.all('customers')
+      check(!rows.some((c) => c.email === email), 'Email này đã được đăng ký.', 409)
+      const record = {
+        id: 'KH-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
+        name,
+        email,
+        phone,
+        hash,
+        created: new Date().toISOString(),
+      }
+      await db.put('customers', record, true)
+      return record
+    })
+    req.session.customerId = customer.id
+    res.status(201).json({
+      customer: { id: customer.id, name: customer.name, email: customer.email, phone: customer.phone },
+    })
+  })
+  app.post('/api/accounts/login', async (req, res) => {
+    const email = field(req.body?.email, 'email', 254).toLowerCase()
+    const password = typeof req.body?.password === 'string' ? req.body.password : ''
+    const customer = (await db.all('customers')).find((c) => c.email === email)
+    check(customer && password.length <= 128 && (await argon2.verify(customer.hash, password)), 'Sai email hoặc mật khẩu.', 401)
+    req.session.customerId = customer.id
+    res.json({
+      customer: { id: customer.id, name: customer.name, email: customer.email, phone: customer.phone },
+    })
+  })
+  app.post('/api/accounts/logout', (req, res) => {
+    delete req.session.customerId
+    res.json({ customer: null })
+  })
+  app.get('/api/accounts/orders', async (req, res) => {
+    check(req.session?.customerId, 'Vui lòng đăng nhập tài khoản khách hàng.', 401)
+    const rows = (await db.all('orders'))
+      .filter((o) => o.customerId === req.session.customerId)
+      .reverse()
+      .map(({ trackingHash, stockPlan, stockTarget, ...o }) => ({
+        id: o.id,
+        items: o.items,
+        subtotal: o.subtotal ?? o.total,
+        shippingFee: o.shippingFee ?? 0,
+        total: o.total,
+        status: o.status,
+        paymentMethod: o.paymentMethod,
+        paidAt: o.paidAt,
+        created: o.created,
+        delivered: o.delivered,
+      }))
+    res.json({ orders: rows })
+  })
 
   app.get('/api/payment-options', async (_, res) => {
     res.json({ bank: Boolean(await receivingAccount(db)) })
   })
+  app.get('/api/shipping', async (_, res) => {
+    res.json({ shippingFee: await deliveryFee(db) })
+  })
+  app.put(
+    '/api/admin/shipping',
+    write(async ({ shippingFee }) => {
+      check(
+        integer(shippingFee, 0, 1000000000),
+        'Phí giao hàng phải là số đồng nguyên từ 0 đến 1 tỷ.',
+      )
+      const [current] = await db.all('settings')
+      await db.put('settings', { id: 1, enabled: false, ...current, shippingFee }, !current)
+      return { shippingFee }
+    }),
+  )
   app.put(
     '/api/admin/payment',
     write(async (body) => {
@@ -211,7 +337,16 @@ function createApp(db, options = {}) {
         !zalo || /^https:\/\/zalo\.me\/[\w.-]+\/?$/i.test(zalo),
         'Dùng liên kết dạng https://zalo.me/…',
       )
-      const record = { id: 1, enabled, bank, holder, account, phone, zalo }
+      const record = {
+        id: 1,
+        enabled,
+        bank,
+        holder,
+        account,
+        phone,
+        zalo,
+        shippingFee: await deliveryFee(db),
+      }
       await db.put('settings', record, !(await db.all('settings')).length)
       return { enabled }
     }),
@@ -227,6 +362,8 @@ function createApp(db, options = {}) {
     res.json({
       id,
       items,
+      subtotal: row.subtotal ?? total,
+      shippingFee: row.shippingFee ?? 0,
       total,
       status,
       created,
@@ -241,7 +378,7 @@ function createApp(db, options = {}) {
     write(async (b, id) => {
       const o = lookup(await db.all('orders'), id)
       check(
-        o.paymentMethod === 'BANK' && o.status !== 'Đã hủy' && !o.paidAt,
+        o.paymentMethod === 'BANK' && o.status === 'Đã xác nhận' && !o.paidAt,
         'Không thể xác nhận thanh toán này.',
         409,
       )
@@ -254,7 +391,9 @@ function createApp(db, options = {}) {
   app.get('/api/admin/order-alerts', async (req, res) => {
     const rows = await db.all('orders')
     if (req.query.list === '1') {
-      return res.json({ orders: rows.reverse().map(({ trackingHash, stockPlan, ...o }) => o) })
+      return res.json({
+        orders: rows.reverse().map(({ trackingHash, stockPlan, stockTarget, ...o }) => o),
+      })
     }
     res.json({ count: rows.length, latest: rows.at(-1)?.id || null })
   })
@@ -295,7 +434,7 @@ function createApp(db, options = {}) {
       products,
       categories,
       payment: (await db.all('settings'))[0] || null,
-      orders: orders.reverse().map(({ trackingHash, stockPlan, ...o }) => o),
+      orders: orders.reverse().map(({ trackingHash, stockPlan, stockTarget, ...o }) => o),
       contacts: contacts.reverse().map(({ codeHash, ...item }) => item),
     })
   })
@@ -370,9 +509,11 @@ function createApp(db, options = {}) {
     '/api/admin/orders/:id',
     write(async ({ status }, id) => {
       const order = lookup(await db.all('orders'), id)
+      const previous = order.status
+      const restore = status === 'Đã hủy' && previous === 'Đã xác nhận'
       const allowed = {
         'Chờ xác nhận': ['Đã xác nhận', 'Đã hủy'],
-        'Đã xác nhận': ['Đang giao hàng'],
+        'Đã xác nhận': ['Đang giao hàng', 'Đã hủy'],
         'Đang giao hàng': ['Đã giao hàng'],
       }
       check(
@@ -384,15 +525,16 @@ function createApp(db, options = {}) {
         check(!order.paidAt, 'Đơn đã nhận tiền, không thể hủy trực tiếp.', 409)
       if (status === 'Đang giao hàng' && order.paymentMethod === 'BANK')
         check(order.paidAt, 'Kiểm tra tài khoản và xác nhận đã nhận tiền trước khi giao.', 409)
-      if (status === 'Đã xác nhận') {
+      if (status === 'Đã xác nhận' || restore) {
         const products = await db.all('products')
         const plan = order.items.map((i) => {
           const p = lookup(products, i.id)
+          if (restore) return { productId: p.id, stock: p.stock + i.qty }
           check(p.stock >= i.qty, 'Không đủ ' + i.name + ' để xác nhận.', 409)
           return { productId: p.id, stock: p.stock - i.qty }
         })
         order.status = status
-        await db.confirmOrder(order, plan)
+        await db.changeOrderStock(order, plan, previous)
         const { trackingHash, ...result } = order
         return result
       }

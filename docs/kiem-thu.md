@@ -6,11 +6,23 @@ Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật 
 
 **Ngày 25/12/2026** — Đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
+## Kiểm thử quy cách cây, phí giao và hoàn kho · 26/12/2026
+
+Cả [JSON](../../Minh_chung/Kiem_thu_27_nhom/json.txt) và [MongoDB 8.0.12](../../Minh_chung/Kiem_thu_27_nhom/mongo.txt) đều đạt 27/27 nhóm. Lần kiểm tra [Chrome](../../Minh_chung/Kiem_thu_27_nhom/ui.txt) dùng kho MongoDB riêng, hai phiên khách và quản trị. Số đo và phí trong kho thử chỉ dùng kiểm tra tính năng.
+
+| Mã | Kết quả |
+|---|---|
+| SP01 | Từ chối số đo sai. Lưu chiều cao, đường kính và chất liệu theo đơn. Khi xóa số đo hiện tại, đơn đã đặt vẫn giữ thông tin cũ. |
+| VC01 | Chặn cập nhật thiếu quyền hoặc sai mức phí. Từ chối đơn dùng phí cũ. Đổi phí không làm thay đổi đơn đã lưu. |
+| VC02 | Không hủy đơn đã nhận tiền hoặc đang giao. Doanh thu chỉ gồm tiền cây đã giao. Đơn cũ thiếu trường phí vẫn được tính. |
+| DH05 | Hai yêu cầu hủy chuyển khoản cùng lúc chỉ hoàn một lần. Sau khi mở lại kho, số lượng và trạng thái vẫn đúng. |
+| DH06 | Hủy COD đã xác nhận trước khi giao trả lại từng loại cây và giữ số nhập bổ sung. |
+
 ## Kiểm thử liên hệ ngày 25 và 26/12/2026
 
-Ngày 26/12, cả JSON và MongoDB 8.0.12 trên máy đều đạt 22/22 nhóm, không bỏ qua nhóm nào. Trong đó có LH01–LH05 và DH01–DH04. Bộ thử chạy bằng Node.js 24.20.0 với dữ liệu tách riêng. Lưu kết quả trong Web/Minh_chung/2026-12-26-mongodb.txt và Web/Minh_chung/2026-12-26-json.txt.
+Ngày 26/12, cả JSON và MongoDB 8.0.12 trên máy đều đạt 22/22 nhóm, không bỏ qua nhóm nào. Trong đó có LH01–LH05 và DH01–DH04. Bộ thử chạy bằng Node.js 24.20.0 với dữ liệu tách riêng. Lưu kết quả trong ../../Minh_chung/2026-12-26-mongodb.txt và ../../Minh_chung/2026-12-26-json.txt.
 
-Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình duyệt riêng. Khách gửi từ khung 390 px. Quản trị viên tìm theo từ khóa “ban hoc”, lọc Chờ xử lý, trả lời, mở lại và sửa phản hồi. Sau khi tải lại, lọc Đã xử lý rồi đăng xuất, khách dùng mã ban đầu xem được nội dung mới. Kết nối lại vẫn có đúng một liên hệ. Xem Web/Minh_chung/2026-12-26-lien-he-chrome.txt.
+Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình duyệt riêng. Khách gửi từ khung 390 px. Quản trị viên tìm theo từ khóa “ban hoc”, lọc Chờ xử lý, trả lời, mở lại và sửa phản hồi. Sau khi tải lại, lọc Đã xử lý rồi đăng xuất, khách dùng mã ban đầu xem được nội dung mới. Kết nối lại vẫn có đúng một liên hệ. Xem ../../Minh_chung/2026-12-26-lien-he-chrome.txt.
 
 | Mã | Nội dung đã thử | Kết quả |
 |---|---|---|
@@ -20,7 +32,7 @@ Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình 
 | LH04 | Mở kho JSON hoặc MongoDB cũ chưa có contacts, thêm liên hệ rồi đọc lại. | Giữ nguyên tài khoản, đơn hàng, danh mục và sản phẩm. Đọc JSON cũ không làm thay đổi tệp. |
 | LH05 | Mô phỏng lỗi ghi và gửi quá 10 yêu cầu trong một phút từ một địa chỉ. | Không báo thành công khi lưu lỗi. Trả mã 429 khi vượt giới hạn. |
 
-Đã kiểm tra Chrome ở 320, 390, 600, 721, 768, 941, 980, 1101 và 1280 px. Không tràn ngang trên 20 màn hình và trạng thái đã đo. Xem Web/Minh_chung/Anh_thuc_hien_GreenSpace/Danh_muc_anh.html.
+Đã kiểm tra Chrome ở 320, 390, 600, 721, 768, 941, 980, 1101 và 1280 px. Không tràn ngang trên 20 màn hình và trạng thái đã đo. Xem ../../Minh_chung/Anh_thuc_hien_GreenSpace/Danh_muc_anh.html.
 
 ## Kiểm thử đơn hàng ngày 26/12/2026
 

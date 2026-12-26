@@ -358,6 +358,137 @@ test('DH03 · đối soát chuyển khoản trước khi giao, không tự đán
   assert.equal((await request('payment-options')).bank, false)
 })
 
+test('SP01 · kiểm tra số đo, lưu quy cách trên đơn, cho phép bỏ trống', async () => {
+  const p = await request('products/1')
+  const spec = { ...p, heightCm: 18.5, potDiameterCm: 9, potMaterial: 'Gốm' }
+  for (const bad of [0, -2, '10', 10.05, 1001]) {
+    await request(products + 1, 'PUT', { ...spec, heightCm: bad }, 400)
+    await request(products + 1, 'PUT', { ...spec, potDiameterCm: bad }, 400)
+  }
+  await request(products + 1, 'PUT', { ...spec, potMaterial: 'x'.repeat(61) }, 400)
+  await request(products + 1, 'PUT', spec)
+  assert.equal((await request('products/1')).heightCm, 18.5)
+  const r = await request('orders', 'POST', order, 201)
+  await request(products + 1, 'PUT', p)
+  assert.equal((await request('products/1')).heightCm, null)
+  const { items } = await request('orders/lookup', 'POST', { code: r.code })
+  assert.deepEqual(
+    [items[0].heightCm, items[0].potDiameterCm, items[0].potMaterial],
+    [18.5, 9, 'Gốm'],
+  )
+  await request(orders + r.id, 'PATCH', { status: 'Đã hủy' })
+})
+
+const fee = (shippingFee, expected = 200) =>
+  request('admin/shipping', 'PUT', { shippingFee }, expected)
+const setBank = () =>
+  request('admin/payment', 'PUT', {
+    enabled: true,
+    bank: 'Test',
+    holder: 'Test',
+    account: '00000000',
+    phone: '0900000000',
+  })
+const move = (r, status, expected = 200) => request(orders + r.id, 'PATCH', { status }, expected)
+const stockPair = async () =>
+  (await snapshot()).products.filter((p) => p.id <= 2).map((p) => p.stock)
+
+test('VC01 · phân quyền, chống sửa phí, yêu cầu duyệt lại khi đổi phí', async () => {
+  await request('admin/shipping', 'PUT', { shippingFee: 100 }, 403, '')
+  for (const value of ['15000', -1, 0.1, 1000000001, null]) await fee(value, 400)
+  await fee(15000)
+  await setBank()
+  assert.deepEqual(await request('shipping'), { shippingFee: 15000 })
+  const count = (await snapshot()).orders.length
+  for (const shippingFee of [undefined, null, 0, 10000, -1, '15000'])
+    await request('orders', 'POST', { ...order, shippingFee }, 409)
+  assert.equal((await snapshot()).orders.length, count)
+  const r = await request(
+    'orders',
+    'POST',
+    { ...order, shippingFee: 15000, total: 1, subtotal: 2 },
+    201,
+  )
+  assert.equal(r.total, r.subtotal + 15000)
+  await fee(20000)
+  await request('orders', 'POST', { ...order, shippingFee: 15000 }, 409)
+  const old = await request('orders/lookup', 'POST', { code: r.code })
+  assert.equal(old.shippingFee, 15000)
+  assert.equal(old.total, r.total)
+  await move(r, 'Đã hủy')
+  assert.equal((await request('payment-options')).bank, true)
+})
+
+test('DH05 · hủy chuyển khoản chưa thu, hai yêu cầu chỉ hoàn kho một lần', async () => {
+  const r = await request(
+    'orders',
+    'POST',
+    { ...order, shippingFee: 20000, paymentMethod: 'BANK' },
+    201,
+  )
+  const start = await stockPair()
+  await request(orders + r.id + '/payment', 'PATCH', { received: true }, 409)
+  await move(r, 'Đã xác nhận')
+  assert.deepEqual(await stockPair(), [start[0] - 2, start[1] - 1])
+  const cancel = () =>
+    fetch(url + orders + r.id, {
+      ...requestOptions('PATCH', { status: 'Đã hủy' }, csrf),
+      headers: { ...requestOptions('PATCH', {}, csrf).headers, cookie },
+    })
+  const both = await Promise.all([cancel(), cancel()])
+  assert.deepEqual(both.map((v) => v.status).sort(), [200, 409])
+  await request(orders + r.id + '/payment', 'PATCH', { received: true }, 409)
+  await move(r, 'Đã xác nhận', 409)
+  assert.deepEqual(await stockPair(), start)
+  const view = await request('orders/lookup', 'POST', { code: r.code })
+  assert.equal(view.status, 'Đã hủy')
+  assert.equal(view.transfer, null)
+  const opened = await openStore(dir, uri, dbName)
+  try {
+    assert.equal((await opened.all('orders')).find((o) => o.id === r.id).status, 'Đã hủy')
+    assert.deepEqual(
+      (await opened.all('products')).filter((p) => p.id <= 2).map((p) => p.stock),
+      start,
+    )
+  } finally {
+    await opened.client?.close()
+  }
+})
+
+test('DH06 · COD hoàn đúng số chậu kể cả khi vừa nhập thêm hàng', async () => {
+  const r = await request('orders', 'POST', { ...order, shippingFee: 20000 }, 201)
+  const start = await stockPair()
+  await move(r, 'Đã xác nhận')
+  const p = await request('products/1')
+  await request(products + 1, 'PUT', { ...p, stock: p.stock + 4 })
+  await move(r, 'Đã hủy')
+  assert.deepEqual(await stockPair(), [start[0] + 4, start[1]])
+  await move(r, 'Đã hủy', 409)
+})
+
+test('VC02 · đơn đã thu hoặc đang giao không thể hủy, doanh thu loại phí', async () => {
+  const r = await request(
+    'orders',
+    'POST',
+    { ...order, shippingFee: 20000, paymentMethod: 'BANK' },
+    201,
+  )
+  await move(r, 'Đã xác nhận')
+  await request(orders + r.id + '/payment', 'PATCH', { received: true })
+  await move(r, 'Đã hủy', 409)
+  await move(r, 'Đang giao hàng')
+  await move(r, 'Đã hủy', 409)
+  await move(r, 'Đã giao hàng')
+  const view = await request('orders/lookup', 'POST', { code: r.code })
+  assert.equal(view.total, view.subtotal + 20000)
+  const month = monthOf(view.delivered)
+  assert.equal(summarize([], [view], month).revenue, view.subtotal)
+  const legacy = { ...view, subtotal: undefined, shippingFee: undefined }
+  assert.equal(summarize([], [legacy], month).revenue, legacy.total)
+  await fee(0)
+  await request('admin/payment', 'PUT', { enabled: false })
+})
+
 test('DH04 · hai đơn cùng tranh tồn, thiếu một dòng không trừ dòng khác', async () => {
   const product = (id) => request('products/' + id)
   const a = await product(1),
