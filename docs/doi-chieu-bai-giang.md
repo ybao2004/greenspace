@@ -1,6 +1,6 @@
 # GreenSpace và bốn bài giảng · 25/12/2026
 
-GreenSpace đã có luồng đặt hàng chạy trên máy. Để đáp ứng toàn bộ bài tập tổng hợp ở trang 70 Chương 3, còn phải thử Atlas, triển khai trực tuyến và nộp các đường dẫn minh chứng. Số trang dưới đây tính theo bốn tệp PDF trong thư mục Web/Tai_lieu/Bai_giang. Các ví dụ về đặc sản được áp dụng cho cây cảnh mini.
+GreenSpace đã có luồng đặt hàng chạy trên máy. Để đáp ứng toàn bộ bài tập tổng hợp ở trang 70 Chương 3, còn phải thử Atlas, triển khai trực tuyến và nộp các đường dẫn minh chứng. Số trang dưới đây tính theo bốn tệp PDF trong Tai_lieu/Bai_giang thuộc tệp dự phòng Web_Luu_tru_GreenSpace_26_12_2026.zip. Các ví dụ về đặc sản được áp dụng cho cây cảnh mini.
 
 ## Bài tập tổng hợp cuối Chương 3
 

@@ -135,3 +135,10 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex sửa LH04 vì bài thử cũ luôn dùng JSON. Bổ sung kiểm tra dữ liệu trả về, mở lại kho sau khi trả lời và tra cứu sau đăng xuất. Cả MongoDB 8.0.12 trên máy và JSON đều đạt 18/18 nhóm. Dùng hai phiên Chrome riêng để kiểm tra tìm kiếm, lọc, mở lại, sửa phản hồi và tra cứu bằng mã ban đầu. Không phát hiện lỗi chức năng, không sửa mã chạy website.
 - Đã xóa các cơ sở dữ liệu thử và dừng máy chủ thử cổng 27193. Mã kiểm tra SHA-256 của tệp dữ liệu chính không đổi. Chưa thử Atlas hoặc T01.
 - Bản Word 47 trang đã cập nhật phần tóm tắt, Chương 3, Chương 4, kết quả, kết luận và hướng phát triển. Đã kiểm tra 74 mục chỉ trang. Giữ 7 sơ đồ và 20 ảnh giao diện, lưu ảnh minh chứng riêng.
+
+### 26/12/2026 · Dọn thư mục và kiểm tra gói nộp
+
+- Sinh viên yêu cầu chỉ giữ bản mới nhất của báo cáo, sơ đồ, ảnh và các tệp cần để nộp bài.
+- Codex đã đối chiếu 27 hình với tài liệu Word, kiểm tra thư mục 20 ảnh minh chứng và lưu tài liệu cũ trong Web_Luu_tru_GreenSpace_26_12_2026.zip bên cạnh Web. Các đường dẫn cũ trong nhật ký được giữ theo thời điểm thực hiện.
+- Đã loại 5 SVG, CSS và JavaScript của bản HTML ban đầu. Gói GreenSpace_Nop_bai.zip có 108 tệp, không kèm dữ liệu cục bộ, thư viện cài sẵn, lịch sử Git hay tài liệu nội bộ.
+- Đã giải nén riêng, cài thư viện từ bộ nhớ đệm npm, dựng giao diện, chạy 18/18 nhóm kiểm thử JSON và kiểm tra tải trang, ảnh, danh sách cây và thiết lập tài khoản. Kho dữ liệu chính không đổi. Cần điền thông tin cá nhân vào Word và thay bản trong ZIP trước khi nộp.

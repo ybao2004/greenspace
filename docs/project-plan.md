@@ -7,17 +7,9 @@
 | 25/12 · Xây dựng | Đã có mã khách hàng, API, đăng nhập, quản trị, thống kê và các commit cục bộ. Chạy `npm.cmd run dev` trong thư mục greenspace. |
 | 25/12 · Kiểm thử | Đã rà soát F01–F18 và A01–A18 qua trình duyệt và API. Đạt 13/13 nhóm tự động với JSON và 13/13 với MongoDB cục bộ. Xem [bảng kiểm](kiem-thu.md). |
 | 25/12 · Sửa và thử lại | Đã sửa lỗi xóa cây và danh mục, cập nhật giỏ khi thay đổi giá, báo lỗi tại ô nhập, phiên quản trị và bố cục. Đã thử kho trống, hết hàng, lỗi lưu và tính doanh thu 155.000 đ. Bản chính dùng JSON. |
-| 25/12 · Đề cương | Đã lập đề cương 4 chương trong `Web/Bao_cao/De_cuong_GreenSpace.docx` theo hai bài mẫu, bốn bài giảng và các chức năng đã kiểm tra. |
-| 25/12 · Sơ đồ | Đã lưu 7 sơ đồ ở `Web/Bao_cao/So_do_Chuong_3`, có tệp draw.io 7 trang, bản riêng từng hình, PNG và bảng chú thích. |
-| 25/12 · Ảnh Chương 4 | Đã chụp 15 ảnh cho Hình 4.1–4.8 và 19 ảnh bổ sung. Xem `Web/Bao_cao/Anh_Chuong_4/Danh_muc_anh.html`. |
-| 25/12 · Báo cáo | Bản chỉnh sửa ở `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_chinh.docx` gồm 56 trang, 4 chương, 7 sơ đồ, 34 ảnh giao diện và 2 phụ lục. Đã kiểm tra mục lục, danh mục và 11 nguồn kỹ thuật công khai trong Word. Sinh viên tự điền thông tin trên bìa. |
-| 25/12 · Đối chiếu bố cục | Đã xem ba mẫu và đề xuất giữ ba phần nghiên cứu độc lập trước Chương 1. Bản Word 56 trang chưa thay đổi. |
-| 25/12 · Chữ tiếng Việt và giao diện | Đã sửa dấu ở tiêu đề bằng phông Be Vietnam Pro có sẵn trong dự án. Kiểm tra 10 chiều rộng trình duyệt. Đã nhúng lại đủ ảnh vào `Web/Bao_cao/Tieu_luan_GreenSpace_Giao_dien_moi.docx`, giữ bố cục hiện tại. |
-| 25/12 · Chân trang và yêu cầu học phần | Đã thêm hướng dẫn đặt hàng, kiểm tra liên kết, nhúng lại ảnh vào `Web/Bao_cao/Tieu_luan_GreenSpace_Cua_hang.docx`. Xem [đối chiếu bốn bài giảng](doi-chieu-bai-giang.md). |
-| 25/12 · Cửa hàng và hộp thư | Giữ ảnh cây, bỏ thông tin cửa hàng giả, chỉnh giao diện khách và quản trị. Mở rộng F18 và thêm hộp thư quản trị với phản hồi tra cứu bằng mã riêng. Đã thử LH01–LH05, tổng 18/18 nhóm trên JSON. Đã lưu 40 ảnh. Cần đồng bộ sơ đồ, phụ lục và báo cáo ở buổi viết bài. |
-| 25/12 · Hoàn thiện tiểu luận | Đã cập nhật bảy sơ đồ tại `Web/Bao_cao/So_do_Chuong_3_Lien_he` và nhúng đủ 40 ảnh giao diện, 7 sơ đồ trong `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_thien.docx`. Word có 66 trang. Phần liên hệ ở mục 4.5 và Phụ lục A.7. Còn thông tin sinh viên do người học tự điền. |
-| 25/12 · Rà soát bản Word | Dùng Web/Bao_cao/Tieu_luan_GreenSpace_Ra_soat.docx, 55 trang. Đã đối chiếu nội dung với mã nguồn a7f3ee2, sửa sơ đồ 3.4 và 3.6, chụp lại hình 4.9 và kiểm tra 77 mục chỉ trang. Giữ 7 sơ đồ và 20 ảnh Chương 4 trong Word. Đã tách MC01–MC20 sang Web/Minh_chung/Anh_thuc_hien_GreenSpace. |
+| 25/12 · Giao diện, báo cáo và sơ đồ | Đã hoàn thành giao diện khách và quản trị, tích hợp hộp thư, sửa phông chữ, lập báo cáo và sơ đồ. Các phiên bản trước lưu trong ZIP dự phòng cạnh Web. Xem [đối chiếu yêu cầu](doi-chieu-bai-giang.md). |
 | 26/12 · Liên hệ và báo cáo | LH01–LH05 đạt trên cả hai kho. Tổng số nhóm đạt là 18/18 trên MongoDB cục bộ và 18/18 trên JSON. Đã thử gửi và tra cứu trên Chrome. Bản Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026.docx có 47 trang, kết thúc ở Tài liệu tham khảo. Bảng kiểm và ảnh minh chứng lưu riêng. |
+| 26/12 · Dọn thư mục | Dùng Web/GreenSpace_Nop_bai.zip cho bản chạy cục bộ. Trước khi nộp cần điền thông tin sinh viên và cập nhật tệp Word bên trong ZIP. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.

@@ -1,6 +1,6 @@
 # GreenSpace
 
-Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách chọn cây và đặt hàng COD. Một quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn và thống kê.
+Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách chọn cây và đặt hàng COD. Quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn hàng, xem thống kê và trả lời liên hệ.
 
 ## Chạy trên Windows
 
@@ -8,7 +8,7 @@ Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách
 2. Mở [Quản trị](http://127.0.0.1:3180/#/quan-tri) ở cuối trang. Lần đầu, đặt mật khẩu riêng từ 12 ký tự cho `admin`. Lần sau dùng mật khẩu đã tạo. Đăng xuất sau khi dùng. Tài khoản này chỉ dùng cho GreenSpace.
 3. Nhấn Ctrl + C trong cửa sổ máy chủ để dừng khi chạy từ Terminal. Mở lại bằng tệp lệnh khi cần. Mở trực tiếp index.html sẽ thiếu API.
 
-Nếu dùng VS Code, mở thư mục `greenspace`, chọn Terminal → New Terminal. Máy hiện dùng Node.js 24 và đã có thư viện. Với bản sao mới, chạy `npm.cmd ci` một lần.
+Nếu dùng VS Code, mở thư mục `greenspace`, chọn Terminal → New Terminal. Dùng Node.js 24. Lần chạy đầu cần kết nối mạng để cài thư viện. Nếu dùng Terminal, chạy `npm.cmd ci` một lần trước hai lệnh dưới đây.
 
 ```powershell
 npm.cmd test
@@ -28,7 +28,7 @@ Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng v�
 
 1. Mở [Liên hệ](http://127.0.0.1:3180/#/lien-he). Nhập họ tên, email và câu hỏi. Có thể bắt đầu từ trang chi tiết cây hoặc trang nhận đơn để điền trước tên cây hay mã đơn.
 2. Sau khi gửi, sao chép mã riêng. Mã gần nhất được giữ trong tab hiện tại. Ai có mã có thể đọc nội dung và câu trả lời. Xóa mã khỏi tab nếu dùng máy chung. Không chia sẻ mã trên mạng.
-3. Đăng nhập [Quản trị → Liên hệ](http://127.0.0.1:3180/#/quan-tri/lien-he). Dùng Làm mới nếu đang mở trang ở cửa sổ khác. Tìm theo tên, email, mã quản trị hoặc nội dung. Gửi phản hồi để chuyển sang Đã xử lý. Có thể đánh dấu riêng, mở lại và cập nhật phản hồi. Trang chỉ giữ câu trả lời mới nhất.
+3. Đăng nhập [Quản trị → Liên hệ](http://127.0.0.1:3180/#/quan-tri/lien-he). Dùng Làm mới nếu đang mở trang ở cửa sổ khác. Tìm theo tên, email, mã nội bộ của liên hệ hoặc nội dung. Gửi phản hồi để chuyển sang Đã xử lý. Có thể đánh dấu riêng, mở lại và cập nhật phản hồi. Trang chỉ giữ câu trả lời mới nhất.
 4. Khách mở [Tra cứu phản hồi](http://127.0.0.1:3180/#/tra-cuu) và dùng mã riêng. Phản hồi xuất hiện trên website. Không tự gửi email. Mã LH trong hộp thư quản trị không dùng để tra cứu.
 
 Máy chủ nhận POST /api/contacts, cho tra cứu bằng POST /api/contacts/lookup, trả hộp thư qua GET /api/admin/data và cập nhật qua PATCH /api/admin/contacts/:id. Mã tra cứu được tạo ngẫu nhiên, chỉ lưu bản băm ở máy chủ. Kho JSON cũ được mở nguyên trạng và thêm contacts khi ghi dữ liệu. Không đưa kho dữ liệu riêng lên Git.
@@ -52,5 +52,3 @@ Khi chưa cấu hình MongoDB, dữ liệu lưu trong `.local/store.json`, đư�
 Kiểm thử mặc định dùng thư mục JSON riêng. Để lặp lại kiểm thử MongoDB, cần có máy chủ MongoDB thử trên `127.0.0.1:27193`. Chạy `$env:GS_TEST_MONGO='1'` rồi `npm.cmd test` trong PowerShell. Bộ thử tạo cơ sở dữ liệu tên ngẫu nhiên và xóa cơ sở dữ liệu này khi kết thúc. Dùng `Remove-Item Env:GS_TEST_MONGO` để trở lại kiểm thử mặc định. Khi chọn MongoDB, LH04 dùng thêm một cơ sở dữ liệu thử riêng để kiểm tra kho cũ chưa có hộp thư. Bộ thử tự dọn cả hai cơ sở dữ liệu. Ngày 26/12/2026, cả JSON và MongoDB 8.0.12 cục bộ đều đạt 18/18 nhóm, gồm 5 nhóm liên hệ. Đã dừng máy chủ MongoDB thử. Xem [bảng kiểm](docs/kiem-thu.md).
 
 Khi cần thử Atlas, đặt `MONGODB_URI` và `MONGODB_DB_NAME` trong `.env` ở máy cá nhân và dùng cơ sở dữ liệu mới dành riêng cho bài tập. Chạy lại máy chủ và tạo tài khoản trên dữ liệu mới. Hai nơi lưu độc lập, không tự chuyển đơn cũ. Bản Atlas chưa kiểm thử. Việc đưa lên mạng cần cấu hình HTTPS, khóa `SESSION_SECRET`, phiên MongoDB và giao diện gọi API cùng nguồn. Chưa triển khai trực tuyến.
-
-[Phạm vi và kế hoạch](docs/project-plan.md) · [Bảng kiểm thử](docs/kiem-thu.md) · [Nhật ký AI](docs/nhat-ky.md) · [Nguồn hình minh họa](docs/hinh-anh.md)

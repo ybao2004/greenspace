@@ -1,8 +1,8 @@
 # Bảng kiểm thử GreenSpace
 
-[Trở về kế hoạch](project-plan.md) · [Mở nhật ký](nhat-ky.md)
+[Hướng dẫn chạy website](../README.md) · [Ảnh minh chứng](../../Minh_chung/Anh_thuc_hien_GreenSpace/Danh_muc_anh.html)
 
-Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật và T cho bản trực tuyến. Mỗi dòng nêu kết quả mong đợi. Dấu **—** nghĩa là chưa ghi kết quả. Khi thử, thay dấu này bằng ngày, kết quả thực tế và tên ảnh hoặc mã lỗi. Ghi cả lần thử lại nếu đã sửa lỗi.
+Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật và T cho bản trực tuyến. Mỗi dòng nêu kết quả mong đợi. LH01–LH05 là các nhóm thử liên hệ.
 
 **Ngày 25/12/2026** — Codex đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
