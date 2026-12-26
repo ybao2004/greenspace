@@ -507,6 +507,10 @@ nav {
 }
 .form-select {
   padding-right: 38px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
 }
 .form-control:focus,
 .form-select:focus {
@@ -794,13 +798,13 @@ nav {
   .hero {
     aspect-ratio: auto;
     min-height: 0;
-    padding: 24px 6% 41%;
+    padding: 24px 6% 38%;
     background-color: #faeacc;
     background-image:
-      linear-gradient(#faeacc 0%, #faeacc 51%, transparent 66%), url(/images/hero.jpg);
+      linear-gradient(#faeacc 0%, #faeacc 42%, transparent 58%), url(/images/hero.jpg);
     background-size:
       100% 100%,
-      148% auto;
+      142% auto;
     background-position: 100% 100%;
   }
   .hero h1 {
@@ -952,12 +956,12 @@ nav {
     max-width: 200px;
   }
   .hero {
-    padding-bottom: 52%;
+    padding-bottom: 46%;
     background-size:
       100% 100%,
-      155% auto;
+      152% auto;
     background-image:
-      linear-gradient(#faeacc 0%, #faeacc 56%, transparent 68%), url(/images/hero.jpg);
+      linear-gradient(#faeacc 0%, #faeacc 46%, transparent 60%), url(/images/hero.jpg);
   }
 }
 @media (min-width: 721px) and (max-width: 790px) {
@@ -1027,8 +1031,8 @@ button:disabled {
     font-size: 14px;
   }
   .filters .form-select {
-    padding-right: 25px;
-    background-position: right 6px center;
+    padding-right: 28px;
+    background-position: right 8px center;
   }
   .plant button {
     width: 38px;
@@ -1427,7 +1431,7 @@ button:disabled {
     max-width: 28ch;
   }
   .hero {
-    padding-bottom: 49%;
+    padding-bottom: 40%;
   }
   .plant button {
     background: white;
