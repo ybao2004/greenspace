@@ -1,6 +1,8 @@
-# GreenSpace và bốn bài giảng · 25/12/2026
+# GreenSpace và bốn bài giảng · Cập nhật tối 26/12/2026
 
-GreenSpace đã có luồng đặt hàng chạy trên máy. Để đáp ứng toàn bộ bài tập tổng hợp ở trang 70 Chương 3, còn phải thử Atlas, triển khai trực tuyến và nộp các đường dẫn minh chứng. Số trang dưới đây tính theo bốn tệp PDF trong Tai_lieu/Bai_giang thuộc tệp dự phòng Web_Luu_tru_GreenSpace_26_12_2026.zip. Các ví dụ về đặc sản được áp dụng cho cây cảnh mini.
+> **Cập nhật 26/12/2026 (`main`, `8318e43`):** Đã đẩy mã nguồn lên GitHub (`https://github.com/ybao2004/greenspace`), có **GitHub Actions CI tích xanh** (`.github/workflows/ci.yml`), đạt **30/30 bài kiểm thử tự động** (`W01–W03`: validation, tài khoản khách `#/tai-khoan` trả `409` khi trùng email & chống BOLA, CORS whitelist), bổ sung `@keyframes gsFadeUp`, tương thích **MongoDB Atlas 8.0.40** và diễn tập sao lưu/khôi phục SHA-256. Nhánh `tmdt` đã hợp nhất **PR #1** (`4cdce34`, 7 trang chính sách `#/chinh-sach/...`, `32/32` test) và chạy live tại `https://greenspace-1jeo.onrender.com/`. Các bảng bên dưới giữ nguyên bối cảnh rà soát ban đầu ngày 25/12/2026 để tiện đối chiếu tiến độ.
+
+GreenSpace đã có luồng đặt hàng chạy trên máy. Số trang dưới đây tính theo bốn tệp PDF bài giảng. Các ví dụ về đặc sản được áp dụng cho cây cảnh mini.
 
 ## Bài tập tổng hợp cuối Chương 3
 

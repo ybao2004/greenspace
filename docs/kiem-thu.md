@@ -4,6 +4,8 @@
 
 Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật và T cho bản trực tuyến. Mỗi dòng nêu kết quả mong đợi. LH01–LH05 là các nhóm thử liên hệ.
 
+**Cập nhật tối 26/12/2026 (`main`, commit `8318e43`):** Đã đẩy lên GitHub (`https://github.com/ybao2004/greenspace`), **GitHub Actions CI tích xanh** (`npm ci`, `npm test`, `npm run build` trên Node 22). Đạt **30/30 bài kiểm thử tự động** (bổ sung `W01`: validation họ tên ≥ 3 và địa chỉ ≥ 10 ký tự; `W02`: tài khoản khách `#/tai-khoan`, `409` trùng email, chống BOLA; `W03`: CORS whitelist). Đã sửa tương thích `listCollections` trên **MongoDB Atlas 8.0.40**, ẩn URI trong log lỗi khởi động, và diễn tập sao lưu/khôi phục `scripts/backup-restore-drill.js` (`ok: true`, `corruptionDetected: true`, `sha256Match: true`). Chưa có dữ liệu dùng thử người thật (`0/5`).
+
 **Ngày 25/12/2026** — Đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
 ## Kiểm thử quy cách cây, phí giao và hoàn kho · 26/12/2026

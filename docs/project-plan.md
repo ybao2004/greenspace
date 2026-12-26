@@ -1,19 +1,17 @@
 # Kế hoạch thực hiện GreenSpace
 
-**Cập nhật 26/12/2026 · Đã có bản chạy cục bộ.** Sinh viên thực hiện cá nhân và đã thống nhất đẩy nhanh phần lập trình. Lịch 18 buổi bên dưới là kế hoạch ban đầu, giữ lại để tra nội dung bài giảng.
+**Cập nhật tối 26/12/2026.** Sinh viên thực hiện cá nhân và đã đẩy mã nguồn lên GitHub (`https://github.com/ybao2004/greenspace`), CI tích xanh, nhánh `main` đạt `30/30` bài kiểm thử; nhánh `tmdt` (đã merge PR #1, `4cdce34`) đạt `32/32` và chạy live trên Render (`https://greenspace-1jeo.onrender.com/`). Lịch 18 buổi bên dưới là kế hoạch ban đầu, giữ lại để tra nội dung bài giảng.
 
 | Mốc | Tiến độ thực tế |
 |---|---|
 | 25/12 · Xây dựng | Đã có mã khách hàng, API, đăng nhập, quản trị, thống kê và các commit cục bộ. Chạy `npm.cmd run dev` trong thư mục greenspace. |
 | 25/12 · Kiểm thử | Đã rà soát F01–F18 và A01–A18 qua trình duyệt và API. Đạt 13/13 nhóm tự động với JSON và 13/13 với MongoDB cục bộ. Xem [bảng kiểm](kiem-thu.md). |
 | 25/12 · Sửa và thử lại | Đã sửa lỗi xóa cây và danh mục, cập nhật giỏ khi thay đổi giá, báo lỗi tại ô nhập, phiên quản trị và bố cục. Đã thử kho trống, hết hàng, lỗi lưu và tính doanh thu 155.000 đ. Bản chính dùng JSON. |
-| 25/12 · Giao diện, báo cáo và sơ đồ | Đã hoàn thành giao diện khách và quản trị, tích hợp hộp thư, sửa phông chữ, lập báo cáo và sơ đồ. Các phiên bản trước lưu trong ZIP dự phòng cạnh Web. Xem [đối chiếu yêu cầu](doi-chieu-bai-giang.md). |
-| 26/12 · Báo cáo | Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026.docx gồm 51 trang, 7 sơ đồ, 26 hình giao diện. Lưu riêng 20 ảnh minh chứng. |
-| 26/12 · Dọn thư mục | Dùng Web/GreenSpace_Nop_bai.zip cho bản chạy cục bộ. Trước khi nộp cần điền thông tin sinh viên và cập nhật tệp Word bên trong ZIP. |
-| 26/12 · Bảo vệ | PowerPoint có 18 slide và ghi chú. Điền thông tin sinh viên trên bìa trước khi nộp. |
-| 26/12 · Ôn hỏi đáp | Web/On_tap_bao_ve_GreenSpace.html có 18 câu hỏi và 54 liên kết mã nguồn, nằm ngoài ZIP. |
-| 26/12 · Đơn hàng | Đã thêm chuyển khoản thủ công, tra cứu đơn bằng mã riêng, báo đơn mới, gọi khách, trừ tồn lúc xác nhận. JSON và MongoDB đạt 22/22 nhóm. Đã thử giao diện với Chrome. |
-| Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
+| 25/12 · Giao diện, báo cáo và sơ đồ | Đã hoàn thành giao diện khách và quản trị, tích hợp hộp thư, sửa phông chữ, lập báo cáo và sơ đồ. Xem [đối chiếu yêu cầu](doi-chieu-bai-giang.md). |
+| 26/12 · Đơn hàng & quy cách | Đã thêm chuyển khoản thủ công, tra cứu đơn bằng mã riêng, báo đơn mới, gọi khách, trừ tồn lúc xác nhận, quy cách cây và phí giao. Đạt 27/27 nhóm trên JSON và MongoDB cục bộ. |
+| 26/12 · Hoàn thiện `webNC` (`main`) | Bổ sung tài khoản khách (`#/tai-khoan`, `409`, chống BOLA), đồng bộ validation client/server (`W01`), `@keyframes gsFadeUp`, CORS whitelist (`W03`), cấu hình deploy, `backup-restore-drill.js`, tương thích MongoDB Atlas 8.0.40 và GitHub Actions CI xanh (**30/30 bài đạt**). |
+| 26/12 · Báo cáo | `webNC/Tieu_luan_GreenSpace_26_12_2026.docx/.pdf` (46 trang) và `TMDT/Tieu_luan_GreenSpace_TMDT.docx/.pdf` (73 trang). Slide `.pptx` cũ đã gỡ để làm lại khi cần. |
+| 26/12 · Triển khai & PR | Nhánh `tmdt` đã hợp nhất **PR #1** (`feat/chinh-sach-7-trang` → `4cdce34`, 7 trang chính sách + 2 bản vá CSS, **32/32 bài đạt**) và đang chạy live tại `https://greenspace-1jeo.onrender.com/`. Còn thiếu: dữ liệu dùng thử người thật (`0/5`), khảo sát (`0/31`) và tách dịch vụ Render riêng cho nhánh `main` nếu cần. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.
 
