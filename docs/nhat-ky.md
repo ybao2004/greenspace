@@ -142,3 +142,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex đã đối chiếu 27 hình với tài liệu Word, kiểm tra thư mục 20 ảnh minh chứng và lưu tài liệu cũ trong Web_Luu_tru_GreenSpace_26_12_2026.zip bên cạnh Web. Các đường dẫn cũ trong nhật ký được giữ theo thời điểm thực hiện.
 - Đã loại 5 SVG, CSS và JavaScript của bản HTML ban đầu. Gói GreenSpace_Nop_bai.zip có 108 tệp, không kèm dữ liệu cục bộ, thư viện cài sẵn, lịch sử Git hay tài liệu nội bộ.
 - Đã giải nén riêng, cài thư viện từ bộ nhớ đệm npm, dựng giao diện, chạy 18/18 nhóm kiểm thử JSON và kiểm tra tải trang, ảnh, danh sách cây và thiết lập tài khoản. Kho dữ liệu chính không đổi. Cần điền thông tin cá nhân vào Word và thay bản trong ZIP trước khi nộp.
+
+### 26/12/2026 · Chuẩn bị thuyết trình bảo vệ
+
+- Sinh viên yêu cầu soạn PowerPoint dựa trên báo cáo 47 trang, giữ các yêu cầu về hình ảnh và thông tin bìa.
+- Codex biên soạn 15 slide kèm lời thuyết trình. Bài nói dùng đơn 155.000 đ và liên hệ về cây để bàn, có 3 sơ đồ từ Chương 3, các ảnh giao diện từ Chương 4 và kết quả kiểm thử cục bộ. Đã kiểm tra bản trình chiếu trong PowerPoint.
+- Đã thêm Web/Bao_cao/Bao_ve_GreenSpace.pptx vào ZIP. Gói nộp có 109 tệp. Giữ nguyên bản Word và mã nguồn. Thông tin cá nhân còn trống để sinh viên tự điền.
