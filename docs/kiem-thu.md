@@ -4,6 +4,8 @@
 
 Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật và T cho bản trực tuyến. Mỗi dòng nêu kết quả mong đợi. LH01–LH05 là các nhóm thử liên hệ.
 
+**Cập nhật tối 26/12/2026 (`tmdt`, commit `4cdce34` — sau khi merge PR #1):** Đã đẩy lên GitHub (`https://github.com/ybao2004/greenspace`), hợp nhất **PR #1** (`feat/chinh-sach-7-trang` → `tmdt`, 7 trang chính sách riêng `#/chinh-sach/...` + bản vá CSS `.form-select` & hero hẹp), **GitHub Actions CI tích xanh** (`run #8`, `24s`). Đạt **32/32 bài kiểm thử tự động** (`10` kịch bản nghiệm thu TMĐT: 3 vai trò, coupon, sandbox HMAC/idempotency/timeout, mock 3PL 4 mã lỗi, 8 KPI thật; `W01–W03`; `POL01`). Đã kiểm chứng trực tiếp **Render Live** (`https://greenspace-1jeo.onrender.com/`) kết nối **MongoDB Atlas 8.0.40**: `0` console error, `0` lỗi mạng `4xx/5xx`, cả 7 trang chính sách hoạt động. Diễn tập `scripts/backup-restore-drill.js` đạt `ok: true`, `corruptionDetected: true`, `sha256Match: true`. Còn thiếu: khảo sát thật (`0/31`), dùng thử thật (`0/5`), merchant key VNPay/MoMo/PayOS và hợp đồng 3PL thật.
+
 **Ngày 25/12/2026** — Đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
 ## Kiểm thử bổ sung cho môn Thương mại điện tử · 26/12/2026

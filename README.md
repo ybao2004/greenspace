@@ -50,19 +50,21 @@ Máy chủ nhận POST /api/contacts, cho tra cứu bằng POST /api/contacts/lo
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `src/main.jsx`, `src/catalog.jsx`, `src/cart.jsx` | React, điều hướng, tìm và lọc, chi tiết, giỏ và đơn hàng. |
+| `src/main.jsx`, `src/catalog.jsx`, `src/cart.jsx`, `src/accounts.jsx` | React, điều hướng, tìm và lọc, chi tiết, giỏ, đặt hàng và tài khoản khách (`#/tai-khoan`). |
+| `src/policies.jsx` | 7 trang chính sách riêng (`#/chinh-sach/...`) theo quy trình bán hàng & bảo vệ người tiêu dùng. |
 | `src/orders.jsx` | Cấu hình nhận tiền, phương thức trả tiền, biên nhận và tra cứu đơn. |
 | `src/contact.jsx` | Biểu mẫu, tra cứu phản hồi và hộp thư quản trị. |
-| `src/admin.jsx`, `src/stats.jsx`, `src/summary.mjs` | Quản trị và thống kê. |
-| `src/api.mjs`, `src/common.jsx`, `src/style.css` | Gửi yêu cầu API, thành phần dùng chung, Bootstrap, Flexbox, Grid và bố cục màn hình nhỏ. |
-| `server/index.js`, `server/app.js` | Máy chủ Express, tính giá, kiểm tra dữ liệu và xử lý đơn. |
+| `src/admin.jsx`, `src/stats.jsx`, `src/summary.mjs` | Quản trị 3 vai trò (`customer`/`staff`/`admin`), coupon, vận đơn 3PL và thống kê 8 KPI thật. |
+| `src/api.mjs`, `src/common.jsx`, `src/style.css` | Gửi yêu cầu API (hỗ trợ `VITE_API_URL`), thành phần dùng chung, Bootstrap, Flexbox, Grid, `@keyframes` và bố cục đa thiết bị. |
+| `server/index.js`, `server/app.js`, `server/tmdt.js` | Máy chủ Express, CORS whitelist, tài khoản khách, coupon, sandbox thanh toán HMAC-SHA256/idempotency/timeout, mock API 3PL và tính 8 KPI. |
 | `server/auth.js` | Phiên đăng nhập 30 phút không hoạt động, Argon2id, kiểm tra quyền và CSRF. |
-| `server/store.js` | Đọc và ghi dữ liệu cục bộ hoặc MongoDB. |
+| `server/store.js` | Đọc và ghi dữ liệu cục bộ hoặc MongoDB Atlas 8.0.40. |
 | `data/products.json`, `public/images` | 10 cây khởi tạo và ảnh cây. |
-| `docs/kiem-tra.js`, `tests/shop.test.js` | Kiểm tra dữ liệu và chạy API với thư mục thử độc lập. |
+| `scripts/backup-restore-drill.js` | Diễn tập sao lưu và khôi phục kèm kiểm tra SHA-256. |
+| `docs/kiem-tra.js`, `tests/*.test.js` | Kiểm tra dữ liệu và 32 bài kiểm thử tự động (JSON / MongoDB). |
 
 Khi chưa cấu hình MongoDB, dữ liệu lưu trong `.local/store.json`, được tạo một lần từ tệp mẫu. Thay đổi tệp mẫu không sửa đơn hoặc sản phẩm đã lưu. Sao lưu thư mục này khi máy chủ đã dừng. Không chia sẻ dữ liệu hoặc đưa lên Git. Giỏ hàng lưu ở trình duyệt. Phiên đăng nhập cục bộ kết thúc khi máy chủ khởi động lại.
 
-Kiểm thử mặc định dùng thư mục JSON riêng. Để lặp lại kiểm thử MongoDB, cần có máy chủ MongoDB thử trên `127.0.0.1:27193`. Chạy `$env:GS_TEST_MONGO='1'` rồi `npm.cmd test` trong PowerShell. Bộ thử tạo cơ sở dữ liệu tên ngẫu nhiên và xóa cơ sở dữ liệu này khi kết thúc. Dùng `Remove-Item Env:GS_TEST_MONGO` để trở lại kiểm thử mặc định. Khi chọn MongoDB, LH04 dùng thêm một cơ sở dữ liệu thử riêng để kiểm tra kho cũ chưa có hộp thư. Bộ thử tự dọn cả hai cơ sở dữ liệu. Ngày 26/12/2026, cả JSON và MongoDB 8.0.12 cục bộ đều đạt 27/27 nhóm, gồm 5 nhóm liên hệ. Xem [nhật ký kiểm thử](../Minh_chung/Kiem_thu_27_nhom/). Đã dừng máy chủ MongoDB thử. Xem [bảng kiểm](docs/kiem-thu.md).
+Kiểm thử mặc định dùng thư mục JSON riêng (`npm.cmd test`, **32/32 bài đạt** trên nhánh `tmdt`, gồm 10 kịch bản nghiệm thu TMĐT, `W01–W03` và `POL01`). Quy trình **GitHub Actions CI** (`.github/workflows/ci.yml`) tự chạy `npm ci`, `npm test` và `npm run build` trên Node 22. Có thể diễn tập sao lưu/khôi phục bằng `node scripts/backup-restore-drill.js` (`ok: true`, `corruptionDetected: true`, `sha256Match: true`). Để lặp lại kiểm thử MongoDB cục bộ, cần máy chủ MongoDB thử trên `127.0.0.1:27193`, đặt `$env:GS_TEST_MONGO='1'` rồi chạy `npm.cmd test`. Xem [bảng kiểm](docs/kiem-thu.md).
 
-Khi cần thử Atlas, đặt `MONGODB_URI` và `MONGODB_DB_NAME` trong `.env` ở máy cá nhân và dùng cơ sở dữ liệu mới dành riêng cho bài tập. Chạy lại máy chủ và tạo tài khoản trên dữ liệu mới. Hai nơi lưu độc lập, không tự chuyển đơn cũ. Bản Atlas chưa kiểm thử. Việc đưa lên mạng cần cấu hình HTTPS, khóa `SESSION_SECRET`, phiên MongoDB và giao diện gọi API cùng nguồn. Chưa triển khai trực tuyến.
+Kho mã nguồn: `https://github.com/ybao2004/greenspace` (nhánh `tmdt`, cổng cục bộ `3181`, cookie `gs.tmdt.sid`). Bản thử nghiệm **Render Live** (kết nối **MongoDB Atlas 8.0.40**): `https://greenspace-1jeo.onrender.com/` — đã hợp nhất **PR #1** (`feat/chinh-sach-7-trang` → `4cdce34`, 7 trang chính sách riêng `#/chinh-sach/...`). Lưu ý trung thực: thanh toán điện tử hiện là sandbox mô phỏng HMAC-SHA256 cục bộ, vận chuyển là mock API 3PL (`GS3PL-...`), chưa nối đối tác merchant/3PL thật và chưa có dữ liệu khảo sát/dùng thử người thật. Cấu hình mẫu nằm trong `.env.example`, triển khai xem `Dockerfile` và `render.yaml`. Không đưa `.env` hoặc thông tin bí mật lên Git.
