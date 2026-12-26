@@ -1,6 +1,6 @@
 # GreenSpace
 
-Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách chọn cây và đặt hàng COD. Quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn hàng, xem thống kê và trả lời liên hệ.
+Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách chọn cây, đặt hàng COD hoặc chuyển khoản và xem lại đơn bằng mã riêng. Quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn hàng, xem thống kê và trả lời liên hệ.
 
 ## Chạy trên Windows
 
@@ -19,10 +19,17 @@ Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng v�
 
 ## Thử quy trình bán hàng
 
-- Thêm hai Sen đá và một Trầu bà. Theo giá ban đầu, tổng là 155.000 đ. Dùng thông tin giả, nhập số di động Việt Nam 10 chữ số và địa chỉ mẫu. Ghi lại mã đơn.
-- Vào Quản trị → Đơn hàng → Xem đơn. Xác nhận, chuyển sang đang giao, rồi đã giao. Chỉ đơn đã giao được cộng vào thống kê theo tháng giao tại Việt Nam. Có thể hủy đơn đang chờ.
-- Số tồn cập nhật thủ công ở Sản phẩm → Sửa. Bản này kiểm tra số còn khi đặt và xác nhận, chưa giữ hàng tự động cho các đơn đồng thời. Dùng nút Làm mới khi có đơn mới từ cửa sổ khác.
-- Cửa hàng dùng bộ ảnh và danh sách cây của dự án. Không hiển thị địa chỉ hay email cửa hàng chưa được xác nhận. Website ghi nhận đơn COD, không tự điều phối giao hàng hoặc thu tiền.
+1. Mở cửa hàng và trang quản trị trong hai phiên trình duyệt dùng chung một kho thử. Chọn hai Sen đá và một Trầu bà. Theo giá khởi tạo, tổng là 155.000 đ. Giỏ nằm trong trình duyệt. Sau khi gửi đơn, lưu mã riêng để [tra cứu đơn](http://127.0.0.1:3180/#/tra-don). Mã GS- chỉ dùng để nhận diện đơn.
+2. Trang quản trị đang mở kiểm tra đơn mới mỗi 5 giây. Chọn Xem danh sách → Xem đơn. Nút Gọi khách mở ứng dụng gọi điện nếu thiết bị hỗ trợ. Không có thông báo đẩy khi đóng trang.
+3. Xác nhận đơn để trừ kho. Nếu thiếu bất kỳ cây nào, đơn vẫn chờ và các cây khác giữ nguyên tồn. Đơn chờ chưa giữ hàng. Chỉ hủy khi còn chờ và chưa ghi nhận tiền.
+4. Chuyển đơn đã xác nhận sang Đang giao hàng rồi Đã giao hàng. Thống kê tính theo tháng giao thành công ở Việt Nam. Khách vào Tra cứu đơn và cập nhật trạng thái.
+
+## Cấu hình chuyển khoản
+
+1. Mở [Quản trị → Nhận tiền](http://127.0.0.1:3180/#/quan-tri/nhan-tien). Điền tên ngân hàng, số tài khoản, tên chủ tài khoản và điện thoại cửa hàng. Để nhận ảnh, thêm đường dẫn Zalo dạng `https://zalo.me/…`. Kiểm tra thông tin, chọn Cho phép khách chuyển khoản và lưu. Chỉ dùng thông tin được phép công khai. Không nhập mật khẩu hoặc mã OTP.
+2. Khách mở lại giỏ, chọn chuyển khoản rồi đặt đơn. Trang kết quả hiển thị tài khoản, số tiền và mã GS- cần ghi khi chuyển. Khách chờ cửa hàng xác nhận còn hàng, chuyển tiền bên ngoài website rồi gọi hoặc mở Zalo để tự gửi ảnh. Không gửi mã tra cứu riêng.
+3. Người bán kiểm tra tiền đã vào tài khoản, so khớp số tiền và mã đơn, chọn Xác nhận đã nhận tiền trong chi tiết đơn. Chỉ khi đó mới được chuyển đơn đã xác nhận sang Đang giao hàng. Ảnh chụp chỉ hỗ trợ tìm giao dịch.
+4. Thay đổi hoặc tắt cấu hình chỉ áp dụng với đơn mới. COD luôn có sẵn. Đơn cũ chưa có mã tra cứu phải nhờ cửa hàng kiểm tra. Website chưa tự đối soát ngân hàng, giữ chỗ khi đặt hay hoàn tiền. Chạy một tiến trình máy chủ cho mỗi kho.
 
 ## Gửi và xử lý liên hệ
 
@@ -38,13 +45,14 @@ Máy chủ nhận POST /api/contacts, cho tra cứu bằng POST /api/contacts/lo
 | Đường dẫn | Nội dung |
 |---|---|
 | `src/main.jsx`, `src/catalog.jsx`, `src/cart.jsx` | React, điều hướng, tìm và lọc, chi tiết, giỏ và đơn hàng. |
+| `src/orders.jsx` | Cấu hình nhận tiền, phương thức trả tiền, biên nhận và tra cứu đơn. |
 | `src/contact.jsx` | Biểu mẫu, tra cứu phản hồi và hộp thư quản trị. |
 | `src/admin.jsx`, `src/stats.jsx`, `src/summary.mjs` | Quản trị và thống kê. |
 | `src/api.mjs`, `src/common.jsx`, `src/style.css` | Gửi yêu cầu API, thành phần dùng chung, Bootstrap, Flexbox, Grid và bố cục màn hình nhỏ. |
 | `server/index.js`, `server/app.js` | Máy chủ Express, tính giá, kiểm tra dữ liệu và xử lý đơn. |
 | `server/auth.js` | Phiên đăng nhập 30 phút không hoạt động, Argon2id, kiểm tra quyền và CSRF. |
 | `server/store.js` | Đọc và ghi dữ liệu cục bộ hoặc MongoDB. |
-| `data/products.json`, `public/images` | 10 cây khởi tạo và hình minh họa. |
+| `data/products.json`, `public/images` | 10 cây khởi tạo và ảnh cây. |
 | `docs/kiem-tra.js`, `tests/shop.test.js` | Kiểm tra dữ liệu và chạy API với thư mục thử độc lập. |
 
 Khi chưa cấu hình MongoDB, dữ liệu lưu trong `.local/store.json`, được tạo một lần từ tệp mẫu. Thay đổi tệp mẫu không sửa đơn hoặc sản phẩm đã lưu. Sao lưu thư mục này khi máy chủ đã dừng. Không chia sẻ dữ liệu hoặc đưa lên Git. Giỏ hàng lưu ở trình duyệt. Phiên đăng nhập cục bộ kết thúc khi máy chủ khởi động lại.

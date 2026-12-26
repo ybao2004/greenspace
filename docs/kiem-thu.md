@@ -4,11 +4,11 @@
 
 Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật và T cho bản trực tuyến. Mỗi dòng nêu kết quả mong đợi. LH01–LH05 là các nhóm thử liên hệ.
 
-**Ngày 25/12/2026** — Codex đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
+**Ngày 25/12/2026** — Đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
 ## Kiểm thử liên hệ ngày 25 và 26/12/2026
 
-Ngày 26/12, cả JSON và MongoDB 8.0.12 trên máy đều đạt 18/18 nhóm, không bỏ qua nhóm nào. Kết quả gồm năm nhóm LH01–LH05. Bộ thử chạy bằng Node.js 24.20.0 với dữ liệu tách riêng. Lưu kết quả trong Web/Minh_chung/2026-12-26-mongodb.txt và Web/Minh_chung/2026-12-26-json.txt.
+Ngày 26/12, cả JSON và MongoDB 8.0.12 trên máy đều đạt 22/22 nhóm, không bỏ qua nhóm nào. Trong đó có LH01–LH05 và DH01–DH04. Bộ thử chạy bằng Node.js 24.20.0 với dữ liệu tách riêng. Lưu kết quả trong Web/Minh_chung/2026-12-26-mongodb.txt và Web/Minh_chung/2026-12-26-json.txt.
 
 Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình duyệt riêng. Khách gửi từ khung 390 px. Quản trị viên tìm theo từ khóa “ban hoc”, lọc Chờ xử lý, trả lời, mở lại và sửa phản hồi. Sau khi tải lại, lọc Đã xử lý rồi đăng xuất, khách dùng mã ban đầu xem được nội dung mới. Kết nối lại vẫn có đúng một liên hệ. Xem Web/Minh_chung/2026-12-26-lien-he-chrome.txt.
 
@@ -21,6 +21,17 @@ Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình 
 | LH05 | Mô phỏng lỗi ghi và gửi quá 10 yêu cầu trong một phút từ một địa chỉ. | Không báo thành công khi lưu lỗi. Trả mã 429 khi vượt giới hạn. |
 
 Đã kiểm tra Chrome ở 320, 390, 600, 721, 768, 941, 980, 1101 và 1280 px. Không tràn ngang trên 20 màn hình và trạng thái đã đo. Xem Web/Minh_chung/Anh_thuc_hien_GreenSpace/Danh_muc_anh.html.
+
+## Kiểm thử đơn hàng ngày 26/12/2026
+
+| Mã | Thao tác | Kết quả với JSON và MongoDB |
+|---|---|---|
+| DH01 | Đặt đơn COD, thử mã đúng, sai và mã GS-. | Chỉ mã riêng hợp lệ đọc được đơn. Kết quả ẩn thông tin giao hàng và bản băm. |
+| DH02 | Thử cấu hình thiếu dữ liệu, sai quyền và hợp lệ. Kiểm tra thông báo, đổi cấu hình sau khi đặt. | Cấu hình hợp lệ mới cho chọn chuyển khoản. Số đơn tăng. Đơn cũ giữ thông tin lúc đặt. |
+| DH03 | Thử giao đơn chưa nhận tiền, xác nhận khoản thu và thử xác nhận lại. | Chặn giao sớm và ghi nhận trùng. Tra cứu sau đối soát thấy đã nhận tiền. |
+| DH04 | Xác nhận hai đơn cùng mua số chậu cuối. | Chỉ một đơn thành công. Đơn thiếu hàng không trừ những cây khác. |
+
+Trên Chrome, hai phiên riêng dùng chung một cơ sở dữ liệu MongoDB thử. Quản trị nhận thông báo khi có đơn. Khách tra cứu được đơn đã giao và kết quả nhận tiền của đơn chuyển khoản 45.000 đ. Kiểm tra đích liên kết gọi và Zalo, không gọi, gửi tin hoặc chuyển tiền thật. Có 118 lượt kiểm tra ảnh và chiều rộng trang trong khoảng 320–1280 px. Xem [kết quả](../../Minh_chung/2026-12-26-lien-he-chrome.txt).
 
 ## Dữ liệu để đối chiếu
 
@@ -45,7 +56,7 @@ Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình 
 | F11 | 7 | Thêm Sen đá hai lần, giỏ có 2 chậu Sen đá. | Thêm Sen đá hai lần được 2 chậu. |
 | F12 | 7 | Tăng, giảm, xóa cây. Không nhận số âm, số lẻ hoặc vượt tồn. Xóa hết thấy giỏ trống. | Giảm số lượng và xóa hết thấy giỏ trống. Máy chủ từ chối số lẻ, âm và vượt tồn. |
 | F13 | 7 | Tạo giỏ đơn 1 được 155.000 đ. Bớt một Sen đá còn 110.000 đ. | 155.000 đ, sau khi bớt còn 110.000 đ. |
-| F14 | 7 | Khách chưa đăng nhập nhập tên, điện thoại, địa chỉ, tùy chọn ghi chú và xem số tiền COD. | Đã đặt thử bằng thông tin giả khi chưa đăng nhập. |
+| F14 | 7 | Khách chưa đăng nhập nhập tên, điện thoại, địa chỉ, tùy chọn ghi chú và chọn cách thanh toán. | Đã đặt thử bằng thông tin giả khi chưa đăng nhập. |
 | F15 | 7 | Thử tên trống, điện thoại sai, thiếu địa chỉ và giỏ rỗng. Báo lỗi đúng vị trí, giữ các trường hợp lệ. | Biểu mẫu báo tại 3 ô sai, đưa con trỏ vào ô đầu, giữ thông tin đã nhập. Giỏ trống không có nút gửi. |
 | F16 | 9 | Đặt đơn hợp lệ nhận mã trùng bản ghi. Khi máy chủ báo lỗi, giỏ còn nguyên và trang cho phép thử lại. | Giả lập lỗi lưu đơn. Giỏ và thông tin còn nguyên. Gửi lại tạo đúng một đơn GS-AC693A7713BF, khớp quản trị. |
 | F17 | 3 | Từ menu mở trang giới thiệu GreenSpace rồi quay lại danh sách cây. | Mở được từ menu 320 px. |
@@ -80,7 +91,7 @@ Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình 
 |---|---|---|---|
 | B01 | 8 | API danh sách lấy cây từ MongoDB và bỏ cây ẩn. Thử dữ liệu rỗng và lỗi kết nối, giao diện báo đúng tình huống. | JSON và MongoDB trên máy đều trả đủ 10 cây ban đầu. Đã giả lập lỗi đọc, dữ liệu rỗng rồi thử lại thành công. Chưa dùng Atlas. |
 | B02 | 8 | API chi tiết trả đúng cây theo mã. Mã hợp lệ nhưng không tồn tại hoặc cây bị ẩn trả 404. | Đúng giá Sen đá, mã lạ và cây ẩn trả 404. |
-| B03 | 9 | API nhận thông tin người nhận và từng mã cây kèm số lượng. Đơn hợp lệ nhận mã đơn mới. | Tạo đơn trả mã và tổng tiền. |
+| B03 | 9 | API nhận thông tin người nhận và từng mã cây kèm số lượng. Đơn hợp lệ nhận mã đơn và mã tra cứu riêng. | Tạo đơn trả mã và tổng tiền. |
 | B04 | 9 | Máy chủ tự tính giá. Thử tổng tiền sai, thiếu địa chỉ, mã lạ, cây ẩn, hết hàng, số lượng âm hoặc vượt tồn. Không lưu sai giá hay đơn không hợp lệ. | Đã thử mã, số lượng, giá và thông tin sai, kể cả cây hết hàng. |
 | B05 | 9 | Mỗi lần đặt thành công tạo một bản ghi chờ xác nhận, có thời điểm đặt, đơn giá, số lượng và tổng đúng sau khi tải lại. | Mở lại cả hai kho thử, đúng mã và trạng thái chờ. Đơn trên giao diện khớp số tiền và mã ở quản trị. |
 | B06 | 9 | Thử lỗi ghi trong môi trường thử nghiệm. Máy chủ trả lỗi dễ hiểu, không lộ thông tin kết nối, giao diện không báo thành công. | Giả lập lỗi ghi, API trả 500 và không tạo đơn. Trình duyệt cho thử lại, giữ giỏ và thông tin khách. |

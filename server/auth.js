@@ -98,7 +98,8 @@ function security(app, db, options) {
   )
   app.use('/api/admin', (req, res, next) => {
     if (!req.session.admin) return res.status(401).json({ error: 'Vui lòng đăng nhập quản trị.' })
-    req.session.adminUntil = Date.now() + idleMs
+    // Kiểm tra đơn mới chạy nền, không được kéo dài quyền quản trị.
+    if (req.path !== '/order-alerts') req.session.adminUntil = Date.now() + idleMs
     next()
   })
 }

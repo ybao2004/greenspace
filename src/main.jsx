@@ -5,7 +5,8 @@ import './fonts.css'
 import './style.css'
 import { Brand, Icon, api, ErrorBox } from './common'
 import { Home, Detail, Catalog, Suggest } from './catalog'
-import { Cart, Success } from './cart'
+import { Cart } from './cart'
+import { TrackOrder, Success, lastCode } from './orders'
 import { Contact } from './contact'
 import Admin from './admin'
 
@@ -15,6 +16,7 @@ const pages = {
   'vi-tri': 'Chọn theo vị trí',
   'gioi-thieu': 'Giới thiệu',
   'lien-he': 'Liên hệ',
+  'tra-don': 'Tra cứu đơn',
 }
 const titles = {
   ...pages,
@@ -33,7 +35,7 @@ const descriptions = {
   'gioi-thieu': 'Tìm hiểu cách GreenSpace giới thiệu cây mini và hướng dẫn chăm sóc từng loại.',
   'lien-he': 'Gửi câu hỏi về chọn cây, chăm sóc hoặc đơn hàng cho GreenSpace.',
   'tra-cuu': 'Dùng mã liên hệ riêng để xem trả lời từ GreenSpace.',
-  'huong-dan': 'Các bước chọn cây, kiểm tra giỏ hàng và đặt hàng thanh toán khi nhận.',
+  'huong-dan': 'Cách đặt hàng, thanh toán và tra cứu đơn hàng.',
 }
 
 function read(key, fallback) {
@@ -67,7 +69,7 @@ function Footer() {
             <h2>Mua hàng</h2>
             <a href="#/huong-dan">Hướng dẫn đặt hàng</a>
             <a href="#/gio-hang">Giỏ hàng</a>
-            <span>Thanh toán khi nhận hàng</span>
+            <a href="#/tra-don">Tra cứu đơn hàng</a>
           </nav>
           <nav className="footer-store" aria-label="Chăm sóc khách hàng">
             <h2>Hỗ trợ</h2>
@@ -130,11 +132,15 @@ function Guide() {
     ],
     [
       'Nhập thông tin nhận hàng',
-      'Điền họ tên, số điện thoại và địa chỉ giao hàng. Nhấn Đặt hàng để gửi đơn cho cửa hàng.',
+      'Điền họ tên, số điện thoại và địa chỉ. Chọn thanh toán khi nhận hàng hoặc chuyển khoản nếu cửa hàng đã bật. Nhấn Đặt hàng.',
     ],
     [
       'Lưu mã đơn',
-      'Khi thấy thông báo đã nhận đơn, lưu mã để liên hệ khi cần. Đơn chờ cửa hàng xác nhận. Bạn thanh toán khi nhận hàng (COD).',
+      'Giữ mã đơn GS- để liên hệ. Sao chép và giữ kín mã tra cứu riêng để theo dõi trạng thái tại mục Tra cứu đơn.',
+    ],
+    [
+      'Thanh toán',
+      'Với COD, thanh toán khi nhận hàng. Nếu chuyển khoản, chờ xác nhận còn hàng, chuyển đúng số tiền với nội dung là mã đơn. Sau đó gọi cửa hàng hoặc gửi ảnh giao dịch qua Zalo nếu có liên kết.',
     ],
   ]
   return (
@@ -195,7 +201,14 @@ function App() {
         rows.findIndex((item) => item?.id === row.id) === index,
     )
   })
-  const [order, setOrder] = useState(() => read('gs-receipt', null))
+  const [secret, setSecret] = useState(lastCode)
+  const [order, setOrder] = useState(() => {
+    try {
+      const tab = sessionStorage.getItem('gs-order-receipt')
+      if (tab && secret) return JSON.parse(tab)
+    } catch {}
+    return read('gs-receipt', null)
+  })
   const count = cart.reduce((n, item) => n + item.qty, 0)
   useEffect(() => {
     function navigate() {
@@ -220,7 +233,7 @@ function App() {
   }, [page, id, data])
   useEffect(() => {
     if (
-      ['quan-tri', 'tra-cuu', 'huong-dan', 'gioi-thieu'].includes(page) ||
+      ['quan-tri', 'tra-don', 'thanh-cong', 'tra-cuu', 'huong-dan', 'gioi-thieu'].includes(page) ||
       (page === 'lien-he' && !Number(id))
     )
       return
@@ -259,7 +272,19 @@ function App() {
     change(p.id, qty)
     say({ text: 'Đã thêm ' + p.name })
   }
-  function complete(receipt) {
+  function clearCode() {
+    setSecret('')
+    try {
+      sessionStorage.removeItem('gs-order-key')
+    } catch {}
+  }
+  function complete({ id, total, code }) {
+    const receipt = { id, total }
+    setSecret(code)
+    try {
+      sessionStorage.setItem('gs-order-receipt', JSON.stringify(receipt))
+      sessionStorage.setItem('gs-order-key', code)
+    } catch {}
     save('gs-receipt', receipt)
     setOrder(receipt)
     setCart([])
@@ -267,7 +292,13 @@ function App() {
   }
   if (page === 'quan-tri') return <Admin tab={id || 'tong-quan'} />
   function content() {
-    if (page === 'thanh-cong' && order) return <Success order={order} />
+    if (page === 'tra-don') return <TrackOrder current={secret} clear={clearCode} />
+    if (page === 'thanh-cong')
+      return order ? (
+        <Success order={order} secret={secret} clear={clearCode} />
+      ) : (
+        <TrackOrder current={secret} clear={clearCode} />
+      )
     if (page === 'gioi-thieu') return <About />
     if (page === 'lien-he' && Number(id) && !data && !error)
       return <p role="status">Đang tải cây…</p>
@@ -277,7 +308,13 @@ function App() {
           key={hash + (data && Number(id) ? '-ready' : '')}
           lookup={page === 'tra-cuu'}
           plant={data?.products.find((p) => p.id === Number(id))}
-          order={id === 'don' ? order : null}
+          order={
+            id === 'don'
+              ? /^GS-[A-F0-9]{12}$/.test(hash.split('/')[3])
+                ? { id: hash.split('/')[3] }
+                : order
+              : null
+          }
         />
       )
     if (page === 'huong-dan') return <Guide />

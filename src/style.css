@@ -721,7 +721,7 @@ nav {
     grid-column: span 2;
   }
 }
-@media (max-width: 940px) {
+@media (max-width: 1090px) {
   .top {
     position: relative;
     height: 76px;
@@ -1761,5 +1761,125 @@ button:disabled {
   .admin-top .actions {
     justify-content: space-between;
     width: 100%;
+  }
+}
+
+/* Đặt hàng, tra cứu và nhận tiền */
+.pay-choice {
+  margin: 20px 0 8px;
+}
+.pay-choice legend {
+  float: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+.pay-choice label,
+.receive-settings > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-weight: 400;
+}
+.pay-choice input,
+.receive-settings input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--green);
+}
+.pay-choice label:has(:disabled) {
+  color: var(--muted);
+}
+.tracking > *,
+.order-summary > *,
+.transfer > * {
+  min-width: 0;
+}
+.tracking .panel + .panel,
+.tracking form + div:not(:empty) {
+  margin-top: 20px;
+}
+.tracking .spread,
+.tracking .actions,
+.arrival {
+  flex-wrap: wrap;
+}
+.tracking h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+.tracking aside > h3 {
+  margin: 26px 0 10px;
+}
+.tracking form .actions,
+.forget-code {
+  margin-top: 16px;
+}
+.tracking .state {
+  white-space: normal;
+}
+.order-line {
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.order-summary small,
+.transfer small {
+  display: block;
+  margin: 12px 0;
+}
+.transfer dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+}
+.transfer dt {
+  font-weight: 400;
+  color: var(--muted);
+}
+.transfer dd {
+  margin: 0;
+  font-weight: 600;
+}
+.transfer .actions {
+  gap: 12px;
+}
+.receive-settings .formgrid {
+  margin: 16px 0;
+}
+.arrival {
+  display: flex;
+  align-items: center;
+  gap: 10px 25px;
+  padding: 12px 16px;
+  margin: 0 0 18px;
+  background: #e4f1dc;
+  border-radius: 12px;
+}
+.arrival button {
+  margin-left: auto;
+  font-size: 22px;
+}
+@media (max-width: 559px) {
+  .tracking.support aside {
+    display: block;
+  }
+  .tracking.support aside p {
+    margin: 8px 0;
+  }
+  .tracking .actions {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .transfer dl {
+    display: block;
+  }
+  .transfer dd {
+    margin-bottom: 8px;
+  }
+  .admin-nav a {
+    gap: 4px;
+    font-size: 13px;
+    padding-inline: 6px;
   }
 }

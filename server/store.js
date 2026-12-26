@@ -15,7 +15,7 @@ function initial() {
   return { categories, products, orders: [], contacts: [], admins: [] }
 }
 
-// Mỗi lần ghi chỉ thay đổi một bản ghi. Xếp hàng thao tác ghi trên một máy chủ.
+// Một máy chủ duy nhất xếp hàng các lần ghi, kể cả thao tác xác nhận nhiều cây.
 async function openStore(directory, uri, name) {
   let client, db, local
   const file = path.join(directory, 'store.json')
@@ -50,16 +50,66 @@ async function openStore(directory, uri, name) {
       await save(initial())
     }
   }
+  // MongoDB độc lập: lưu các mức tồn đích trước khi sửa từng cây.
+  // Nếu ứng dụng dừng giữa chừng, đặt lại đúng các mức này khi khởi động.
+  async function finishConfirmation(id, plan) {
+    for (const { productId, stock } of plan) {
+      const result = await db
+        .collection('products')
+        .updateOne({ id: productId }, { $set: { stock } })
+      if (!result.matchedCount) throw Error('Thiếu sản phẩm khi phục hồi đơn')
+    }
+    await db
+      .collection('orders')
+      .updateOne(
+        { id, stockPlan: { $exists: true } },
+        { $set: { status: 'Đã xác nhận' }, $unset: { stockPlan: '' } },
+      )
+  }
+  let interrupted = Boolean(db)
+  async function recover() {
+    if (!interrupted) return
+    const pending = await db
+      .collection('orders')
+      .find({ stockPlan: { $exists: true } })
+      .toArray()
+    for (const row of pending) await finishConfirmation(row.id, row.stockPlan)
+    interrupted = false
+  }
+  await recover()
   let queue = Promise.resolve()
   return {
     client,
     async all(key) {
-      if (!db) return structuredClone(local[key])
+      if (!db) return structuredClone(local[key] || [])
       return db
         .collection(key)
         .find({}, { projection: { _id: 0 } })
         .sort({ _id: 1 })
         .toArray()
+    },
+    async confirmOrder(order, plan) {
+      if (!db) {
+        const levels = new Map(plan.map((p) => [p.productId, p.stock]))
+        await save({
+          ...local,
+          products: local.products.map((p) =>
+            levels.has(p.id) ? { ...p, stock: levels.get(p.id) } : p,
+          ),
+          orders: local.orders.map((o) => (o.id === order.id ? order : o)),
+        })
+        return
+      }
+      interrupted = true
+      const result = await db
+        .collection('orders')
+        .updateOne(
+          { id: order.id, status: 'Chờ xác nhận', stockPlan: { $exists: false } },
+          { $set: { stockPlan: plan } },
+        )
+      if (!result.matchedCount) throw Object.assign(Error('Đơn đã thay đổi.'), { codeHTTP: 409 })
+      await finishConfirmation(order.id, plan)
+      interrupted = false
     },
     async put(key, record, insert = false) {
       const { id } = record
@@ -67,7 +117,7 @@ async function openStore(directory, uri, name) {
         if (insert) await db.collection(key).insertOne({ ...record })
         else await db.collection(key).replaceOne({ id }, record)
       } else {
-        const rows = local[key]
+        const rows = local[key] || []
         await save({
           ...local,
           [key]: insert ? [...rows, record] : rows.map((r) => (r.id === id ? record : r)),
@@ -79,7 +129,7 @@ async function openStore(directory, uri, name) {
       else await save({ ...local, [key]: local[key].filter((r) => r.id !== id) })
     },
     write(fn) {
-      const result = queue.then(fn)
+      const result = queue.then(recover).then(fn)
       queue = result.catch(() => {})
       return result
     },

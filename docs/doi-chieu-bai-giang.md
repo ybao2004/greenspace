@@ -28,4 +28,6 @@ GreenSpace đã có luồng đặt hàng chạy trên máy. Để đáp ứng to
 
 - Đã áp dụng tình huống gửi liên hệ ở Chương 1 tr. 2 và biểu mẫu HTML5 tr. 13. [Khách gửi câu hỏi, quản trị viên đọc và trả lời, khách tra cứu bằng mã riêng](../src/contact.jsx). Xem các ca LH01–LH05. Bài tổng hợp tr. 70 không yêu cầu gửi email tự động.
 - Đăng nhập quản trị, quản lý cây, danh mục, cập nhật trạng thái đơn và thống kê doanh thu đã vượt mức chức năng tối thiểu của bài tổng hợp. Chưa cần thêm thanh toán trực tuyến, tài khoản khách hàng hay trò chuyện để đáp ứng danh sách ở tr. 70.
-- [36 chức năng ban đầu và phần liên hệ mở rộng](kiem-thu.md) là phạm vi đã thống nhất cho GreenSpace. Kết quả kiểm thử trên máy không thể dùng để kết luận đạt toàn bộ tiêu chí học phần.
+- [36 chức năng ban đầu, liên hệ và phần mở rộng đơn hàng](kiem-thu.md) là phạm vi đã thống nhất cho GreenSpace. Kết quả kiểm thử trên máy không thể dùng để kết luận đạt toàn bộ tiêu chí học phần.
+
+Phần mở rộng dùng biểu mẫu React, Fetch, Express, tệp JSON hoặc MongoDB. Thông báo dùng bộ hẹn giờ JavaScript. Liên kết điện thoại và Zalo mở ứng dụng bên ngoài. Băm mã tra cứu thuộc phần bảo mật. Không dùng dịch vụ thanh toán bên thứ ba. Các ca kiểm tra là DH01–DH04.

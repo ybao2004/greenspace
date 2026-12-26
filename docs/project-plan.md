@@ -8,10 +8,11 @@
 | 25/12 · Kiểm thử | Đã rà soát F01–F18 và A01–A18 qua trình duyệt và API. Đạt 13/13 nhóm tự động với JSON và 13/13 với MongoDB cục bộ. Xem [bảng kiểm](kiem-thu.md). |
 | 25/12 · Sửa và thử lại | Đã sửa lỗi xóa cây và danh mục, cập nhật giỏ khi thay đổi giá, báo lỗi tại ô nhập, phiên quản trị và bố cục. Đã thử kho trống, hết hàng, lỗi lưu và tính doanh thu 155.000 đ. Bản chính dùng JSON. |
 | 25/12 · Giao diện, báo cáo và sơ đồ | Đã hoàn thành giao diện khách và quản trị, tích hợp hộp thư, sửa phông chữ, lập báo cáo và sơ đồ. Các phiên bản trước lưu trong ZIP dự phòng cạnh Web. Xem [đối chiếu yêu cầu](doi-chieu-bai-giang.md). |
-| 26/12 · Liên hệ và báo cáo | LH01–LH05 đạt trên cả hai kho. Tổng số nhóm đạt là 18/18 trên MongoDB cục bộ và 18/18 trên JSON. Đã thử gửi và tra cứu trên Chrome. Bản Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026.docx có 47 trang, kết thúc ở Tài liệu tham khảo. Bảng kiểm và ảnh minh chứng lưu riêng. |
+| 26/12 · Báo cáo | Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026_Cap_nhat.docx gồm 51 trang, 7 sơ đồ, 26 hình giao diện. Lưu riêng 20 ảnh minh chứng. |
 | 26/12 · Dọn thư mục | Dùng Web/GreenSpace_Nop_bai.zip cho bản chạy cục bộ. Trước khi nộp cần điền thông tin sinh viên và cập nhật tệp Word bên trong ZIP. |
-| 26/12 · Bảo vệ | Web/Bao_cao/Bao_ve_GreenSpace.pptx gồm 15 slide và ghi chú cho bài nói dự kiến 8–10 phút. Đã thêm vào gói nộp. Cần điền thông tin sinh viên trên slide bìa và cập nhật lại tệp trong ZIP sau khi sửa. |
-| 26/12 · Ôn hỏi đáp | Web/On_tap_bao_ve_GreenSpace.html gồm 15 câu hỏi, đoạn mã và bài thực hành thêm lựa chọn chuyển khoản. Tài liệu dùng riêng khi ôn. Bản chính giữ COD. |
+| 26/12 · Bảo vệ | PowerPoint có 18 slide và ghi chú. Điền thông tin sinh viên trên bìa trước khi nộp. |
+| 26/12 · Ôn hỏi đáp | Web/On_tap_bao_ve_GreenSpace.html có 18 câu hỏi và 54 liên kết mã nguồn, nằm ngoài ZIP. |
+| 26/12 · Đơn hàng | Đã thêm chuyển khoản thủ công, tra cứu đơn bằng mã riêng, báo đơn mới, gọi khách, trừ tồn lúc xác nhận. JSON và MongoDB đạt 22/22 nhóm. Đã thử giao diện với Chrome. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.

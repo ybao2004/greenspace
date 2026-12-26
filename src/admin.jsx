@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Inbox } from './contact'
 import { Brand, Icon, Photo, money, normal, places, api, statuses, ErrorBox } from './common'
+import { Method, Receiving } from './orders'
 import { Stats } from './stats'
 
 const tabs = {
@@ -10,6 +11,7 @@ const tabs = {
   'don-hang': 'Đơn hàng',
   'lien-he': 'Liên hệ',
   'thong-ke': 'Thống kê',
+  'nhan-tien': 'Nhận tiền',
 }
 
 const icons = {
@@ -19,6 +21,7 @@ const icons = {
   'don-hang': 'bag',
   'lien-he': 'mail',
   'thong-ke': 'chart',
+  'nhan-tien': 'bag',
 }
 
 function Login({ session, enter, busy }) {
@@ -163,6 +166,7 @@ function ProductForm({ item, categories, write, close, busy }) {
     const values = Object.fromEntries(new FormData(e.target))
     for (const k of ['stock', 'price', 'categoryId']) values[k] = Number(values[k])
     values.visible = !!values.visible
+    if (item.id) values.previousStock = item.stock
     if (await write('products' + (item.id ? '/' + item.id : ''), item.id ? 'PUT' : 'POST', values))
       close()
   }
@@ -344,7 +348,13 @@ function Products({ data, write, busy }) {
             </button>
             <button
               disabled={busy}
-              onClick={() => write('products/' + p.id, 'PUT', { ...p, visible: !p.visible })}
+              onClick={() =>
+                write('products/' + p.id, 'PUT', {
+                  ...p,
+                  previousStock: p.stock,
+                  visible: !p.visible,
+                })
+              }
             >
               {p.visible ? 'Ẩn' : 'Hiện'}
             </button>
@@ -397,7 +407,39 @@ function Orders({ data, write, busy }) {
               <b>{money(i.price * i.qty)}</b>
             </div>
           ))}
-          <h3 className="my-3">COD · {money(o.total)}</h3>
+          <h3 className="my-3">
+            <Method order={o} /> · {money(o.total)}
+          </h3>
+          {o.paidAt && (
+            <p>Đã kiểm tra giao dịch lúc {new Date(o.paidAt).toLocaleString('vi-VN')}</p>
+          )}
+          {o.transfer && (
+            <p className="small">
+              {o.transfer.bank} · {o.transfer.account} · {o.transfer.holder}
+            </p>
+          )}
+          <div className="actions mb-3">
+            <a className="secondary" href={'tel:' + o.phone}>
+              Gọi khách
+            </a>
+            {o.paymentMethod === 'BANK' && !o.paidAt && o.status !== 'Đã hủy' && (
+              <button
+                className="secondary"
+                disabled={busy}
+                onClick={() =>
+                  confirm(
+                    'Bạn đã kiểm tra tài khoản và nhận đủ ' +
+                      money(o.total) +
+                      ' cho đơn ' +
+                      o.id +
+                      '?',
+                  ) && write('orders/' + o.id + '/payment', 'PATCH', { received: true })
+                }
+              >
+                Xác nhận đã nhận tiền
+              </button>
+            )}
+          </div>
           <div className="actions">
             {next && next !== statuses[4] && (
               <button
@@ -408,7 +450,7 @@ function Orders({ data, write, busy }) {
                 Chuyển sang {next}
               </button>
             )}
-            {o.status === statuses[0] && (
+            {o.status === statuses[0] && !o.paidAt && (
               <button
                 className="danger"
                 disabled={busy}
@@ -421,7 +463,12 @@ function Orders({ data, write, busy }) {
               </button>
             )}
           </div>
-          <small>Kiểm tra và cập nhật tồn kho thủ công trong mục Sản phẩm.</small>
+          {o.status === statuses[0] && <small>Xác nhận đơn sẽ tự trừ số chậu trong kho.</small>}
+          {o.paymentMethod === 'BANK' && !o.paidAt && o.status !== 'Đã hủy' && (
+            <small className="d-block">
+              Kiểm tra tiền vào tài khoản trước khi giao hàng. Ảnh giao dịch chỉ dùng để đối chiếu.
+            </small>
+          )}
         </section>
       </>
     )
@@ -470,9 +517,52 @@ export default function Admin({ tab }) {
   const [error, fail] = useState('')
   const [busy, wait] = useState(false)
   const [notice, say] = useState('')
+  const [listKey, resetList] = useState(0)
+  const [arrival, notify] = useState(0)
+  const [offline, disconnected] = useState(false)
+  const count = data?.orders.length
+  useEffect(() => {
+    if (!session?.admin || count === undefined || busy) return
+    let active = true
+    let timer
+    async function poll() {
+      try {
+        const update = await api('admin/order-alerts')
+        if (!active) return
+        disconnected(false)
+        if (update.count > count) {
+          // Tải lại danh sách đơn, không thay phiên hay xóa biểu mẫu đang nhập.
+          const fresh = await api('admin/order-alerts?list=1')
+          if (!active) return
+          notify((n) => n + Math.max(0, fresh.orders.length - count))
+          set((old) => old && { ...old, orders: fresh.orders })
+        }
+      } catch (e) {
+        if (!active) return
+        if (e.status === 401 || e.status === 403) {
+          set(null)
+          setSession(null)
+          notify(0)
+          run(refresh)
+          return
+        }
+        disconnected(true)
+      }
+      if (active) timer = setTimeout(poll, 5000)
+    }
+    timer = setTimeout(poll, 5000)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [session?.admin, count, busy])
   async function refresh() {
     const info = await api('session')
     setSession(info)
+    if (!info.admin) {
+      notify(0)
+      disconnected(false)
+    }
     set(info.admin ? await api('admin/data') : null)
   }
   async function run(fn) {
@@ -523,7 +613,13 @@ export default function Admin({ tab }) {
     })
   }
   const Section =
-    { cay: Products, 'danh-muc': Categories, 'don-hang': Orders, 'lien-he': Inbox }[tab] || Stats
+    {
+      cay: Products,
+      'danh-muc': Categories,
+      'don-hang': Orders,
+      'lien-he': Inbox,
+      'nhan-tien': Receiving,
+    }[tab] || Stats
   return (
     <main className="wrap admin">
       <div className="spread admin-top">
@@ -576,6 +672,9 @@ export default function Admin({ tab }) {
               >
                 <Icon name={icons[key]} size={19} />
                 {name}
+                {key === 'don-hang' && data.orders.some((o) => o.status === statuses[0]) && (
+                  <b>{data.orders.filter((o) => o.status === statuses[0]).length}</b>
+                )}
                 {key === 'lien-he' && data.contacts.some((c) => !c.resolved) && (
                   <b>{data.contacts.filter((c) => !c.resolved).length}</b>
                 )}
@@ -590,7 +689,34 @@ export default function Admin({ tab }) {
               </button>
             </div>
             <div role="status">{busy ? 'Đang tải…' : notice}</div>
-            <Section key={tab} data={data} write={write} busy={busy} tab={tab} />
+            {offline && (
+              <p role="status">Chưa kết nối được để kiểm tra đơn mới. Hệ thống sẽ thử lại.</p>
+            )}
+            {arrival > 0 && (
+              <div className="arrival" role="status">
+                <strong>Có {arrival} đơn hàng mới</strong>
+                <a
+                  className="textlink"
+                  href="#/quan-tri/don-hang"
+                  onClick={() => {
+                    notify(0)
+                    if (tab === 'don-hang') resetList((n) => n + 1)
+                  }}
+                >
+                  Xem danh sách
+                </a>
+                <button type="button" aria-label="Đóng thông báo đơn" onClick={() => notify(0)}>
+                  ×
+                </button>
+              </div>
+            )}
+            <Section
+              key={tab === 'don-hang' ? tab + listKey : tab}
+              data={data}
+              write={write}
+              busy={busy}
+              tab={tab}
+            />
           </div>
         </div>
       )}

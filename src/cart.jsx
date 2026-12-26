@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Icon, Photo, money, api, ErrorBox } from './common'
+import { PayChoice } from './orders'
 import { Quantity } from './catalog'
 
 export function Cart({ products, cart, change, complete, refresh }) {
@@ -45,7 +46,8 @@ export function Cart({ products, cart, change, complete, refresh }) {
       const items = rows.map(({ id, qty, p }) => ({ id, qty, price: p.price }))
       complete(await api('orders', 'POST', { ...customer, items }))
     } catch (err) {
-      if ([404, 409].includes(err.status)) {
+      if (err.status === 409 && err.message.includes('chuyển khoản')) fail(err.message)
+      else if ([404, 409].includes(err.status)) {
         try {
           await refresh()
           fail(
@@ -173,9 +175,7 @@ export function Cart({ products, cart, change, complete, refresh }) {
             Ghi chú (tùy chọn)
             <input name="note" className="form-control" maxLength="500" />
           </label>
-          <p className="payment">
-            <Icon name="bag" size={18} /> Thanh toán khi nhận hàng (COD)
-          </p>
+          <PayChoice />
           {invalid ? (
             <ErrorBox error="Giảm số lượng hoặc xóa cây không còn bán trước khi đặt hàng." />
           ) : (
@@ -191,28 +191,5 @@ export function Cart({ products, cart, change, complete, refresh }) {
         </form>
       </div>
     </>
-  )
-}
-export function Success({ order }) {
-  return (
-    <section className="empty">
-      <span className="seal">
-        <Icon name="tick" size={28} />
-      </span>
-      <h1>Đã nhận đơn hàng</h1>
-      <p>
-        Mã đơn <strong>{order.id}</strong>
-      </p>
-      <p>Thanh toán khi nhận hàng · {money(order.total)}</p>
-      <p>Đơn đang chờ xác nhận. Hãy lưu mã để liên hệ khi cần.</p>
-      <div className="actions justify-content-center">
-        <a className="primary" href="#/">
-          Về trang chủ
-        </a>
-        <a className="textlink" href="#/lien-he/don">
-          Hỏi về đơn hàng
-        </a>
-      </div>
-    </section>
   )
 }

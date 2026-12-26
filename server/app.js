@@ -60,6 +60,13 @@ function editProduct(b, categories) {
   }
 }
 
+async function receivingAccount(db) {
+  const [row] = await db.all('settings')
+  return row?.enabled
+    ? { bank: row.bank, account: row.account, holder: row.holder, phone: row.phone, zalo: row.zalo }
+    : null
+}
+
 async function newOrder(db, b) {
   const name = field(b.name, 'họ tên', 80)
   const phone = field(b.phone, 'số điện thoại', 10)
@@ -90,7 +97,20 @@ async function newOrder(db, b) {
   })
   const total = items.reduce((sum, i) => sum + i.price * i.qty, 0)
   check(Number.isSafeInteger(total), 'Tổng tiền quá lớn.')
+  const paymentMethod = b.paymentMethod === undefined ? 'COD' : b.paymentMethod
+  check(['COD', 'BANK'].includes(paymentMethod), 'Phương thức thanh toán không hợp lệ.')
+  const transfer = paymentMethod === 'BANK' ? await receivingAccount(db) : null
+  check(
+    paymentMethod !== 'BANK' || transfer,
+    'Cửa hàng đang tắt chuyển khoản. Vui lòng chọn COD.',
+    409,
+  )
+  const code = crypto.randomBytes(16).toString('hex').toUpperCase()
   const order = {
+    paymentMethod,
+    transfer,
+    paidAt: null,
+    trackingHash: digest(code),
     id: 'GS-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
     name,
     phone,
@@ -103,7 +123,7 @@ async function newOrder(db, b) {
     delivered: null,
   }
   await db.put('orders', order, true)
-  return { id: order.id, total }
+  return { id: order.id, total, paymentMethod, transfer, code }
 }
 
 // Chỉ trả mã tra cứu cho người gửi một lần. Kho dữ liệu giữ bản băm.
@@ -169,6 +189,76 @@ function createApp(db, options = {}) {
     write((b) => newOrder(db, b), 201),
   )
 
+  app.get('/api/payment-options', async (_, res) => {
+    res.json({ bank: Boolean(await receivingAccount(db)) })
+  })
+  app.put(
+    '/api/admin/payment',
+    write(async (body) => {
+      check(typeof body.enabled === 'boolean', 'Kiểm tra trạng thái nhận tiền.')
+      const enabled = body.enabled
+      const bank = field(body.bank, 'tên ngân hàng', 100, !enabled)
+      const holder = field(body.holder, 'tên chủ tài khoản', 100, !enabled)
+      const account = field(body.account, 'số tài khoản', 32, !enabled).replace(/ /g, '')
+      check(
+        (!enabled && !account) || /^[0-9]{4,30}$/.test(account),
+        'Số tài khoản cần từ 4 đến 30 chữ số.',
+      )
+      const phone = field(body.phone, 'điện thoại cửa hàng', 16, !enabled).replace(/ /g, '')
+      const zalo = field(body.zalo, 'liên kết Zalo', 180, true)
+      check((!enabled && !phone) || /^0\d{9,10}$/.test(phone), 'Nhập số điện thoại cửa hàng.')
+      check(
+        !zalo || /^https:\/\/zalo\.me\/[\w.-]+\/?$/i.test(zalo),
+        'Dùng liên kết dạng https://zalo.me/…',
+      )
+      const record = { id: 1, enabled, bank, holder, account, phone, zalo }
+      await db.put('settings', record, !(await db.all('settings')).length)
+      return { enabled }
+    }),
+  )
+  // Chỉ trả dữ liệu của một đơn cho người giữ mã bí mật.
+  app.post('/api/orders/lookup', async (req, res) => {
+    const code = field(req.body?.code, 'mã tra cứu đơn', 64).replace(/[\s-]/g, '').toUpperCase()
+    check(/^[A-F0-9]{32}$/.test(code), 'Mã tra cứu đơn gồm 32 ký tự, khác mã GS-.')
+    const hash = digest(code)
+    const row = (await db.all('orders')).find((o) => o.trackingHash === hash)
+    check(row, 'Không tìm thấy đơn. Kiểm tra lại mã tra cứu.', 404)
+    const { id, items, total, status, created, delivered, paymentMethod, transfer } = row
+    res.json({
+      id,
+      items,
+      total,
+      status,
+      created,
+      delivered,
+      paymentMethod,
+      paidAt: row.paidAt,
+      transfer: status === 'Đã hủy' || row.paidAt ? null : transfer,
+    })
+  })
+  app.patch(
+    '/api/admin/orders/:id/payment',
+    write(async (b, id) => {
+      const o = lookup(await db.all('orders'), id)
+      check(
+        o.paymentMethod === 'BANK' && o.status !== 'Đã hủy' && !o.paidAt,
+        'Không thể xác nhận thanh toán này.',
+        409,
+      )
+      check(b.received === true, 'Cần kiểm tra giao dịch trước khi xác nhận.')
+      o.paidAt = new Date().toISOString()
+      await db.put('orders', o)
+      return { id: o.id, paidAt: o.paidAt }
+    }),
+  )
+  app.get('/api/admin/order-alerts', async (req, res) => {
+    const rows = await db.all('orders')
+    if (req.query.list === '1') {
+      return res.json({ orders: rows.reverse().map(({ trackingHash, stockPlan, ...o }) => o) })
+    }
+    res.json({ count: rows.length, latest: rows.at(-1)?.id || null })
+  })
+
   const senders = new Map()
   app.post(
     '/api/contacts',
@@ -204,7 +294,8 @@ function createApp(db, options = {}) {
     res.json({
       products,
       categories,
-      orders: orders.reverse(),
+      payment: (await db.all('settings'))[0] || null,
+      orders: orders.reverse().map(({ trackingHash, stockPlan, ...o }) => o),
       contacts: contacts.reverse().map(({ codeHash, ...item }) => item),
     })
   })
@@ -239,7 +330,15 @@ function createApp(db, options = {}) {
           'Tên danh mục đã có.',
         )
         values = { name }
-      } else values = editProduct(b, await db.all('categories'))
+      } else {
+        if (id && b.previousStock !== undefined)
+          check(
+            lookup(rows, id).stock === b.previousStock,
+            'Tồn kho đã thay đổi. Mở lại sản phẩm trước khi sửa.',
+            409,
+          )
+        values = editProduct(b, await db.all('categories'))
+      }
       const record = { ...values, id: recordId }
       await db.put(key, record, !id)
       return record
@@ -281,15 +380,27 @@ function createApp(db, options = {}) {
         'Không thể chuyển sang trạng thái này.',
         409,
       )
+      if (status === 'Đã hủy')
+        check(!order.paidAt, 'Đơn đã nhận tiền, không thể hủy trực tiếp.', 409)
+      if (status === 'Đang giao hàng' && order.paymentMethod === 'BANK')
+        check(order.paidAt, 'Kiểm tra tài khoản và xác nhận đã nhận tiền trước khi giao.', 409)
       if (status === 'Đã xác nhận') {
         const products = await db.all('products')
-        for (const i of order.items)
-          check(lookup(products, i.id).stock >= i.qty, 'Không đủ ' + i.name + ' để xác nhận.', 409)
+        const plan = order.items.map((i) => {
+          const p = lookup(products, i.id)
+          check(p.stock >= i.qty, 'Không đủ ' + i.name + ' để xác nhận.', 409)
+          return { productId: p.id, stock: p.stock - i.qty }
+        })
+        order.status = status
+        await db.confirmOrder(order, plan)
+        const { trackingHash, ...result } = order
+        return result
       }
       order.status = status
       if (status === 'Đã giao hàng') order.delivered = new Date().toISOString()
       await db.put('orders', order)
-      return order
+      const { trackingHash, ...result } = order
+      return result
     }),
   )
   app.use('/api', (req, res) => res.status(404).json({ error: 'Không tìm thấy API.' }))

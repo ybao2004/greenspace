@@ -79,6 +79,8 @@ test('B01–B02 · 10 cây, 3 danh mục, chi tiết và mã không tồn tại'
 })
 test('S01 · khách không có quyền quản trị', async () => {
   assert.equal((await request('session')).setup, true)
+  await request('admin/order-alerts', 'GET', null, 401)
+  await request('admin/order-alerts?list=1', 'GET', null, 401)
   await request('admin/data', 'GET', null, 401)
   for (const [route, method] of [
     ['admin/products', 'POST'],
@@ -287,6 +289,113 @@ test('A03, A16–A18 · chỉ tính đơn đã giao, tháng Việt Nam và ngư�
     [1, 3],
   )
 })
+
+test('DH01 · mã riêng đọc đúng đơn, không lộ thông tin người nhận', async () => {
+  assert.equal(receipt.paymentMethod, 'COD')
+  const query = (code, expected = 200) => request('orders/lookup', 'POST', { code }, expected)
+  await query(receipt.id, 400)
+  await query('0'.repeat(32), 404)
+  const view = await query(receipt.code.toLowerCase())
+  assert.equal(view.id, receipt.id)
+  assert.equal(view.status, 'Đã giao hàng')
+  assert.equal(view.total, 155000)
+  assert.equal(view.items[1].price, 65000)
+  for (const key of ['name', 'phone', 'address', 'note', 'trackingHash', 'code'])
+    assert.equal(view[key], undefined)
+  assert.ok(!JSON.stringify(await db.all('orders')).includes(receipt.code))
+  assert.ok(!(await snapshot()).orders.some((o) => o.trackingHash))
+})
+
+test('DH02 · thông báo và quyền cấu hình tài khoản nhận tiền', async () => {
+  assert.equal((await request('payment-options')).bank, false)
+  await request('orders', 'POST', { ...order, paymentMethod: 'BANK' }, 409)
+  await request('orders', 'POST', { ...order, paymentMethod: 'OTHER' }, 400)
+  await request('admin/payment', 'PUT', { enabled: true }, 400)
+  await request('admin/payment', 'PUT', {}, 403, '')
+  const settings = {
+    enabled: true,
+    bank: 'Ngân hàng thử',
+    account: '00000000',
+    holder: 'KHO THỬ',
+    phone: '0900000000',
+    zalo: 'https://zalo.me/0900000000',
+  }
+  await request('admin/payment', 'PUT', { ...settings, zalo: 'https://example.org' }, 400)
+  await request('admin/payment', 'PUT', settings)
+  assert.deepEqual(await request('payment-options'), { bank: true })
+  const before = await request('admin/order-alerts')
+  const r = await request('orders', 'POST', { ...order, paymentMethod: 'BANK' }, 201)
+  assert.deepEqual(await request('admin/order-alerts'), { count: before.count + 1, latest: r.id })
+  const latest = (await request('admin/order-alerts?list=1')).orders[0]
+  assert.equal(latest.id, r.id)
+  assert.equal(latest.trackingHash, undefined)
+  assert.equal(latest.phone, order.phone)
+  await request('admin/payment', 'PUT', { ...settings, account: '00111111' })
+  assert.equal(
+    (await request('orders/lookup', 'POST', { code: r.code })).transfer.account,
+    settings.account,
+  )
+  await request(orders + r.id, 'PATCH', { status: 'Đã hủy' })
+  assert.equal((await request('orders/lookup', 'POST', { code: r.code })).transfer, null)
+  await request(orders + r.id + '/payment', 'PATCH', { received: true }, 409)
+})
+
+test('DH03 · đối soát chuyển khoản trước khi giao, không tự đánh dấu đã trả', async () => {
+  const r = await request('orders', 'POST', { ...order, paymentMethod: 'BANK', paidAt: 'x' }, 201)
+  const route = orders + r.id
+  const view = () => request('orders/lookup', 'POST', { code: r.code })
+  assert.equal((await view()).paidAt, null)
+  await request(route, 'PATCH', { status: 'Đã xác nhận' })
+  await request(route, 'PATCH', { status: 'Đang giao hàng' }, 409)
+  await request(route + '/payment', 'PATCH', { received: true }, 403, '')
+  await request(route + '/payment', 'PATCH', { received: true })
+  await request(route + '/payment', 'PATCH', { received: true }, 409)
+  await request(route, 'PATCH', { status: 'Đang giao hàng' })
+  assert.ok((await view()).paidAt)
+  assert.equal((await view()).transfer, null)
+  assert.equal((await view()).status, 'Đang giao hàng')
+  await request('admin/payment', 'PUT', { enabled: false })
+  assert.equal((await request('payment-options')).bank, false)
+})
+
+test('DH04 · hai đơn cùng tranh tồn, thiếu một dòng không trừ dòng khác', async () => {
+  const product = (id) => request('products/' + id)
+  const a = await product(1),
+    b = await product(2)
+  await request(products + 1, 'PUT', { ...a, stock: 4 })
+  await request(products + 2, 'PUT', { ...b, stock: 1 })
+  const first = await request('orders', 'POST', order, 201)
+  const second = await request('orders', 'POST', order, 201)
+  const stocks = async () => [(await product(1)).stock, (await product(2)).stock]
+  assert.deepEqual(await stocks(), [4, 1])
+  const confirm = (r) =>
+    fetch(url + orders + r.id, {
+      ...requestOptions('PATCH', { status: 'Đã xác nhận' }, csrf),
+      headers: { ...requestOptions('PATCH', {}, csrf).headers, cookie },
+    })
+  const results = await Promise.all([confirm(first), confirm(second)])
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 409])
+  const winner = results[0].ok ? first : second
+  assert.deepEqual(await stocks(), [2, 0])
+  await request(orders + winner.id, 'PATCH', { status: 'Đã xác nhận' }, 409)
+  await request(products + 1, 'PUT', { ...a, stock: 4, previousStock: 4 }, 409)
+  await request(orders + winner.id, 'PATCH', { status: 'Đang giao hàng' })
+  await request(orders + winner.id, 'PATCH', { status: 'Đã giao hàng' })
+  assert.deepEqual(await stocks(), [2, 0])
+  const reopened = await openStore(dir, uri, dbName)
+  try {
+    const saved = await reopened.all('products')
+    assert.equal(saved.find((p) => p.id === 1).stock, 2)
+    assert.equal(saved.find((p) => p.id === 2).stock, 0)
+    assert.equal(
+      (await reopened.all('orders')).find((o) => o.id === winner.id).status,
+      'Đã giao hàng',
+    )
+  } finally {
+    await reopened.client?.close()
+  }
+})
+
 test('A02, S02 · đăng xuất, phiên cũ hết quyền và đăng nhập lại', async () => {
   const old = cookie
   await request('logout', 'POST', {})
@@ -312,6 +421,7 @@ test('S02 · hết thời gian quản trị, truy cập cửa hàng không gia h
     await snapshot()
     await new Promise((resolve) => setTimeout(resolve, 650))
     await request('products')
+    await request('admin/order-alerts')
     await new Promise((resolve) => setTimeout(resolve, 500))
     await request('admin/data', 'GET', null, 401)
     assert.equal((await request('session')).admin, false)
