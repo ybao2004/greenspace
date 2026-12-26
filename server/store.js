@@ -30,9 +30,9 @@ async function openStore(directory, uri, name) {
     await client.connect()
     db = client.db(name)
     // Không nạp lại cây mẫu khi quản trị đã chủ động xóa hết dữ liệu.
-    const existing = await db
-      .listCollections({ name: { $in: ['categories', 'products'] } }, { nameOnly: true })
-      .toArray()
+    const existing = (await db.listCollections({}, { nameOnly: true }).toArray()).filter((c) =>
+      ['categories', 'products'].includes(c.name),
+    )
     const data = initial()
     for (const key of Object.keys(data))
       await db.collection(key).createIndex({ id: 1 }, { unique: true })
