@@ -1,6 +1,6 @@
 # Kế hoạch thực hiện GreenSpace
 
-**Cập nhật 25/12/2026 · Đã có bản chạy cục bộ.** Sinh viên thực hiện cá nhân và đã thống nhất đẩy nhanh phần lập trình. Lịch 18 buổi bên dưới là kế hoạch ban đầu, giữ lại để tra nội dung bài giảng.
+**Cập nhật 26/12/2026 · Đã có bản chạy cục bộ.** Sinh viên thực hiện cá nhân và đã thống nhất đẩy nhanh phần lập trình. Lịch 18 buổi bên dưới là kế hoạch ban đầu, giữ lại để tra nội dung bài giảng.
 
 | Mốc | Tiến độ thực tế |
 |---|---|
@@ -17,6 +17,7 @@
 | 25/12 · Cửa hàng và hộp thư | Giữ ảnh cây, bỏ thông tin cửa hàng giả, chỉnh giao diện khách và quản trị. Mở rộng F18 và thêm hộp thư quản trị với phản hồi tra cứu bằng mã riêng. Đã thử LH01–LH05, tổng 18/18 nhóm trên JSON. Đã lưu 40 ảnh. Cần đồng bộ sơ đồ, phụ lục và báo cáo ở buổi viết bài. |
 | 25/12 · Hoàn thiện tiểu luận | Đã cập nhật bảy sơ đồ tại `Web/Bao_cao/So_do_Chuong_3_Lien_he` và nhúng đủ 40 ảnh giao diện, 7 sơ đồ trong `Web/Bao_cao/Tieu_luan_GreenSpace_Hoan_thien.docx`. Word có 66 trang. Phần liên hệ ở mục 4.5 và Phụ lục A.7. Còn thông tin sinh viên do người học tự điền. |
 | 25/12 · Rà soát bản Word | Dùng Web/Bao_cao/Tieu_luan_GreenSpace_Ra_soat.docx, 55 trang. Đã đối chiếu nội dung với mã nguồn a7f3ee2, sửa sơ đồ 3.4 và 3.6, chụp lại hình 4.9 và kiểm tra 77 mục chỉ trang. Giữ 7 sơ đồ và 20 ảnh Chương 4 trong Word. Đã tách MC01–MC20 sang Web/Minh_chung/Anh_thuc_hien_GreenSpace. |
+| 26/12 · Liên hệ và báo cáo | LH01–LH05 đạt trên cả hai kho. Tổng số nhóm đạt là 18/18 trên MongoDB cục bộ và 18/18 trên JSON. Đã thử gửi và tra cứu trên Chrome. Bản Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026.docx có 47 trang, kết thúc ở Tài liệu tham khảo. Bảng kiểm và ảnh minh chứng lưu riêng. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.
@@ -57,7 +58,7 @@ Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền 
 ## Phần tự học được phép
 
 - Tạo sẵn một tài khoản. Chỉ lưu giá trị băm Argon2id của mật khẩu. [OWASP về lưu mật khẩu](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
-- Dùng `express-session`, lưu phiên phía máy chủ. Chọn nơi lưu phiên phù hợp với MongoDB khi triển khai. Phần lưu phiên là dữ liệu kỹ thuật, tách khỏi bốn collection nghiệp vụ. Dùng cookie HttpOnly, Secure trên HTTPS và kiểm tra chính sách SameSite trên bản trực tuyến. [Tài liệu Express](https://expressjs.com/en/resources/middleware/session/).
+- Dùng `express-session`, lưu phiên phía máy chủ. Chọn nơi lưu phiên phù hợp với MongoDB khi triển khai. Phần lưu phiên là dữ liệu kỹ thuật, tách khỏi năm nhóm dữ liệu của ứng dụng. Dùng cookie HttpOnly, Secure trên HTTPS và kiểm tra chính sách SameSite trên bản trực tuyến. [Tài liệu Express](https://expressjs.com/en/resources/middleware/session/).
 - Kiểm tra quyền trên từng API quản trị và xác minh mã chống giả mạo (CSRF) cho thao tác thay đổi dữ liệu bằng phiên đăng nhập. [OWASP về phân quyền](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [OWASP về CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 - Không đưa mật khẩu, khóa phiên, chuỗi kết nối, tệp `.env` hoặc dữ liệu khách hàng thật vào Git, báo cáo hay ảnh. Nếu kiểm tra quyền chưa đạt, giữ phần quản trị trên máy cá nhân để sửa.
 

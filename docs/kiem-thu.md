@@ -6,19 +6,21 @@ Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật 
 
 **Ngày 25/12/2026** — Codex đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
-## Bổ sung liên hệ ngày 25/12/2026
+## Kiểm thử liên hệ ngày 25 và 26/12/2026
 
-Đã chạy 18/18 nhóm với JSON. Lần thử MongoDB 13/13 phía trên thuộc phiên bản trước khi thêm liên hệ.
+Ngày 26/12, cả JSON và MongoDB 8.0.12 trên máy đều đạt 18/18 nhóm, không bỏ qua nhóm nào. Kết quả gồm năm nhóm LH01–LH05. Bộ thử chạy bằng Node.js 24.20.0 với dữ liệu tách riêng. Lưu kết quả trong Web/Minh_chung/2026-12-26-mongodb.txt và Web/Minh_chung/2026-12-26-json.txt.
+
+Kiểm tra thêm trên Chrome với MongoDB cục bộ bằng hai phiên trình duyệt riêng. Khách gửi từ khung 390 px. Quản trị viên tìm theo từ khóa “ban hoc”, lọc Chờ xử lý, trả lời, mở lại và sửa phản hồi. Sau khi tải lại, lọc Đã xử lý rồi đăng xuất, khách dùng mã ban đầu xem được nội dung mới. Kết nối lại vẫn có đúng một liên hệ. Xem Web/Minh_chung/2026-12-26-lien-he-chrome.txt.
 
 | Mã | Nội dung đã thử | Kết quả |
 |---|---|---|
 | LH01 | Tên trống, email sai, nội dung trống hoặc quá dài, truy cập danh sách khi chưa đăng nhập. | Yêu cầu bị từ chối. Không có liên hệ phát sinh. |
 | LH02 | Lưu liên hệ, mở lại kho, kiểm tra mã sai và mã hợp lệ. | Tra cứu đúng nội dung, không trả họ tên, email hoặc mã băm. |
 | LH03 | Quản trị tìm theo nội dung không dấu, lọc, đánh dấu, mở lại và gửi câu trả lời. Thử ghi khi thiếu CSRF. | Trạng thái và câu trả lời vẫn đúng sau khi tải lại. Khách xem được sau khi quản trị viên đăng xuất. Thiếu CSRF bị từ chối. |
-| LH04 | Mở tệp JSON cũ chưa có contacts. | Không ghi đè khi đọc. Sau khi thêm liên hệ vẫn giữ các nhóm dữ liệu cũ. |
+| LH04 | Mở kho JSON hoặc MongoDB cũ chưa có contacts, thêm liên hệ rồi đọc lại. | Giữ nguyên tài khoản, đơn hàng, danh mục và sản phẩm. Đọc JSON cũ không làm thay đổi tệp. |
 | LH05 | Mô phỏng lỗi ghi và gửi quá 10 yêu cầu trong một phút từ một địa chỉ. | Không báo thành công khi lưu lỗi. Trả mã 429 khi vượt giới hạn. |
 
-Đã kiểm tra Chrome ở 320, 390, 600, 721, 768, 941, 980, 1101 và 1280 px. Không tràn ngang trên 20 màn hình và trạng thái đã đo. Xem Web/Bao_cao/Anh_GreenSpace_Lien_he/Danh_muc_anh.html.
+Đã kiểm tra Chrome ở 320, 390, 600, 721, 768, 941, 980, 1101 và 1280 px. Không tràn ngang trên 20 màn hình và trạng thái đã đo. Xem Web/Minh_chung/Anh_thuc_hien_GreenSpace/Danh_muc_anh.html.
 
 ## Dữ liệu để đối chiếu
 
@@ -96,3 +98,7 @@ Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật 
 | 25/12 | A07, A09 | MongoDB có thể nạp lại dữ liệu mẫu sau khi xóa hết cây và danh mục. | Chỉ nạp lần đầu khi chưa có hai collection. aad567a | Mở kho thử lần nữa vẫn trống, giữ lịch sử đơn. |
 | 25/12 | F06, F15, F16 | Khoảng giá sai thiếu giải thích. Giỏ chưa cập nhật ngay khi quản trị đổi giá trong lúc nhập địa chỉ. | Hiển thị lỗi tại ô nhập, tải lại cây khi có xung đột. aad567a | Giữ thông tin người nhận, đổi từ 45.000 lên 49.000 đ, tồn 0 khóa gửi. |
 | 25/12 | S02, T02 | Truy cập cửa hàng có thể kéo dài phiên quản trị. Menu điện thoại khó dùng bằng bàn phím, chân trang lệch lề. | Tách thời điểm hết hạn, đặt lại tiêu điểm, sửa lề. aad567a | Thử hết phiên rút ngắn, dùng Tab và Escape ở menu, kiểm tra lề tại 320 và 1280 px. |
+
+## Điều chỉnh kiểm thử ngày 26/12/2026
+
+Trước đây, LH04 luôn mở tệp JSON kể cả khi bật GS_TEST_MONGO. Đã tách hai trường hợp theo kho được chọn. LH02 kiểm tra thêm việc ẩn mã nội bộ và mã băm khi tra cứu. LH03 mở lại kho sau khi trả lời và kiểm tra trạng thái cùng nội dung đã lưu. Ca đăng xuất kiểm tra khách vẫn đọc được phản hồi. LH05 mô phỏng lỗi ghi ở lớp lưu dữ liệu. Chưa thử ngắt dịch vụ MongoDB trong lúc ghi.

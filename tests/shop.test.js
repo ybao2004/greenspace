@@ -169,6 +169,8 @@ test('LH02 · chỉ trả mã riêng, lưu bền và giới hạn thông tin khi
   assert.equal(data.message, inquiry.message)
   assert.equal(data.email, undefined)
   assert.equal(data.name, undefined)
+  assert.equal(data.codeHash, undefined)
+  assert.equal(data.id, undefined)
   await request('contacts/lookup', 'POST', { code: saved.id }, 400)
   await request('contacts/lookup', 'POST', { code: '0'.repeat(32) }, 404)
 })
@@ -205,6 +207,16 @@ test('LH03 · quản trị đọc, trả lời, mở lại và đánh dấu đã
   assert.ok((await lookup()).resolved)
   assert.equal((await lookup()).reply, reply)
   await request('admin/contacts/unknown', 'PATCH', { resolved: true }, 404)
+  const reopened = await openStore(dir, uri, dbName)
+  try {
+    const saved = await reopened.all('contacts')
+    assert.equal(saved.length, 1)
+    assert.equal(saved[0].id, item.id)
+    assert.equal(saved[0].reply, reply)
+    assert.ok(saved[0].resolved && saved[0].replied)
+  } finally {
+    await reopened.client?.close()
+  }
 })
 test('S03 · thiếu hoặc sai CSRF', async () => {
   await request(products + 1, 'DELETE', {}, 403, '')
@@ -280,6 +292,9 @@ test('A02, S02 · đăng xuất, phiên cũ hết quyền và đăng nhập lạ
   await request('logout', 'POST', {})
   cookie = old
   await request('admin/data', 'GET', null, 401)
+  const answer = await request('contacts/lookup', 'POST', { code: contactCode })
+  assert.equal(answer.reply, 'Bạn có thể chọn Trầu bà.')
+  assert.ok(answer.resolved)
   await request('session')
   await request('login', 'POST', { ...account, password: 'wrong' }, 401)
   await request('login', 'POST', account)
@@ -319,10 +334,34 @@ test('A07, A09 · mở lại kho trống sau khi xóa hết cây và danh mục'
   }
 })
 
-test('LH04 · mở kho JSON cũ, thêm liên hệ mà vẫn giữ dữ liệu đã có', async () => {
+const storage = mongo ? 'MongoDB' : 'JSON'
+test(`LH04 · mở kho ${storage} cũ, thêm liên hệ mà vẫn giữ dữ liệu đã có`, async () => {
+  const old = {
+    admins: [{ id: 1 }],
+    orders: [{ id: 'GS-1' }],
+    categories: [{ id: 7, name: 'Cây nhỏ' }],
+    products: [{ id: 9, categoryId: 7, name: 'Sen đá' }],
+  }
+  if (mongo) {
+    const name = dbName + '_legacy'
+    const legacy = db.client.db(name)
+    let opened
+    try {
+      for (const [key, rows] of Object.entries(old))
+        await legacy.collection(key).insertMany(structuredClone(rows))
+      opened = await openStore(dir, uri, name)
+      assert.deepEqual(await opened.all('contacts'), [])
+      await opened.put('contacts', { id: 'LH-1' }, true)
+      assert.deepEqual(await opened.all('contacts'), [{ id: 'LH-1' }])
+      for (const [key, rows] of Object.entries(old)) assert.deepEqual(await opened.all(key), rows)
+    } finally {
+      await opened?.client.close()
+      await legacy.dropDatabase()
+    }
+    return
+  }
   const legacy = await fs.mkdtemp(path.join(path.resolve('.local'), 'legacy-'))
   const file = path.join(legacy, 'store.json')
-  const old = { admins: [{ id: 1 }], orders: [{ id: 'GS-1' }], categories: [], products: [] }
   try {
     await fs.writeFile(file, JSON.stringify(old))
     const opened = await openStore(legacy)

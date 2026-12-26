@@ -128,3 +128,10 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Codex chạy lại 18/18 nhóm kiểm thử đạt trên JSON, kiểm tra phần gợi ý theo vị trí và chụp lại biểu mẫu liên hệ trên kho thử riêng. Chưa thử lại hộp thư với MongoDB. T01 vẫn chưa thực hiện.
 - Đã sửa mô tả giá, kiểm tra số lượng đặt hàng, giới hạn gửi liên hệ và mã nội bộ của liên hệ. Cập nhật Hình 3.4, 3.6 và 4.9. Tệp mới là Web/Bao_cao/Tieu_luan_GreenSpace_Ra_soat.docx. Bản 66 trang được giữ lại để đối chiếu.
 - Đã kiểm tra 55 trang bằng Word, đối chiếu 40 mục lục, 27 hình và 10 bảng với số trang. Cả 20 ảnh MC01–MC20 đã tách khỏi tệp Word và nằm tại Web/Minh_chung/Anh_thuc_hien_GreenSpace cùng danh mục HTML. Không sửa mã website.
+
+### 26/12/2026 · Kiểm thử hộp thư trên MongoDB và bỏ hai phụ lục
+
+- Sinh viên yêu cầu thử chức năng liên hệ trên MongoDB, sửa lỗi nếu có, cập nhật tài liệu và bỏ cả hai phụ lục khỏi Word.
+- Codex sửa LH04 vì bài thử cũ luôn dùng JSON. Bổ sung kiểm tra dữ liệu trả về, mở lại kho sau khi trả lời và tra cứu sau đăng xuất. Cả MongoDB 8.0.12 trên máy và JSON đều đạt 18/18 nhóm. Dùng hai phiên Chrome riêng để kiểm tra tìm kiếm, lọc, mở lại, sửa phản hồi và tra cứu bằng mã ban đầu. Không phát hiện lỗi chức năng, không sửa mã chạy website.
+- Đã xóa các cơ sở dữ liệu thử và dừng máy chủ thử cổng 27193. Mã kiểm tra SHA-256 của tệp dữ liệu chính không đổi. Chưa thử Atlas hoặc T01.
+- Bản Word 47 trang đã cập nhật phần tóm tắt, Chương 3, Chương 4, kết quả, kết luận và hướng phát triển. Đã kiểm tra 74 mục chỉ trang. Giữ 7 sơ đồ và 20 ảnh giao diện, lưu ảnh minh chứng riêng.
