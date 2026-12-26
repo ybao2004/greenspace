@@ -5,6 +5,7 @@ on:
     branches: [main, tmdt]
   pull_request:
     branches: [main, tmdt]
+  workflow_dispatch:
 
 jobs:
   test-and-build:
