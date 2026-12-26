@@ -9,6 +9,7 @@ import { Cart } from './cart'
 import { TrackOrder, Success, lastCode } from './orders'
 import { Contact } from './contact'
 import { Account } from './accounts'
+import { Policies, POLICIES } from './policies'
 import Admin from './admin'
 
 const pages = {
@@ -24,6 +25,7 @@ const titles = {
   tim: 'Tìm cây',
   'tra-cuu': 'Tra cứu phản hồi',
   'huong-dan': 'Hướng dẫn đặt hàng',
+  'chinh-sach': 'Chính sách cửa hàng',
   'gio-hang': 'Giỏ hàng',
   'tai-khoan': 'Tài khoản',
   cay: 'Chi tiết cây',
@@ -38,6 +40,7 @@ const descriptions = {
   'lien-he': 'Gửi câu hỏi về chọn cây, chăm sóc hoặc đơn hàng cho GreenSpace.',
   'tra-cuu': 'Dùng mã liên hệ riêng để xem trả lời từ GreenSpace.',
   'huong-dan': 'Cách đặt hàng, thanh toán và tra cứu đơn hàng.',
+  'chinh-sach': 'Bảy chính sách giao dịch, thanh toán, vận chuyển, đổi trả, bảo mật và khiếu nại.',
 }
 
 function read(key, fallback) {
@@ -70,6 +73,7 @@ function Footer() {
           <nav aria-label="Hỗ trợ mua hàng">
             <h2>Mua hàng</h2>
             <a href="#/huong-dan">Hướng dẫn đặt hàng</a>
+            <a href="#/chinh-sach">Chính sách cửa hàng</a>
             <a href="#/gio-hang">Giỏ hàng</a>
             <a href="#/tra-don">Tra cứu đơn hàng</a>
             <a href="#/tai-khoan">Tài khoản khách hàng</a>
@@ -158,6 +162,9 @@ function Guide() {
           <a className="primary" href="#/gio-hang">
             Xem giỏ hàng
           </a>
+          <a className="textlink" href="#/chinh-sach">
+            7 chính sách cửa hàng
+          </a>
           <a className="textlink" href="#/lien-he">
             Liên hệ cửa hàng
           </a>
@@ -238,15 +245,16 @@ function App() {
   }, [page])
   useEffect(() => {
     const plant = page === 'cay' && data?.products.find((p) => p.id === Number(id))
-    const title = plant?.name || titles[page] || 'GreenSpace'
+    const policy = page === 'chinh-sach' && id ? POLICIES.find((p) => p.slug === id) : null
+    const title = plant?.name || policy?.title || titles[page] || 'GreenSpace'
     document.title = title + ' | GreenSpace'
     document.querySelector('meta[name=description]').content = plant
       ? plant.name + ' · ' + plant.description + ' Xem giá và cách chăm sóc tại GreenSpace.'
-      : descriptions[page] || title + ' · GreenSpace'
+      : policy?.summary || descriptions[page] || title + ' · GreenSpace'
   }, [page, id, data])
   useEffect(() => {
     if (
-      ['quan-tri', 'tra-don', 'thanh-cong', 'tra-cuu', 'huong-dan', 'gioi-thieu', 'tai-khoan'].includes(page) ||
+      ['quan-tri', 'tra-don', 'thanh-cong', 'tra-cuu', 'huong-dan', 'chinh-sach', 'gioi-thieu', 'tai-khoan'].includes(page) ||
       (page === 'lien-he' && !Number(id))
     )
       return
@@ -332,6 +340,7 @@ function App() {
         />
       )
     if (page === 'huong-dan') return <Guide />
+    if (page === 'chinh-sach') return <Policies slug={id} />
     if (error) return <ErrorBox error={error} retry={() => location.reload()} />
     if (!data) return <p role="status">Đang tải cây…</p>
     const props = { ...data, add, id }
