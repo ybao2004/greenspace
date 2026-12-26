@@ -11,6 +11,7 @@
 | 26/12 · Liên hệ và báo cáo | LH01–LH05 đạt trên cả hai kho. Tổng số nhóm đạt là 18/18 trên MongoDB cục bộ và 18/18 trên JSON. Đã thử gửi và tra cứu trên Chrome. Bản Web/Bao_cao/Tieu_luan_GreenSpace_26_12_2026.docx có 47 trang, kết thúc ở Tài liệu tham khảo. Bảng kiểm và ảnh minh chứng lưu riêng. |
 | 26/12 · Dọn thư mục | Dùng Web/GreenSpace_Nop_bai.zip cho bản chạy cục bộ. Trước khi nộp cần điền thông tin sinh viên và cập nhật tệp Word bên trong ZIP. |
 | 26/12 · Bảo vệ | Web/Bao_cao/Bao_ve_GreenSpace.pptx gồm 15 slide và ghi chú cho bài nói dự kiến 8–10 phút. Đã thêm vào gói nộp. Cần điền thông tin sinh viên trên slide bìa và cập nhật lại tệp trong ZIP sau khi sửa. |
+| 26/12 · Ôn hỏi đáp | Web/On_tap_bao_ve_GreenSpace.html gồm 15 câu hỏi, đoạn mã và bài thực hành thêm lựa chọn chuyển khoản. Tài liệu dùng riêng khi ôn. Bản chính giữ COD. |
 | Triển khai sau | Chưa đẩy GitHub. Khi có tài khoản và cấu hình, kiểm tra MongoDB Atlas, dịch vụ web và các ca thử trực tuyến. Không ghi các mục này đã hoàn thành. |
 
 Dùng [bảng kiểm thử](kiem-thu.md) để tra mã chức năng và điền kết quả. Ghi lỗi, cách sửa và phần tự làm trong [nhật ký](nhat-ky.md). Các kết quả dưới đây là mục tiêu cho từng buổi.

@@ -148,3 +148,9 @@ Không đưa mật khẩu, khóa API hoặc dữ liệu khách hàng thật vào
 - Sinh viên yêu cầu soạn PowerPoint dựa trên báo cáo 47 trang, giữ các yêu cầu về hình ảnh và thông tin bìa.
 - Codex biên soạn 15 slide kèm lời thuyết trình. Bài nói dùng đơn 155.000 đ và liên hệ về cây để bàn, có 3 sơ đồ từ Chương 3, các ảnh giao diện từ Chương 4 và kết quả kiểm thử cục bộ. Đã kiểm tra bản trình chiếu trong PowerPoint.
 - Đã thêm Web/Bao_cao/Bao_ve_GreenSpace.pptx vào ZIP. Gói nộp có 109 tệp. Giữ nguyên bản Word và mã nguồn. Thông tin cá nhân còn trống để sinh viên tự điền.
+
+### 26/12/2026 · Ôn câu hỏi trực tiếp trên mã nguồn
+
+- Sinh viên nêu những tình huống giảng viên có thể hỏi khi xem code về thanh toán, sản phẩm, dữ liệu, giỏ, đơn và liên hệ.
+- Codex đối chiếu code, soạn 15 câu hỏi và trích các đoạn liên quan. Ví dụ thêm lựa chọn chuyển khoản đã được thử trên bản sao riêng bằng JSON, Chrome và bộ 18 nhóm kiểm thử. Ví dụ chỉ lưu phương thức đã chọn, không thực hiện chuyển tiền.
+- Tài liệu ôn tập lưu riêng trong Web. Không sửa chức năng, slide, báo cáo hoặc gói nộp. Chưa ghi nhận sinh viên tự làm bài thực hành này.
