@@ -6,7 +6,7 @@ Dùng mã F cho khách, A cho quản trị, B cho máy chủ, S cho bảo mật 
 
 **Ngày 25/12/2026** — Đã đối chiếu F01–F18, A01–A18 trên máy qua giao diện và API. Chạy 13 nhóm kiểm thử tự động với JSON, sau đó chạy lại với MongoDB cục bộ. Cả hai lượt đều đạt 13/13. T01 hoãn. T02 dùng khung trình duyệt trên máy. Các dữ liệu mẫu dưới đây tách biệt với bản chính. Các lượt kiểm tra bộ lọc dùng thêm đơn mẫu để mỗi trạng thái có một đơn.
 
-## Kiểm thử quy cách cây, phí giao và hoàn kho · 26/12/2026
+## Kiểm thử bổ sung cho môn Thương mại điện tử · 26/12/2026
 
 Cả [JSON](../../Minh_chung/Kiem_thu_27_nhom/json.txt) và [MongoDB 8.0.12](../../Minh_chung/Kiem_thu_27_nhom/mongo.txt) đều đạt 27/27 nhóm. Lần kiểm tra [Chrome](../../Minh_chung/Kiem_thu_27_nhom/ui.txt) dùng kho MongoDB riêng, hai phiên khách và quản trị. Số đo và phí trong kho thử chỉ dùng kiểm tra tính năng.
 

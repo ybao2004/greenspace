@@ -8,6 +8,9 @@ export function Cart({ products, cart, change, complete, refresh }) {
   const [busy, wait] = useState(false)
   const [shippingFee, setFee] = useState(null)
   const [feeError, setFeeError] = useState(false)
+  const [couponInput, setCouponInput] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState(null)
+  const [couponMsg, setCouponMsg] = useState('')
   async function loadFee() {
     setFee(null)
     setFeeError(false)
@@ -38,7 +41,20 @@ export function Cart({ products, cart, change, complete, refresh }) {
   }
   const rows = cart.map((line) => ({ ...line, p: products.find((p) => p.id === line.id) }))
   const subtotal = rows.reduce((s, i) => s + (i.p?.price || 0) * i.qty, 0)
-  const total = subtotal + (shippingFee ?? 0)
+  const discount = appliedCoupon ? Math.min(appliedCoupon.discount, subtotal) : 0
+  const total = Math.max(0, subtotal + (shippingFee ?? 0) - discount)
+  async function applyCoupon() {
+    setCouponMsg('')
+    setAppliedCoupon(null)
+    if (!couponInput.trim()) return setCouponMsg('Nhập mã giảm giá trước.')
+    try {
+      const res = await api('coupons/validate', 'POST', { code: couponInput.trim(), subtotal })
+      setAppliedCoupon(res)
+      setCouponMsg('Đã áp dụng mã ' + res.code + ' (−' + money(res.discount) + ').')
+    } catch (e) {
+      setCouponMsg(e.message)
+    }
+  }
   const invalid = rows.some((i) => !i.p || i.qty > i.p.stock)
   async function submit(e) {
     e.preventDefault()
@@ -62,7 +78,14 @@ export function Cart({ products, cart, change, complete, refresh }) {
     fail('')
     try {
       const items = rows.map(({ id, qty, p }) => ({ id, qty, price: p.price }))
-      complete(await api('orders', 'POST', { ...customer, items, shippingFee }))
+      complete(
+        await api('orders', 'POST', {
+          ...customer,
+          items,
+          shippingFee,
+          couponCode: appliedCoupon?.code || undefined,
+        }),
+      )
     } catch (err) {
       if (err.status === 409 && err.message.includes('Phí giao hàng')) {
         await loadFee()
@@ -141,7 +164,7 @@ export function Cart({ products, cart, change, complete, refresh }) {
             </div>
           ))}
           <div className="basket-totals">
-            {shippingFee !== null && <Totals row={{ subtotal, shippingFee, total }} />}
+            {shippingFee !== null && <Totals row={{ subtotal, shippingFee, discount, total }} />}
           </div>
           <a className="textlink" href="#/san-pham">
             ← Chọn thêm cây
@@ -195,6 +218,26 @@ export function Cart({ products, cart, change, complete, refresh }) {
           <label>
             Ghi chú (tùy chọn)
             <input name="note" className="form-control" maxLength="500" />
+          </label>
+          <label>
+            Mã giảm giá (tùy chọn)
+            <div className="actions">
+              <input
+                className="form-control"
+                value={couponInput}
+                maxLength="32"
+                placeholder="Ví dụ: CHAO10"
+                onChange={(e) => {
+                  setCouponInput(e.target.value)
+                  setAppliedCoupon(null)
+                  setCouponMsg('')
+                }}
+              />
+              <button type="button" className="secondary" onClick={applyCoupon}>
+                Áp dụng
+              </button>
+            </div>
+            {couponMsg && <small className="d-block">{couponMsg}</small>}
           </label>
           <PayChoice />
           {shippingFee !== null ? null : feeError ? (

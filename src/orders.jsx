@@ -12,6 +12,7 @@ export function PlantSpec({ plant }) {
 
 export function Totals({ row }) {
   const fee = row.shippingFee ?? 0
+  const discount = row.discount ?? 0
   return (
     <div className="bill" aria-live="polite">
       <div className="spread">
@@ -22,6 +23,12 @@ export function Totals({ row }) {
         <span>Phí giao hàng</span>
         <span>{fee ? money(fee) : 'Miễn phí'}</span>
       </div>
+      {discount > 0 && (
+        <div className="spread">
+          <span>Giảm giá{row.couponCode ? ' (' + row.couponCode + ')' : ''}</span>
+          <span>−{money(discount)}</span>
+        </div>
+      )}
       <div className="spread order-line">
         <strong>Tổng thanh toán</strong>
         <strong>{money(row.total)}</strong>
@@ -115,7 +122,7 @@ export function Receiving({ data, write, busy }) {
 
 export function PayChoice() {
   const [enabled, set] = useState(false)
-  const [bank, select] = useState(false)
+  const [method, select] = useState('COD')
   useEffect(() => {
     api('payment-options')
       .then((v) => set(v.bank))
@@ -129,8 +136,8 @@ export function PayChoice() {
           type="radio"
           name="paymentMethod"
           value="COD"
-          checked={!bank}
-          onChange={() => select(false)}
+          checked={method === 'COD'}
+          onChange={() => select('COD')}
         />{' '}
         Thanh toán khi nhận hàng (COD)
       </label>
@@ -140,15 +147,30 @@ export function PayChoice() {
           name="paymentMethod"
           value="BANK"
           disabled={!enabled}
-          checked={bank}
-          onChange={() => select(true)}
+          checked={method === 'BANK'}
+          onChange={() => select('BANK')}
         />{' '}
         Chuyển khoản ngân hàng
       </label>
+      <label>
+        <input
+          type="radio"
+          name="paymentMethod"
+          value="SANDBOX"
+          checked={method === 'SANDBOX'}
+          onChange={() => select('SANDBOX')}
+        />{' '}
+        Cổng thanh toán Sandbox (mô phỏng cục bộ)
+      </label>
       {!enabled && <small>Cửa hàng chưa bật chuyển khoản.</small>}
-      {bank && (
+      {method === 'BANK' && (
         <small>
           Sau khi đặt, bạn sẽ thấy tài khoản nhận tiền và cách gửi ảnh giao dịch cho cửa hàng.
+        </small>
+      )}
+      {method === 'SANDBOX' && (
+        <small>
+          Chế độ mô phỏng cục bộ (không thu tiền thật), hỗ trợ thử thành công, timeout và webhook lặp.
         </small>
       )}
     </fieldset>
@@ -156,6 +178,10 @@ export function PayChoice() {
 }
 
 export function Method({ order }) {
+  if (order.paymentMethod === 'SANDBOX') {
+    const label = { PAID: 'Đã thanh toán', EXPIRED: 'Hết hạn (timeout)', FAILED: 'Thất bại', PENDING: 'Chờ thanh toán' }[order.paymentStatus] || order.paymentStatus || 'Chờ thanh toán'
+    return <>Sandbox mô phỏng · {label}</>
+  }
   if (order.paymentMethod !== 'BANK') return <>Thanh toán khi nhận hàng (COD)</>
   return (
     <>
@@ -240,6 +266,12 @@ export function OrderDetails({ row }) {
         <Totals row={row} />
         <p>
           <Method order={row} />
+        </p>
+        <p className="small">
+          Trạng thái đơn: <strong>{row.status}</strong> · Thanh toán:{' '}
+          <strong>{row.paymentStatus || (row.paidAt ? 'PAID' : 'UNPAID')}</strong> · Vận chuyển:{' '}
+          <strong>{row.shippingStatus || 'PENDING'}</strong>
+          {row.shipment?.trackingId && <> · Mã vận đơn 3PL: <strong>{row.shipment.trackingId}</strong></>}
         </p>
         <a className="textlink" href={'#/lien-he/don/' + row.id}>
           Hỏi về đơn hàng

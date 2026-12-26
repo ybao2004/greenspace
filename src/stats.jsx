@@ -52,9 +52,13 @@ export function Stats({ data, tab }) {
       <div className="metrics">
         {[
           ['Doanh thu tháng', money(revenue), 'chart'],
+          ['Lượt ghé (visit)', data.kpis?.visits ?? 0, 'grid'],
           ['Tất cả đơn', orders.length, 'bag'],
           ['Chờ xác nhận', waiting.length, 'clock'],
-          ['Loại cây', products.length, 'leaf'],
+          ['AOV tiền cây', money(data.kpis?.aov ?? 0), 'chart'],
+          ['CR đặt hàng', data.kpis?.checkoutCR != null ? data.kpis.checkoutCR + '%' : '—', 'chart'],
+          ['Tỷ lệ TT online đạt', data.kpis?.paymentSR != null ? data.kpis.paymentSR + '%' : '—', 'bag'],
+          ['Tỷ lệ hủy / Vận đơn 3PL', (data.kpis?.cancelRate ?? 0) + '% · ' + (data.kpis?.shipments3PL ?? 0), 'leaf'],
         ].map(([name, n, icon]) => (
           <div key={name}>
             <small>

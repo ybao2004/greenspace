@@ -11,6 +11,8 @@ const tabs = {
   'don-hang': 'Đơn hàng',
   'lien-he': 'Liên hệ',
   'thong-ke': 'Thống kê',
+  'ma-giam-gia': 'Mã giảm giá',
+  'nhan-vien': 'Nhân viên',
   'nhan-tien': 'Nhận tiền và phí giao',
 }
 
@@ -21,6 +23,8 @@ const icons = {
   'don-hang': 'bag',
   'lien-he': 'mail',
   'thong-ke': 'chart',
+  'ma-giam-gia': 'list',
+  'nhan-vien': 'lock',
   'nhan-tien': 'bag',
 }
 
@@ -407,6 +411,76 @@ function Products({ data, write, busy }) {
   )
 }
 
+function Coupons({ data, write, busy }) {
+  async function create(e) {
+    e.preventDefault()
+    const f = Object.fromEntries(new FormData(e.currentTarget))
+    const ok = await write('coupons', 'POST', {
+      code: f.code,
+      type: f.type,
+      value: Number(f.value),
+      minOrder: f.minOrder ? Number(f.minOrder) : 0,
+      maxDiscount: f.maxDiscount ? Number(f.maxDiscount) : null,
+      usageLimit: f.usageLimit ? Number(f.usageLimit) : null,
+      expiresAt: f.expiresAt || null,
+    })
+    if (ok) e.currentTarget.reset()
+  }
+  return (
+    <>
+      <form className="panel" onSubmit={create}>
+        <h2>Tạo mã giảm giá</h2>
+        <div className="formgrid">
+          <label>Mã<input className="form-control" name="code" required maxLength="32" placeholder="CHAO10" /></label>
+          <label>Loại<select className="form-select" name="type"><option value="percent">Phần trăm (%)</option><option value="fixed">Số tiền cố định (đ)</option></select></label>
+          <label>Giá trị<input className="form-control" name="value" type="number" min="1" required /></label>
+          <label>Đơn tối thiểu (đ)<input className="form-control" name="minOrder" type="number" min="0" /></label>
+          <label>Giảm tối đa (đ)<input className="form-control" name="maxDiscount" type="number" min="0" /></label>
+          <label>Giới hạn lượt<input className="form-control" name="usageLimit" type="number" min="1" /></label>
+          <label>Hạn dùng<input className="form-control" name="expiresAt" type="date" /></label>
+        </div>
+        <button className="primary" disabled={busy}>Tạo mã</button>
+      </form>
+      {(data.coupons || []).map((c) => (
+        <div className="record" key={c.id}>
+          <strong>{c.code}</strong>
+          <span>{c.type === 'percent' ? c.value + '%' : money(c.value)} · Đã dùng {c.usedCount || 0}{c.usageLimit ? '/' + c.usageLimit : ''}</span>
+          <button className="danger" disabled={busy} onClick={() => write('coupons/' + c.id, 'DELETE')}>Xóa</button>
+        </div>
+      ))}
+    </>
+  )
+}
+
+function Staff({ data, write, busy }) {
+  async function create(e) {
+    e.preventDefault()
+    const f = Object.fromEntries(new FormData(e.currentTarget))
+    if (await write('staff', 'POST', f)) e.currentTarget.reset()
+  }
+  return (
+    <>
+      <form className="panel" onSubmit={create}>
+        <h2>Thêm nhân viên xử lý đơn</h2>
+        <p className="small">Nhân viên có thể xem thống kê, xử lý đơn/vận đơn 3PL và trả lời liên hệ; không được sửa giá, mã giảm giá hoặc tài khoản nhận tiền.</p>
+        <div className="formgrid">
+          <label>Tên đăng nhập<input className="form-control" name="username" required minLength="3" maxLength="40" placeholder="nhanvien1" /></label>
+          <label>Họ tên<input className="form-control" name="name" required maxLength="80" /></label>
+          <label>Mật khẩu (≥ 8 ký tự)<input className="form-control" name="password" type="password" required minLength="8" maxLength="128" /></label>
+        </div>
+        <button className="primary" disabled={busy}>Tạo nhân viên</button>
+      </form>
+      {(data.staff || []).map((s) => (
+        <div className="record" key={s.id}>
+          <strong>{s.name} ({s.username})</strong>
+          <span>{s.role}</span>
+          <button className="danger" disabled={busy} onClick={() => write('staff/' + s.id, 'DELETE')}>Xóa</button>
+        </div>
+      ))}
+    </>
+  )
+}
+
 function Orders({ data, write, busy }) {
   const [filter, set] = useState('')
   const [id, select] = useState('')
@@ -449,6 +523,23 @@ function Orders({ data, write, busy }) {
           <h3 className="my-3">
             <Method order={o} />
           </h3>
+          <p className="small">
+            Thanh toán: <strong>{o.paymentStatus || (o.paidAt ? 'PAID' : 'UNPAID')}</strong> · Vận chuyển:{' '}
+            <strong>{o.shippingStatus || 'PENDING'}</strong>
+            {o.shipment?.trackingId && <> · Mã vận đơn 3PL: <strong>{o.shipment.trackingId}</strong> ({o.shipment.carrier})</>}
+          </p>
+          {!o.shipment && o.status !== 'Đã hủy' && (
+            <div className="actions mb-3">
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => write('orders/' + o.id + '/shipment', 'POST', { carrierMode: 'normal' })}
+              >
+                Tạo vận đơn 3PL (mock)
+              </button>
+            </div>
+          )}
           {o.paidAt && (
             <p>Đã kiểm tra giao dịch lúc {new Date(o.paidAt).toLocaleString('vi-VN')}</p>
           )}
@@ -570,7 +661,7 @@ export default function Admin({ tab }) {
   const [offline, disconnected] = useState(false)
   const count = data?.orders.length
   useEffect(() => {
-    if (!session?.admin || count === undefined || busy) return
+    if (!isAdminOrStaff || count === undefined || busy) return
     let active = true
     let timer
     async function poll() {
@@ -607,11 +698,12 @@ export default function Admin({ tab }) {
   async function refresh() {
     const info = await api('session')
     setSession(info)
-    if (!info.admin) {
+    const active = info.admin || info.role === 'staff'
+    if (!active) {
       notify(0)
       disconnected(false)
     }
-    set(info.admin ? await api('admin/data') : null)
+    set(active ? await api('admin/data') : null)
   }
   async function run(fn) {
     wait(true)
@@ -660,12 +752,18 @@ export default function Admin({ tab }) {
       say('Đã lưu thay đổi.')
     })
   }
+  const isAdminOrStaff = session?.admin || session?.role === 'staff'
+  const visibleTabs = session?.admin
+    ? Object.entries(tabs)
+    : Object.entries(tabs).filter(([k]) => ['tong-quan', 'don-hang', 'lien-he', 'thong-ke'].includes(k))
   const Section =
     {
       cay: Products,
       'danh-muc': Categories,
       'don-hang': Orders,
       'lien-he': Inbox,
+      'ma-giam-gia': Coupons,
+      'nhan-vien': Staff,
       'nhan-tien': Receiving,
     }[tab] || Stats
   return (
@@ -676,7 +774,7 @@ export default function Admin({ tab }) {
           <a href="#/" className="store-link">
             <Icon name="bag" size={18} /> Cửa hàng
           </a>
-          {session?.admin && (
+          {isAdminOrStaff && (
             <button
               disabled={busy}
               onClick={() =>
@@ -697,7 +795,7 @@ export default function Admin({ tab }) {
       </div>
       {!session && busy && <p role="status">Đang kiểm tra phiên…</p>}
       {error && <ErrorBox error={error} retry={!session ? () => run(refresh) : undefined} />}
-      {session && !session.admin && (
+      {session && !isAdminOrStaff && (
         <Login
           session={session}
           busy={busy}
@@ -709,10 +807,10 @@ export default function Admin({ tab }) {
           }
         />
       )}
-      {session?.admin && data && (
+      {isAdminOrStaff && data && (
         <div className="workspace">
           <nav className="admin-nav" aria-label="Quản trị cửa hàng">
-            {Object.entries(tabs).map(([key, name]) => (
+            {visibleTabs.map(([key, name]) => (
               <a
                 href={'#/quan-tri/' + key}
                 key={key}

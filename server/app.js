@@ -3,6 +3,15 @@ const crypto = require('node:crypto')
 const argon2 = require('argon2')
 const security = require('./auth')
 const path = require('node:path')
+const {
+  defaultWebhookSecret,
+  signWebhookPayload,
+  verifyWebhookSignature,
+  evaluateCoupon,
+  quoteMock3PL,
+  buildMockShipment,
+  computeKpis,
+} = require('./tmdt')
 
 function check(condition, message, status = 400) {
   if (!condition) throw Object.assign(new Error(message), { codeHTTP: status })
@@ -130,10 +139,22 @@ async function newOrder(db, b, customerId = null) {
     'Phí giao hàng đã thay đổi. Kiểm tra lại tổng thanh toán.',
     409,
   )
-  const total = subtotal + shippingFee
-  check(Number.isSafeInteger(total), 'Tổng tiền quá lớn.')
+  const totalBeforeDiscount = subtotal + shippingFee
+  check(Number.isSafeInteger(totalBeforeDiscount), 'Tổng tiền quá lớn.')
+  let couponCode = null
+  let discount = 0
+  let matchedCoupon = null
+  if (b.couponCode !== undefined && b.couponCode !== null && String(b.couponCode).trim() !== '') {
+    const codeNorm = field(String(b.couponCode), 'mã giảm giá', 32).toUpperCase()
+    matchedCoupon = (await db.all('coupons')).find((c) => c.code === codeNorm)
+    const evalRes = evaluateCoupon(matchedCoupon, subtotal)
+    check(evalRes.ok, evalRes.error, evalRes.status)
+    couponCode = codeNorm
+    discount = evalRes.discount
+  }
+  const total = Math.max(0, totalBeforeDiscount - discount)
   const paymentMethod = b.paymentMethod === undefined ? 'COD' : b.paymentMethod
-  check(['COD', 'BANK'].includes(paymentMethod), 'Phương thức thanh toán không hợp lệ.')
+  check(['COD', 'BANK', 'SANDBOX'].includes(paymentMethod), 'Phương thức thanh toán không hợp lệ.')
   const transfer = paymentMethod === 'BANK' ? await receivingAccount(db) : null
   check(
     paymentMethod !== 'BANK' || transfer,
@@ -141,10 +162,16 @@ async function newOrder(db, b, customerId = null) {
     409,
   )
   const code = crypto.randomBytes(16).toString('hex').toUpperCase()
+  const nowIso = new Date().toISOString()
   const order = {
     paymentMethod,
+    paymentStatus: paymentMethod === 'SANDBOX' ? 'PENDING' : 'UNPAID',
+    shippingStatus: 'PENDING',
+    shipment: null,
     transfer,
     paidAt: null,
+    couponCode,
+    discount,
     trackingHash: digest(code),
     id: 'GS-' + crypto.randomBytes(6).toString('hex').toUpperCase(),
     name,
@@ -157,11 +184,41 @@ async function newOrder(db, b, customerId = null) {
     total,
     status: 'Chờ xác nhận',
     customerId: customerId || null,
-    created: new Date().toISOString(),
+    created: nowIso,
     delivered: null,
   }
   await db.put('orders', order, true)
-  return { id: order.id, subtotal, shippingFee, total, paymentMethod, transfer, code }
+  if (matchedCoupon) {
+    matchedCoupon.usedCount = (matchedCoupon.usedCount || 0) + 1
+    await db.put('coupons', matchedCoupon)
+  }
+  let sandboxIntent = null
+  if (paymentMethod === 'SANDBOX') {
+    sandboxIntent = {
+      id: 'PAY-' + crypto.randomBytes(5).toString('hex').toUpperCase(),
+      orderId: order.id,
+      amount: total,
+      status: 'PENDING',
+      createdAt: nowIso,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      processedEvents: [],
+    }
+    await db.put('payments', sandboxIntent, true)
+  }
+  return {
+    id: order.id,
+    subtotal,
+    shippingFee,
+    discount,
+    couponCode,
+    total,
+    paymentMethod,
+    paymentStatus: order.paymentStatus,
+    shippingStatus: order.shippingStatus,
+    transfer,
+    sandboxIntent,
+    code,
+  }
 }
 
 // Chỉ trả mã tra cứu cho người gửi một lần. Kho dữ liệu giữ bản băm.
@@ -202,7 +259,15 @@ function createApp(db, options = {}) {
     })
     next()
   })
-  app.use(express.json({ limit: '40kb' }))
+  app.use(
+    express.json({
+      limit: '40kb',
+      verify: (req, _res, buf) => {
+        req.rawBody = buf.toString('utf8')
+      },
+    }),
+  )
+  const webhookSecret = options.webhookSecret || defaultWebhookSecret()
   security(app, db, options)
   const write =
     (fn, status = 200) =>
@@ -364,8 +429,13 @@ function createApp(db, options = {}) {
       items,
       subtotal: row.subtotal ?? total,
       shippingFee: row.shippingFee ?? 0,
+      discount: row.discount ?? 0,
+      couponCode: row.couponCode ?? null,
       total,
       status,
+      paymentStatus: row.paymentStatus || (row.paidAt ? 'PAID' : 'UNPAID'),
+      shippingStatus: row.shippingStatus || (status === 'Đã giao hàng' ? 'DELIVERED' : 'PENDING'),
+      shipment: row.shipment || null,
       created,
       delivered,
       paymentMethod,
@@ -384,8 +454,9 @@ function createApp(db, options = {}) {
       )
       check(b.received === true, 'Cần kiểm tra giao dịch trước khi xác nhận.')
       o.paidAt = new Date().toISOString()
+      o.paymentStatus = 'PAID'
       await db.put('orders', o)
-      return { id: o.id, paidAt: o.paidAt }
+      return { id: o.id, paidAt: o.paidAt, paymentStatus: o.paymentStatus }
     }),
   )
   app.get('/api/admin/order-alerts', async (req, res) => {
@@ -426,13 +497,207 @@ function createApp(db, options = {}) {
     res.json({ message, created, reply, replied, resolved })
   })
 
+  app.post('/api/coupons/validate', async (req, res) => {
+    const codeNorm = field(String(req.body?.code || ''), 'mã giảm giá', 32).toUpperCase()
+    const subtotal = Number(req.body?.subtotal)
+    check(Number.isFinite(subtotal) && subtotal >= 0, 'Tạm tính không hợp lệ.')
+    const coupon = (await db.all('coupons')).find((c) => c.code === codeNorm)
+    const evalRes = evaluateCoupon(coupon, subtotal)
+    check(evalRes.ok, evalRes.error, evalRes.status)
+    res.json({ code: codeNorm, discount: evalRes.discount, type: coupon.type, value: coupon.value })
+  })
+
+  // Sự kiện phễu tối giản phục vụ Dashboard >= 7 KPI (không lưu thông tin cá nhân)
+  app.post('/api/events', async (req, res) => {
+    const type = req.body?.type
+    check(['visit', 'view_product', 'add_to_cart', 'start_checkout'].includes(type), 'Loại sự kiện không hợp lệ.')
+    await db.write(async () => {
+      await db.put('events', { id: 'EV-' + crypto.randomBytes(6).toString('hex'), type, at: new Date().toISOString() }, true)
+    })
+    res.status(201).json({ ok: true })
+  })
+
+  // Báo giá vận chuyển mock 3PL
+  app.post('/api/shipping/quote', (req, res) => {
+    const q = quoteMock3PL(req.body?.address, req.body?.items, req.body?.carrierMode || 'normal')
+    if (!q.ok) return res.status(q.status).json({ error: q.error, code: q.code })
+    res.json(q)
+  })
+
+  // Webhook thanh toán sandbox (xác thực chữ ký HMAC-SHA256 & idempotent theo eventId)
+  app.post('/api/webhooks/payment', async (req, res) => {
+    const sig = req.get('X-GS-Signature') || ''
+    const raw = req.rawBody ?? JSON.stringify(req.body || {})
+    if (!verifyWebhookSignature(raw, sig, webhookSecret))
+      return res.status(403).json({ error: 'Chữ ký webhook không hợp lệ.' })
+    const { eventId, orderId, outcome } = req.body || {}
+    check(typeof eventId === 'string' && eventId.length >= 4 && eventId.length <= 80, 'eventId không hợp lệ.')
+    check(['paid', 'timeout', 'failed'].includes(outcome), 'outcome không hợp lệ.')
+    const result = await db.write(async () => {
+      const order = lookup(await db.all('orders'), orderId)
+      const payment = (await db.all('payments')).find((p) => p.orderId === order.id)
+      check(payment, 'Không tìm thấy giao dịch sandbox.', 404)
+      payment.processedEvents ||= []
+      if (payment.processedEvents.includes(eventId))
+        return { duplicate: true, orderId: order.id, paymentStatus: order.paymentStatus }
+      const now = new Date().toISOString()
+      payment.processedEvents.push(eventId)
+      if (outcome === 'paid') {
+        payment.status = 'PAID'
+        payment.paidAt = now
+        order.paymentStatus = 'PAID'
+        order.paidAt = now
+      } else if (outcome === 'timeout') {
+        if (payment.status === 'PENDING') {
+          payment.status = 'EXPIRED'
+          order.paymentStatus = 'EXPIRED'
+        }
+      } else if (outcome === 'failed') {
+        if (payment.status === 'PENDING') {
+          payment.status = 'FAILED'
+          order.paymentStatus = 'FAILED'
+        }
+      }
+      await db.put('payments', payment)
+      await db.put('orders', order)
+      return { duplicate: false, orderId: order.id, paymentStatus: order.paymentStatus, paidAt: order.paidAt }
+    })
+    res.json(result)
+  })
+
+  // Trình giả lập thanh toán sandbox (cục bộ/phi sản xuất) ký HMAC và gọi đúng xử lý webhook
+  app.post('/api/payments/sandbox/:orderId/simulate', async (req, res) => {
+    const outcome = req.body?.outcome
+    check(['paid', 'timeout', 'failed'].includes(outcome), 'Chọn kết quả: paid, timeout hoặc failed.')
+    const orderId = req.params.orderId
+    const eventId = req.body?.eventId || 'evt-' + crypto.randomBytes(6).toString('hex')
+    const payload = JSON.stringify({ eventId, orderId, outcome })
+    const sig = signWebhookPayload(payload, webhookSecret)
+    const result = await db.write(async () => {
+      const order = lookup(await db.all('orders'), orderId)
+      check(order.paymentMethod === 'SANDBOX', 'Đơn này không dùng cổng sandbox.', 409)
+      const payment = (await db.all('payments')).find((p) => p.orderId === order.id)
+      check(payment, 'Không tìm thấy giao dịch sandbox.', 404)
+      payment.processedEvents ||= []
+      if (payment.processedEvents.includes(eventId))
+        return { duplicate: true, eventId, signature: sig, paymentStatus: order.paymentStatus }
+      const now = new Date().toISOString()
+      payment.processedEvents.push(eventId)
+      if (outcome === 'paid') {
+        payment.status = 'PAID'
+        payment.paidAt = now
+        order.paymentStatus = 'PAID'
+        order.paidAt = now
+      } else if (outcome === 'timeout' && payment.status === 'PENDING') {
+        payment.status = 'EXPIRED'
+        order.paymentStatus = 'EXPIRED'
+      } else if (outcome === 'failed' && payment.status === 'PENDING') {
+        payment.status = 'FAILED'
+        order.paymentStatus = 'FAILED'
+      }
+      await db.put('payments', payment)
+      await db.put('orders', order)
+      return { duplicate: false, eventId, signature: sig, paymentStatus: order.paymentStatus, paidAt: order.paidAt }
+    })
+    res.json(result)
+  })
+
+  // Quản trị tài khoản nhân viên (chỉ admin)
+  app.get('/api/admin/staff', async (_req, res) => {
+    const rows = (await db.all('staff')).map(({ hash, ...s }) => s)
+    res.json({ staff: rows })
+  })
+  app.post('/api/admin/staff', async (req, res) => {
+    const username = field(req.body?.username, 'tên đăng nhập', 40).toLowerCase()
+    const name = field(req.body?.name, 'họ tên nhân viên', 80)
+    const password = typeof req.body?.password === 'string' ? req.body.password : ''
+    check(/^[a-z0-9._-]{3,40}$/.test(username) && username !== 'admin', 'Tên đăng nhập nhân viên không hợp lệ.')
+    check(password.length >= 8 && password.length <= 128, 'Mật khẩu nhân viên cần tối thiểu 8 ký tự.')
+    const hash = await argon2.hash(password, { type: argon2.argon2id })
+    const created = await db.write(async () => {
+      const rows = await db.all('staff')
+      check(!rows.some((s) => s.username === username), 'Tên đăng nhập nhân viên đã tồn tại.', 409)
+      const record = { id: 'NV-' + crypto.randomBytes(4).toString('hex').toUpperCase(), username, name, role: 'staff', active: true, hash, created: new Date().toISOString() }
+      await db.put('staff', record, true)
+      return record
+    })
+    res.status(201).json({ id: created.id, username: created.username, name: created.name, role: created.role })
+  })
+  app.delete('/api/admin/staff/:id', write(async (_b, id) => {
+    const item = lookup(await db.all('staff'), id)
+    await db.remove('staff', item.id)
+    return { id: item.id }
+  }))
+
+  // Quản trị mã giảm giá (chỉ admin)
+  app.get('/api/admin/coupons', async (_req, res) => {
+    res.json({ coupons: await db.all('coupons') })
+  })
+  app.post('/api/admin/coupons', write(async (b) => {
+    const code = field(String(b.code || ''), 'mã giảm giá', 32).toUpperCase()
+    check(/^[A-Z0-9_-]{3,32}$/.test(code), 'Mã giảm giá chỉ gồm chữ in hoa, số, - hoặc _.')
+    check(['percent', 'fixed'].includes(b.type), 'Loại giảm giá phải là percent hoặc fixed.')
+    check(integer(b.value, 1, b.type === 'percent' ? 100 : 100000000), 'Giá trị giảm không hợp lệ.')
+    const rows = await db.all('coupons')
+    check(!rows.some((c) => c.code === code), 'Mã giảm giá đã tồn tại.', 409)
+    const record = {
+      id: 'CP-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
+      code,
+      type: b.type,
+      value: b.value,
+      minOrder: b.minOrder ? Number(b.minOrder) : 0,
+      maxDiscount: b.maxDiscount ? Number(b.maxDiscount) : null,
+      usageLimit: b.usageLimit ? Number(b.usageLimit) : null,
+      usedCount: 0,
+      expiresAt: b.expiresAt || null,
+      active: b.active !== false,
+    }
+    await db.put('coupons', record, true)
+    return record
+  }, 201))
+  app.delete('/api/admin/coupons/:id', write(async (_b, id) => {
+    const item = lookup(await db.all('coupons'), id)
+    await db.remove('coupons', item.id)
+    return { id: item.id }
+  }))
+
+  // Tạo vận đơn mock 3PL (cho cả admin và staff)
+  app.post('/api/admin/orders/:id/shipment', async (req, res) => {
+    const carrierMode = req.body?.carrierMode || 'normal'
+    const result = await db.write(async () => {
+      const order = lookup(await db.all('orders'), req.params.id)
+      check(!order.shipment, 'Đơn hàng đã có vận đơn 3PL.', 409)
+      check(order.status !== 'Đã hủy', 'Không tạo vận đơn cho đơn đã hủy.', 409)
+      const built = buildMockShipment(order, carrierMode)
+      if (!built.ok) return built
+      order.shipment = built.shipment
+      order.shippingStatus = 'CREATED'
+      await db.put('shipments', { id: built.shipment.trackingId, ...built.shipment }, true)
+      await db.put('orders', order)
+      return { ok: true, shipment: built.shipment, shippingStatus: order.shippingStatus }
+    })
+    if (!result.ok) return res.status(result.status).json({ error: result.error, code: result.code })
+    res.status(201).json(result)
+  })
+
+  // API Dashboard >= 7 KPI thật từ DB
+  app.get('/api/admin/kpis', async (_req, res) => {
+    const [products, orders, payments, shipments, events] = await Promise.all(
+      ['products', 'orders', 'payments', 'shipments', 'events'].map((k) => db.all(k)),
+    )
+    res.json(computeKpis({ products, orders, payments, shipments, events }))
+  })
+
   app.get('/api/admin/data', async (req, res) => {
-    const [products, categories, orders, contacts] = await Promise.all(
-      ['products', 'categories', 'orders', 'contacts'].map((k) => db.all(k)),
+    const [products, categories, orders, contacts, coupons, staff, payments, shipments, events] = await Promise.all(
+      ['products', 'categories', 'orders', 'contacts', 'coupons', 'staff', 'payments', 'shipments', 'events'].map((k) => db.all(k)),
     )
     res.json({
       products,
       categories,
+      coupons,
+      staff: req.session.admin ? staff.map(({ hash, ...s }) => s) : [],
+      kpis: computeKpis({ products, orders, payments, shipments, events }),
       payment: (await db.all('settings'))[0] || null,
       orders: orders.reverse().map(({ trackingHash, stockPlan, stockTarget, ...o }) => o),
       contacts: contacts.reverse().map(({ codeHash, ...item }) => item),
@@ -539,7 +804,11 @@ function createApp(db, options = {}) {
         return result
       }
       order.status = status
-      if (status === 'Đã giao hàng') order.delivered = new Date().toISOString()
+      if (status === 'Đang giao hàng') order.shippingStatus = 'IN_TRANSIT'
+      if (status === 'Đã giao hàng') {
+        order.delivered = new Date().toISOString()
+        order.shippingStatus = 'DELIVERED'
+      }
       await db.put('orders', order)
       const { trackingHash, ...result } = order
       return result

@@ -227,6 +227,16 @@ function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   useEffect(() => {
+    if (page === 'quan-tri') return
+    try {
+      if (!sessionStorage.getItem('gs-visit-logged')) {
+        sessionStorage.setItem('gs-visit-logged', '1')
+        api('events', 'POST', { type: 'visit' }).catch(() => {})
+      }
+      if (page === 'gio-hang') api('events', 'POST', { type: 'start_checkout' }).catch(() => {})
+    } catch {}
+  }, [page])
+  useEffect(() => {
     const plant = page === 'cay' && data?.products.find((p) => p.id === Number(id))
     const title = plant?.name || titles[page] || 'GreenSpace'
     document.title = title + ' | GreenSpace'

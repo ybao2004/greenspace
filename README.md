@@ -1,11 +1,11 @@
 # GreenSpace
 
-Tiểu luận cá nhân môn Thiết kế và Lập trình Web nâng cao. Khách chọn cây, đặt hàng COD hoặc chuyển khoản và xem lại đơn bằng mã riêng. Quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn hàng, xem thống kê và trả lời liên hệ.
+Tiểu luận cá nhân môn Thương mại điện tử. Khách chọn cây, đặt hàng COD hoặc chuyển khoản và xem lại đơn bằng mã riêng. Quản trị viên quản lý danh mục, sản phẩm, tồn kho, đơn hàng, xem thống kê và trả lời liên hệ.
 
 ## Chạy trên Windows
 
-1. Nhấp đúp `Chay-GreenSpace.cmd` trong thư mục này. Giữ cửa sổ máy chủ khi dùng website. Nếu trang chưa tự mở, vào [cửa hàng](http://127.0.0.1:3180/).
-2. Mở [Quản trị](http://127.0.0.1:3180/#/quan-tri) ở cuối trang. Lần đầu, đặt mật khẩu riêng từ 12 ký tự cho `admin`. Lần sau dùng mật khẩu đã tạo. Đăng xuất sau khi dùng. Tài khoản này chỉ dùng cho GreenSpace.
+1. Nhấp đúp `Chay-GreenSpace.cmd` trong thư mục này. Giữ cửa sổ máy chủ khi dùng website. Nếu trang chưa tự mở, vào [cửa hàng](http://127.0.0.1:3181/).
+2. Mở [Quản trị](http://127.0.0.1:3181/#/quan-tri) ở cuối trang. Lần đầu, đặt mật khẩu riêng từ 12 ký tự cho `admin`. Lần sau dùng mật khẩu đã tạo. Đăng xuất sau khi dùng. Tài khoản này chỉ dùng cho GreenSpace.
 3. Nhấn Ctrl + C trong cửa sổ máy chủ để dừng khi chạy từ Terminal. Mở lại bằng tệp lệnh khi cần. Mở trực tiếp index.html sẽ thiếu API.
 
 Nếu dùng VS Code, mở thư mục `greenspace`, chọn Terminal → New Terminal. Dùng Node.js 24. Lần chạy đầu cần kết nối mạng để cài thư viện. Nếu dùng Terminal, chạy `npm.cmd ci` một lần trước hai lệnh dưới đây.
@@ -19,7 +19,7 @@ Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng v�
 
 ## Thử quy trình bán hàng
 
-1. Mở cửa hàng và trang quản trị trong hai phiên trình duyệt dùng chung một kho thử. Chọn hai Sen đá và một Trầu bà. Theo giá khởi tạo, tiền cây là 155.000 đ. Giỏ cộng phí giao một lần cho cả đơn. Giỏ nằm trong trình duyệt. Sau khi gửi đơn, lưu mã riêng để [tra cứu đơn](http://127.0.0.1:3180/#/tra-don). Mã GS- chỉ dùng để nhận diện đơn.
+1. Mở cửa hàng và trang quản trị trong hai phiên trình duyệt dùng chung một kho thử. Chọn hai Sen đá và một Trầu bà. Theo giá khởi tạo, tiền cây là 155.000 đ. Giỏ cộng phí giao một lần cho cả đơn. Giỏ nằm trong trình duyệt. Sau khi gửi đơn, lưu mã riêng để [tra cứu đơn](http://127.0.0.1:3181/#/tra-don). Mã GS- chỉ dùng để nhận diện đơn.
 2. Trang quản trị đang mở kiểm tra đơn mới mỗi 5 giây. Chọn Xem danh sách → Xem đơn. Nút Gọi khách mở ứng dụng gọi điện nếu thiết bị hỗ trợ. Không có thông báo đẩy khi đóng trang.
 3. Xác nhận đơn để trừ kho. Nếu thiếu bất kỳ cây nào, đơn vẫn chờ và các cây khác giữ nguyên tồn. Đơn chờ chưa giữ hàng. Đơn chờ có thể hủy mà không đổi tồn. Nếu đã xác nhận nhưng chưa nhận tiền và chưa giao đi, kiểm tra giao dịch rồi chọn **Hủy đơn và hoàn kho**. Hệ thống hoàn đúng số chậu, kể cả với cây đã ẩn.
 4. Chuyển đơn đã xác nhận sang Đang giao hàng rồi Đã giao hàng. Thống kê chỉ cộng tiền cây theo tháng giao thành công ở Việt Nam, không cộng phí giao. Khách vào Tra cứu đơn và cập nhật trạng thái.
@@ -32,17 +32,17 @@ Lệnh dev dựng giao diện rồi chạy Express. Sau khi sửa mã, dừng v�
 
 ## Cấu hình chuyển khoản
 
-1. Mở [Quản trị → Nhận tiền và phí giao](http://127.0.0.1:3180/#/quan-tri/nhan-tien). Điền tên ngân hàng, số tài khoản, tên chủ tài khoản và điện thoại cửa hàng. Để nhận ảnh, thêm đường dẫn Zalo dạng `https://zalo.me/…`. Kiểm tra thông tin, chọn Cho phép khách chuyển khoản và lưu. Chỉ dùng thông tin được phép công khai. Không nhập mật khẩu hoặc mã OTP.
+1. Mở [Quản trị → Nhận tiền và phí giao](http://127.0.0.1:3181/#/quan-tri/nhan-tien). Điền tên ngân hàng, số tài khoản, tên chủ tài khoản và điện thoại cửa hàng. Để nhận ảnh, thêm đường dẫn Zalo dạng `https://zalo.me/…`. Kiểm tra thông tin, chọn Cho phép khách chuyển khoản và lưu. Chỉ dùng thông tin được phép công khai. Không nhập mật khẩu hoặc mã OTP.
 2. Khách mở lại giỏ, chọn chuyển khoản rồi đặt đơn. Trang kết quả hiển thị tài khoản, số tiền và mã GS- cần ghi khi chuyển. Khách chờ cửa hàng xác nhận còn hàng, chuyển tiền bên ngoài website rồi gọi hoặc mở Zalo để tự gửi ảnh. Không gửi mã tra cứu riêng.
 3. Người bán kiểm tra tiền đã vào tài khoản, so khớp số tiền và mã đơn, chọn Xác nhận đã nhận tiền trong chi tiết đơn. Chỉ khi đó mới được chuyển đơn đã xác nhận sang Đang giao hàng. Ảnh chụp chỉ hỗ trợ tìm giao dịch.
 4. Thay đổi hoặc tắt cấu hình chỉ áp dụng với đơn mới. COD luôn có sẵn. Đơn cũ chưa có mã tra cứu phải nhờ cửa hàng kiểm tra. Website chưa tự đối soát ngân hàng, giữ chỗ khi đặt hay hoàn tiền. Chạy một tiến trình máy chủ cho mỗi kho.
 
 ## Gửi và xử lý liên hệ
 
-1. Mở [Liên hệ](http://127.0.0.1:3180/#/lien-he). Nhập họ tên, email và câu hỏi. Có thể bắt đầu từ trang chi tiết cây hoặc trang nhận đơn để điền trước tên cây hay mã đơn.
+1. Mở [Liên hệ](http://127.0.0.1:3181/#/lien-he). Nhập họ tên, email và câu hỏi. Có thể bắt đầu từ trang chi tiết cây hoặc trang nhận đơn để điền trước tên cây hay mã đơn.
 2. Sau khi gửi, sao chép mã riêng. Mã gần nhất được giữ trong tab hiện tại. Ai có mã có thể đọc nội dung và câu trả lời. Xóa mã khỏi tab nếu dùng máy chung. Không chia sẻ mã trên mạng.
-3. Đăng nhập [Quản trị → Liên hệ](http://127.0.0.1:3180/#/quan-tri/lien-he). Dùng Làm mới nếu đang mở trang ở cửa sổ khác. Tìm theo tên, email, mã nội bộ của liên hệ hoặc nội dung. Gửi phản hồi để chuyển sang Đã xử lý. Có thể đánh dấu riêng, mở lại và cập nhật phản hồi. Trang chỉ giữ câu trả lời mới nhất.
-4. Khách mở [Tra cứu phản hồi](http://127.0.0.1:3180/#/tra-cuu) và dùng mã riêng. Phản hồi xuất hiện trên website. Không tự gửi email. Mã LH trong hộp thư quản trị không dùng để tra cứu.
+3. Đăng nhập [Quản trị → Liên hệ](http://127.0.0.1:3181/#/quan-tri/lien-he). Dùng Làm mới nếu đang mở trang ở cửa sổ khác. Tìm theo tên, email, mã nội bộ của liên hệ hoặc nội dung. Gửi phản hồi để chuyển sang Đã xử lý. Có thể đánh dấu riêng, mở lại và cập nhật phản hồi. Trang chỉ giữ câu trả lời mới nhất.
+4. Khách mở [Tra cứu phản hồi](http://127.0.0.1:3181/#/tra-cuu) và dùng mã riêng. Phản hồi xuất hiện trên website. Không tự gửi email. Mã LH trong hộp thư quản trị không dùng để tra cứu.
 
 Máy chủ nhận POST /api/contacts, cho tra cứu bằng POST /api/contacts/lookup, trả hộp thư qua GET /api/admin/data và cập nhật qua PATCH /api/admin/contacts/:id. Mã tra cứu được tạo ngẫu nhiên, chỉ lưu bản băm ở máy chủ. Kho JSON cũ được mở nguyên trạng và thêm contacts khi ghi dữ liệu. Không đưa kho dữ liệu riêng lên Git.
 
